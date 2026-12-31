@@ -11,7 +11,7 @@
       },
       "explanations": {
         "a": "Incorrect. Another process can run between the steps.",
-        "b": "Correct. Another process can run between the steps. In this engine count++ is explicitly three micro-instructions: ld count (tmp_count ← count), add (tmp_count ← tmp_count + 1), st count (count ← tmp_count). Load \"Handout §2 six-step race: count = 5 becomes 4\" and step through steps 14–19 to watch C0's write at step 19 overwrite P0's write from step 18 (count = 4 instead of 5).",
+        "b": "Correct. Another process can run between the steps. In this engine count++ is explicitly three micro-instructions: ld count (tmp_count \u2190 count), add (tmp_count \u2190 tmp_count + 1), st count (count \u2190 tmp_count). Load \"Handout \u00a72 six-step race: count = 5 becomes 4\" and step through steps 14\u201319 to watch C0's write at step 19 overwrite P0's write from step 18 (count = 4 instead of 5).",
         "c": "Incorrect. Another process can run between the steps.",
         "d": "Incorrect. Another process can run between the steps."
       },
@@ -28,7 +28,7 @@
       },
       "explanations": {
         "a": "Incorrect. Three pass, two block, and the signal wakes one.",
-        "b": "Correct. Three pass, two block, and the signal wakes one. Starting from S = 3 with no queue: waits 1–3 pass and decrement S to 0. Waits 4 and 5 find S = 0, so two processes block in S's queue (S stays 0 — value never goes negative in this handout's convention). Then signal(S) sees a non-empty queue and wakes ONE waiter by direct handoff: the woken process resumes past wait, value stays 0, and ONE process remains blocked. Try this directly with preset \"Post-test Q4: N = 3, producer adds 4 items, no consumer\", then set P = 5, Q = 1, initialItems = 0 and scheduler = manual (click 'Apply parameters & Reset'). Step P0..P4 in turn until each passes or blocks on wait(empty): at step 10 empty = 0 with [P3, P4] blocked. Run P0, P1, P2 until each finishes 1 cycle (step 43: full = 3, count = 3 = occupancy). Then step C0 until its signal(empty) (step 54): empty stays 0 by direct handoff, P3 wakes (ready, pc = 2), and exactly ONE process (P4) remains blocked!",
+        "b": "Correct. Three pass, two block, and the signal wakes one. Starting from S = 3 with no queue: waits 1\u20133 pass and decrement S to 0. Waits 4 and 5 find S = 0, so two processes block in S's queue (S stays 0 \u2014 value never goes negative in this handout's convention). Then signal(S) sees a non-empty queue and wakes ONE waiter by direct handoff: the woken process resumes past wait, value stays 0, and ONE process remains blocked. Try this directly with preset \"Post-test Q4: N = 3, producer adds 4 items, no consumer\", then set P = 5, Q = 1, initialItems = 0 and scheduler = manual (click 'Apply parameters & Reset'). Step P0..P4 in turn until each passes or blocks on wait(empty): at step 10 empty = 0 with [P3, P4] blocked. Run P0, P1, P2 until each finishes 1 cycle (step 43: full = 3, count = 3 = occupancy). Then step C0 until its signal(empty) (step 54): empty stays 0 by direct handoff, P3 wakes (ready, pc = 2), and exactly ONE process (P4) remains blocked!",
         "c": "Incorrect. Three pass, two block, and the signal wakes one.",
         "d": "Incorrect. Three pass, two block, and the signal wakes one."
       },
@@ -44,7 +44,7 @@
         "d": "A semaphore can only be 0 or 1"
       },
       "explanations": {
-        "a": "Correct. Mutexes have ownership; semaphores do not. Handout §5 table: a mutex has an owner (locked/unlocked, 0/1) and only the owner should unlock it; a semaphore has NO owner — one process may wait and another may signal, and a counting semaphore takes values 0, 1, 2, … (only a binary semaphore is restricted to 0/1). In the simulation semaphores table, mutexes show a named Holder while counting semaphores show empty Holders with a value and wait queue.",
+        "a": "Correct. Mutexes have ownership; semaphores do not. Handout \u00a75 table: a mutex has an owner (locked/unlocked, 0/1) and only the owner should unlock it; a semaphore has NO owner \u2014 one process may wait and another may signal, and a counting semaphore takes values 0, 1, 2, \u2026 (only a binary semaphore is restricted to 0/1). In the simulation semaphores table, mutexes show a named Holder while counting semaphores show empty Holders with a value and wait queue.",
         "b": "Incorrect. Mutexes have ownership; semaphores do not.",
         "c": "Incorrect. Mutexes have ownership; semaphores do not.",
         "d": "Incorrect. Mutexes have ownership; semaphores do not."
@@ -63,7 +63,7 @@
       "explanations": {
         "a": "Incorrect. empty is 0, full is 3.",
         "b": "Incorrect. empty is 0, full is 3.",
-        "c": "Correct. empty is 0, full is 3. Initially empty = N = 3 and full = 0. The producer puts 3 items: after each put it signals full (full goes 0 → 3) and consumed one empty permit per item (empty goes 3 → 0). The 4th attempt calls wait(empty) with empty = 0 and blocks. It does NOT overwrite the first item (that only happens if empty is disabled!) and it blocks on empty (producers never wait on full). Load preset \"Post-test Q4: N = 3, producer adds 4 items, no consumer\": P0 completes 3 cycles (count = 3, occupancy = 3, empty = 0, full = 3) and blocks on empty at step 41 with isDeadlock = false (expected capacity blocking, systemStall.kind = \"buffer-full-no-consumer\").",
+        "c": "Correct. empty is 0, full is 3. Initially empty = N = 3 and full = 0. The producer puts 3 items: after each put it signals full (full goes 0 \u2192 3) and consumed one empty permit per item (empty goes 3 \u2192 0). The 4th attempt calls wait(empty) with empty = 0 and blocks. It does NOT overwrite the first item (that only happens if empty is disabled!) and it blocks on empty (producers never wait on full). Load preset \"Post-test Q4: N = 3, producer adds 4 items, no consumer\": P0 completes 3 cycles (count = 3, occupancy = 3, empty = 0, full = 3) and blocks on empty at step 41 with isDeadlock = false (expected capacity blocking, systemStall.kind = \"buffer-full-no-consumer\").",
         "d": "Incorrect. empty is 0, full is 3."
       },
       "correctAnswer": "c",
@@ -79,97 +79,12 @@
       },
       "explanations": {
         "a": "Incorrect. The producer sleeps holding the key.",
-        "b": "Correct. The producer sleeps holding the key. This is Handout §6 \"The order trap\". The producer holds mutex (mutex value = 0, owner P) and sleeps on empty = 0 (hold and wait). The consumer is the only one who could free a slot and signal empty, but it blocks at lock(mutex) — nobody can release the mutex because the holder is asleep! Load \"§11.3 Order trap on a FULL buffer (pre-filled, manual 4 steps)\": deadlock forms at step 4 with cycle P0 → C0 and all four Coffman badges true. Fix by reserving empty BEFORE locking mutex.",
+        "b": "Correct. The producer sleeps holding the key. This is Handout \u00a76 \"The order trap\". The producer holds mutex (mutex value = 0, owner P) and sleeps on empty = 0 (hold and wait). The consumer is the only one who could free a slot and signal empty, but it blocks at lock(mutex) \u2014 nobody can release the mutex because the holder is asleep! Load \"\u00a711.3 Order trap on a FULL buffer (pre-filled, manual 4 steps)\": deadlock forms at step 4 with cycle P0 \u2192 C0 and all four Coffman badges true. Fix by reserving empty BEFORE locking mutex.",
         "c": "Incorrect. The producer sleeps holding the key.",
         "d": "Incorrect. The producer sleeps holding the key."
       },
       "correctAnswer": "b",
       "difficulty": "intermediate"
-    },
-    {
-      "question": "Q6. Which remedy removes hold-and-wait?",
-      "answers": {
-        "a": "Take the lower-numbered fork first",
-        "b": "Odd/even rule",
-        "c": "Take both forks together or neither",
-        "d": "Add more thinking time"
-      },
-      "explanations": {
-        "a": "Incorrect. No philosopher holds one fork while waiting for the other.",
-        "b": "Incorrect. No philosopher holds one fork while waiting for the other.",
-        "c": "Correct. No philosopher holds one fork while waiting for the other. With table mutex and fork locks enabled (preset default), both-or-neither acquires both forks atomically inside one table-mutex critical section (tryboth): if both are free, take BOTH; otherwise release table_mutex and sleep on the condition variable (blockedOn = cv:both, listed in cvBlocked) WITHOUT holding any fork. Hence no process ever sleeps on cv:both while holding a fork, and with both locks enabled no circular-wait deadlock can form (cw stays false, isDeadlock stays false — verified across all 500 preset steps: Coffman code is 1010 or transiently 1110, never 1111). Resource ordering (A) and odd/even (B) break circular wait (cw) while hold-and-wait can still occur. Subtle detail you can verify by stepping: Coffman hw is also false for cv:both sleepers themselves, though hw can briefly read true during a release phase when a philosopher that has finished eating still holds both forks and blocks on wait(table) before relboth (pl 5) — never a cycle. Load \"Remedy: Both or neither (atomic pair under table mutex + CV)\" and watch the Coffman badges, semaphores table, and process blockedOn column.",
-        "d": "Incorrect. No philosopher holds one fork while waiting for the other."
-      },
-      "correctAnswer": "c",
-      "difficulty": "intermediate"
-    },
-    {
-      "question": "Q7. With resource ordering, which fork does P4 pick up first?",
-      "answers": {
-        "a": "Fork 4",
-        "b": "Fork 0",
-        "c": "Either one",
-        "d": "Fork 3"
-      },
-      "explanations": {
-        "a": "Incorrect. 0 is lower than 4.",
-        "b": "Correct. 0 is lower than 4. Resource ordering assigns a total numerical order 0 &lt; 1 &lt; … &lt; n − 1 to forks, and every philosopher always locks min first. For P4 (Ph4, 0-based index 4): adjacent forks are 4 and (4+1) mod 5 = 0, so min(4, 0) = 0 → Ph4 locks fork0 BEFORE fork4. In the simulation select strategy \"Resource ordering: lower-numbered fork first\", open the Pseudocode panel on the Ph4 tab, and watch pl=1 target fork0.",
-        "c": "Incorrect. 0 is lower than 4.",
-        "d": "Incorrect. 0 is lower than 4."
-      },
-      "correctAnswer": "b",
-      "difficulty": "beginner"
-    },
-    {
-      "question": "Q8. P0, P2 and P3 keep eating, but P1 never does. This is:",
-      "answers": {
-        "a": "Deadlock",
-        "b": "Race condition",
-        "c": "Starvation",
-        "d": "Underflow"
-      },
-      "explanations": {
-        "a": "Incorrect. Others progress while P1 does not.",
-        "b": "Incorrect. Others progress while P1 does not.",
-        "c": "Correct. Others progress while P1 does not. Starvation = the system progresses (P0, P2, P3 complete meals) while a specific process (P1) is repeatedly bypassed. Deadlock would mean NOBODY in the stuck set progresses; race condition is wrong results from unprotected shared access; underflow is reading an empty buffer. Run preset \"Starvation despite fair-looking protocol: barging on both-or-neither\": Ph1 (and Ph4 under timeslice) starve first at step 249 while others eat, with no deadlock.",
-        "d": "Incorrect. Others progress while P1 does not."
-      },
-      "correctAnswer": "c",
-      "difficulty": "beginner"
-    },
-    {
-      "question": "Q9. Why does allowing only 4 of 5 philosophers to compete prevent deadlock?",
-      "answers": {
-        "a": "Eating becomes faster",
-        "b": "At least one of them can obtain both forks",
-        "c": "Forks stop being exclusive",
-        "d": "It guarantees equal turns"
-      },
-      "explanations": {
-        "a": "Incorrect. Four philosophers and five forks: one can get two.",
-        "b": "Correct. Four philosophers and five forks: one can get two. This is the pigeonhole principle (Handout §8 Waiter remedy): with at most n − 1 = 4 philosophers holding forks and 5 forks on the table, 5 forks among 4 holders guarantees at least one holder has (or can acquire) a second fork — in fact at least one philosopher can obtain BOTH forks, so it cannot hold one and wait forever on its neighbour (a closed 5-cycle cannot form). It does NOT stop forks being exclusive, and by itself does NOT guarantee equal turns (fairness still depends on scheduling/queue discipline — see S3!). Negative control: run \"Negative control: Waiter protocol with room semaphore disabled\" (room off → deadlock at step 20), then apply remedy to re-enable room (no deadlock).",
-        "c": "Incorrect. Four philosophers and five forks: one can get two.",
-        "d": "Incorrect. Four philosophers and five forks: one can get two."
-      },
-      "correctAnswer": "b",
-      "difficulty": "advanced"
-    },
-    {
-      "question": "Q10. A program gave correct results in 100 test runs without a mutex. What can you conclude?",
-      "answers": {
-        "a": "It is proven correct",
-        "b": "A race may still occur under another interleaving",
-        "c": "It can never deadlock",
-        "d": "Shared data is not used"
-      },
-      "explanations": {
-        "a": "Incorrect. Testing some orders does not cover all orders.",
-        "b": "Correct. Testing some orders does not cover all orders. Handout §1: \"You normally cannot predict it, so correct code must work for every possible order.\" Passing 100 runs only exercises 100 (or fewer) interleavings out of an enormous state space — testing demonstrates presence of bugs, not absence. Even preset \"S1 solution: serial order gives the correct count 5\" finishes at step 19 with count = 5 = occupancy on that one hand-crafted order while still having logged a mutex mutual-exclusion failure event at step 9 because the mutex is off (failLog length 1, even though all invariants happen to be ok at step 19)! Safety requires mutual exclusion for every interleaving (proved via invariants/Coffman reasoning), which the mutex supplies.",
-        "c": "Incorrect. Testing some orders does not cover all orders.",
-        "d": "Incorrect. Testing some orders does not cover all orders."
-      },
-      "correctAnswer": "b",
-      "difficulty": "advanced"
     }
   ]
 }

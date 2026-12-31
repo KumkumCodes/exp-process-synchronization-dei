@@ -421,445 +421,105 @@
           
             </div>
               <h1 id="applications">Applications</h1>
-          <p>The two problems studied in this experiment are not academic toys. <strong>Bounded-buffer producer–consumer</strong> is the abstract shape of every data path with a finite capacity and two unequal rates: a kernel pipe, a socket send buffer, a thread-pool work queue, a message broker, or a sensor ring buffer. <strong>Dining philosophers</strong> is the abstract shape of every task that needs more than one exclusive resource at once: a database transaction locking several rows, a device driver claiming a DMA channel and a controller, or a robot arm requesting two cells of a shared workspace. Both models reduce engineering questions to two precise ones: <em>what invariant must never be broken</em> (safety) and <em>what progress is guaranteed</em> (liveness).</p>
-          <p>The simulator deliberately exposes the machinery that production software hides: semaphore values and wait queues, lock owners, shared-variable load/add/store micro-ops, wait-for graphs, Coffman condition badges, and live toggles (<code>#chk-mutex</code>, <code>#chk-empty</code>, <code>#chk-full</code>, <code>#chk-fork-locks</code>, <code>#chk-room</code>, <code>#chk-table-mutex</code>). That transparency lets us trace a real kernel bug back to the exact micro-step. Throughout this chapter, preset keys in backticks refer to the 30 curated scenarios of the Simulation tab, and section numbers refer to <code>theory.md</code>.</p>
-          <hr>
-          <h2 id="1-os-kernel-synchronization-primitives">1. OS kernel synchronization primitives</h2>
-          <h3 id="11-mutexes-ownership-critical-sections-and-priority-inheritance">1.1 Mutexes: ownership, critical sections, and priority inheritance</h3>
-          <p>A <strong>mutex</strong> (mutual-exclusion lock) is a binary lock with an <em>owner</em>. Its operations are <code>lock(mutex)</code> (or <code>wait(mutex)</code>) and <code>unlock(mutex)</code> (or <code>signal(mutex)</code>); only the process that holds the lock may release it. This ownership rule is exactly Post-test Q3: <strong>a mutex has an owner, a semaphore does not</strong>. In the simulator's semaphores table, enabled mutexes display a named Holder in <code>holders</code>, while counting semaphores show an empty holder list plus a <code>value</code> and a wait <code>queue</code>.</p>
-          <p>Kernel use is pervasive: the Linux kernel's <code>struct mutex</code>, <code>spinlock_t</code> for short non-sleeping sections, the task-list <code>tasklist_lock</code>, inode and file locks, and the allocator's per-CPU locks all protect a structural invariant. Turning off <code>#chk-mutex</code> in <code>pc-race</code>, <code>pc-s1-race</code>, or <code>pc-11-2prod</code> removes enforcement while still recording <code>holders</code>, so simultaneous critical-section occupancy is measured directly: <code>pc-s1-race</code> reproduces the handout's six-step race in which <code>count = 5</code> ends as <code>4</code> because <code>C0</code> stores a stale <code>tmp_count</code>. In <code>pc-s1-serial</code>, one hand-picked serial interleaving produces the right <code>count = 5</code> and zero <code>lost</code> stores, yet a <code>mutex</code> overlap is still logged — a concrete illustration of Post-test Q10 that one lucky order proves nothing.</p>
-          <p>In real-time kernels, a simple blocking mutex creates <strong>priority inversion</strong>: a low-priority task L holds a mutex needed by a high-priority task H, a medium-priority task M preempts L, and therefore M indirectly delays H for an unbounded time. <strong>Priority inheritance</strong> temporarily boosts L to H's priority while L holds the mutex, so M cannot preempt it; the lock is then handed to H. Priority-protocol ceilings are the analogous mechanism in embedded Ada/Ravenscar systems. Ownership is what makes both inheritance and ceiling protocols possible — an unowned semaphore cannot identify which task to boost.</p>
-          <h3 id="12-counting-semaphores-permits-waitsignal-and-sign-conventions">1.2 Counting semaphores: permits, <code>wait</code>/<code>signal</code>, and sign conventions</h3>
-          <p>A <strong>counting semaphore</strong> is an integer permit counter with two atomic operations: <code>wait(S)</code> consumes one permit or blocks, and <code>signal(S)</code> adds a permit or wakes one waiter. The simulator (following the DEI handout) uses the <strong>non-negative convention</strong>: <code>value(S) ≥ 0</code> always, with blocked processes held explicitly in <code>Q(S)</code>. Many textbooks instead allow <code>value(S) &lt; 0</code>, encoding <code>−value(S)</code> as the number of waiters; <code>value = −1</code> there corresponds to <code>value = 0, |Q| = 1</code> here. Both describe identical blocking behaviour, differing only in the numeric readout. Post-test Q2 (start at 3, five <code>wait</code>s, one <code>signal</code>) yields <code>value = 0</code> with one process still blocked in either convention.</p>
-          <p>For a capacity-<code>N</code> buffer, <code>empty</code> and <code>full</code> are complementary permit pools: <code>empty.init = N − initialItems</code> and <code>full.init = initialItems</code>, giving <code>empty + full = N</code> when no handoff is in flight, plus the token-balance invariant <code>value(s) = init(s) + signals(s) − waitsPassed(s)</code> (<code>sem-conservation</code>). Preset <code>pc-q4</code> (Post-test Q4) shows the correct use of <code>empty</code>: with <code>N = 3</code> and no consumers, the producer places 3 items and then blocks on <code>empty = 0</code> at step 41 with <code>isDeadlock = false</code> — the expected <code>systemStall</code> of <code>buffer-full-no-consumer</code>, not an overwrite. Disabling <code>#chk-empty</code> in <code>pc-overflow</code> removes that guard and lets <code>in</code> wrap around <code>mod N</code> to overwrite unread items (<code>count = 9</code>, physical occupancy <code>3</code>); disabling <code>#chk-full</code> in <code>pc-underflow</code> lets consumers <code>get</code> from empty slots (<code>count = −6</code>, physical occupancy <code>0</code>, and <code>empty</code> inflated to <code>9</code> by spurious <code>signal(empty)</code> calls). Both live controls are also combined in <code>pc-buf</code>, proving that a working mutex alone cannot enforce capacity.</p>
-          <h3 id="13-binary-semaphores-versus-mutexes">1.3 Binary semaphores versus mutexes</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Property</th>
-          <th>Mutex</th>
-          <th>Binary semaphore</th>
-          <th>Counting semaphore</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Value domain</td>
-          <td><code>0</code> or <code>1</code></td>
-          <td><code>0</code> or <code>1</code></td>
-          <td><code>0, 1, 2, …</code></td>
-          </tr>
-          <tr>
-          <td>Ownership</td>
-          <td>Yes (<code>holders</code> names one owner)</td>
-          <td>No</td>
-          <td>No</td>
-          </tr>
-          <tr>
-          <td>Who may release</td>
-          <td>Only the owning process/thread</td>
-          <td>Any process/thread may <code>signal</code></td>
-          <td>Any process/thread may <code>signal</code></td>
-          </tr>
-          <tr>
-          <td>Typical use</td>
-          <td>Protect a critical section</td>
-          <td>Event notification / handoff</td>
-          <td>Resource pool or flow control</td>
-          </tr>
-          <tr>
-          <td>Priority inheritance</td>
-          <td>Supported by real-time kernels</td>
-          <td>Not applicable</td>
-          <td>Not applicable</td>
-          </tr>
-          <tr>
-          <td>Simulator analogue</td>
-          <td><code>mutex</code>, <code>table</code>, each <code>fork</code></td>
-          <td><code>room</code> used as a binary gate when <code>n = 2</code></td>
-          <td><code>empty</code>, <code>full</code>, <code>room</code> (<code>init = n − 1</code>)</td>
-          </tr>
-          </tbody></table>
-          <p>Because a semaphore has no owner, it can express producer-to-consumer signalling across process boundaries (<code>signal(full)</code> executed by a producer wakes a consumer) — precisely what Post-test Q3 option B gets wrong. Conversely, the order trap in <code>pc-dead</code> and <code>pc-order-full-trap</code> shows what happens when the owned lock is held across a blocking semaphore wait: all four Coffman conditions become true and the system deadlocks.</p>
-          <h3 id="14-futexes-turnstiles-direct-handoff-and-barging">1.4 Futexes, turnstiles, direct handoff, and barging</h3>
-          <p>A modern kernel avoids a system call on the uncontended fast path. Linux <strong>futexes</strong> (<code>FUTEX_WAIT</code>, <code>FUTEX_WAKE</code>) use an atomic user-space integer: contention is resolved in user space, and only a genuinely blocking wait or wakeup enters the kernel, where a wait queue and a priority-ordered <strong>rt_mutex / turnstile</strong> (Solaris, Linux real-time mutexes) manage the sleepers. A key design choice is <strong>direct handoff</strong> versus <strong>increment-then-compete</strong>: on <code>signal</code> with a non-empty <code>Q(S)</code>, our engine wakes one waiter by <code>wakePolicy</code>, advances its program counter past <code>wait</code>, and leaves <code>value</code> unchanged (<code>empty + full</code> may temporarily dip below <code>N</code> by the number of in-flight handoffs). Direct handoff prevents a newly arriving barger from stealing the token from the just-woken waiter.</p>
-          <p>Queue discipline is a liveness choice, not a cosmetic detail: <code>wakePolicy: 'fifo'</code> wakes the oldest waiter; <code>'lifo'</code> wakes the newest. Under <code>N = 1</code> with a stream of producers, LIFO lets arrivals repeatedly overtake an ancient producer — <code>pc-lifo-starve</code> first flags starvation at step 322, and switching <code>wakePolicy</code> live to <code>'fifo'</code> drains the starvation by step 800. Similar turnstile FIFO and priority-ordered wake queues are why kernel mutexes provide bounded waiting rather than mere mutual exclusion.</p>
-          <h3 id="15-condition-variables-and-mesa-style-wakeups">1.5 Condition variables and Mesa-style wakeups</h3>
-          <p>A <strong>condition variable</strong> lets a thread sleep until a predicate becomes true, always paired with a mutex. The critical rule is that <code>cond_wait(mutex, cv)</code> <strong>atomically releases the mutex and sleeps</strong>; on wakeup it re-acquires the mutex and must re-check the predicate in a <code>while</code> loop. In <code>both-or-neither</code>, <code>table_mutex</code> guards the atomic check of both neighbouring forks; when the pair is not free, the philosopher sleeps on <code>cv:both</code> (<code>cvBlocked</code>) with <strong>zero forks held</strong>, which makes <code>coffman.hw = false</code> for sleepers and breaks hold-and-wait (Post-test Q6, answer C).</p>
-          <p>Because Mesa-style <code>signal</code> only makes a sleeper <em>ready</em> without handing it the resource, a fast neighbour may barge in and take the forks before the woken philosopher runs. <code>dp-starve-both-intrinsic</code> (<code>fairness: 'none'</code>, <code>pol: 'timeslice'</code>) exhibits exactly this: <code>Ph1</code> and <code>Ph4</code> starve from step 249 with meals <code>[15, 0, 7, 6, 0]</code> while <code>isDeadlock = false</code>. Switching <code>fairness</code> live to <code>'fifo'</code> (ticket order on CV wakeup and <code>table_mutex</code> re-entry) or <code>'aging'</code> restores bounded waiting; <code>dp-both</code> with <code>fairness: 'fifo'</code> achieves <code>[7, 7, 7, 7, 7]</code> and Jain index <code>J = 1</code>.</p>
-          <h3 id="16-readerwriter-locks-and-bounded-kernel-queues">1.6 Reader–writer locks and bounded kernel queues</h3>
-          <p><strong>Reader–writer locks</strong> (<code>pthread_rwlock_*</code>, Linux <code>down_read</code>/<code>down_write</code>) permit concurrent readers but exclude writers; they are the natural primitive for routing tables, page tables, inode caches, and file-system metadata. A writer-preferring or fair implementation is needed because a naive reader-preferring lock can starve writers indefinitely — the same overtaking phenomenon as <code>pc-lifo-starve</code>. Kernel work queues (<code>workqueue</code>, <code>kthread_worker</code>) and the block layer's request queues are bounded producer–consumer structures built from spinlocks and <code>wait_queue_head_t</code>, coupling <code>wait_event</code> to the empty/full predicates of <code>pc-ok</code>.</p>
-          <h3 id="17-mechanism-to-structure-map">1.7 Mechanism-to-structure map</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Mechanism</th>
-          <th>OS / software structure</th>
-          <th>Coffman condition or safety/liveness property</th>
-          <th>Simulator toggle / preset</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Owned binary mutex</td>
-          <td>Kernel <code>struct mutex</code>, <code>pthread_mutex_t</code>, <code>ReentrantLock</code></td>
-          <td>ME safety (<code>|CS| ≤ 1</code>); prevents <code>mutex</code>, <code>lost</code>, <code>fork-race</code></td>
-          <td><code>#chk-mutex</code>; <code>pc-race</code>, <code>pc-s1-race</code>, <code>pc-s1-serial</code>, <code>dp-race</code></td>
-          </tr>
-          <tr>
-          <td>Counting semaphore (<code>empty</code>, <code>full</code>)</td>
-          <td>Pipe capacity, socket window, bounded queue</td>
-          <td><code>0 ≤ count ≤ N</code>; prevents <code>overflow</code> and <code>underflow</code></td>
-          <td><code>#chk-empty</code>, <code>#chk-full</code>; <code>pc-q4</code>, <code>pc-overflow</code>, <code>pc-underflow</code>, <code>pc-buf</code></td>
-          </tr>
-          <tr>
-          <td>Direct handoff / turnstile</td>
-          <td>Linux futex + rt_mutex, Solaris turnstiles</td>
-          <td>Bounded waiting; prevents barging starvation</td>
-          <td><code>wakePolicy: 'fifo'</code> vs <code>'lifo'</code>; <code>pc-lifo-starve</code></td>
-          </tr>
-          <tr>
-          <td>Condition variable + mutex</td>
-          <td><code>pthread_cond_wait</code>, Java <code>wait</code>/<code>notify</code>, <code>cv:both</code></td>
-          <td>Breaks HW (<code>hw = false</code>); Mesa predicate re-check</td>
-          <td><code>dp-both</code>, <code>dp-starve-both-intrinsic</code>, <code>dp-starve-recovery-script</code></td>
-          </tr>
-          <tr>
-          <td>Admission semaphore (<code>room</code>)</td>
-          <td>Connection/session limit, pool semaphore</td>
-          <td>Breaks CW by pigeonhole (<code>init = n − 1</code>)</td>
-          <td><code>#chk-room</code>; <code>dp-waiter</code>, <code>dp-waiter-room-off</code></td>
-          </tr>
-          <tr>
-          <td>Total resource ordering</td>
-          <td>Lock hierarchy, <code>hier</code>, lockdep validator</td>
-          <td>Breaks CW (acyclic resource graph)</td>
-          <td><code>dp-hier</code>, <code>dp-left-cycle-free-hier</code>, <code>dp-n2-asym-posttest</code></td>
-          </tr>
-          <tr>
-          <td>Non-blocking try + backoff</td>
-          <td><code>trylock</code>, <code>NOWAIT</code>, <code>CAS</code> retry loops</td>
-          <td>Breaks NP and HW; risks livelock without jitter</td>
-          <td><code>try-lock</code>; <code>dp-live</code>, <code>dp-live-scripted</code></td>
-          </tr>
-          </tbody></table>
-          <hr>
-          <h2 id="2-bounded-buffers-in-real-systems">2. Bounded buffers in real systems</h2>
-          <h3 id="21-pipes-terminal-queues-and-kernel-ring-buffers">2.1 Pipes, terminal queues, and kernel ring buffers</h3>
-          <p>A POSIX <code>pipe()</code> is a fixed-capacity byte ring buffer in kernel memory. <code>read()</code> blocks when the buffer is empty and <code>write()</code> blocks when it is full (or returns <code>EAGAIN</code> on a non-blocking descriptor) — the exact behaviour of <code>wait(full)</code> and <code>wait(empty)</code> in <code>standard</code>. An <code>O_NONBLOCK</code> write on a full pipe fails with <code>EAGAIN</code>, the systems analogue of a non-blocking <code>try</code> on <code>empty</code>. Unix terminal drivers maintain input and output queues with analogous high-water/low-water marks so a fast producer (a paste or a burst of serial input) cannot overwrite unread keystrokes; the line discipline hands characters to the reader only when available.</p>
-          <p>A circular buffer keeps two modulo-<code>N</code> indices, <code>in ← (in + 1) mod N</code> and <code>out ← (out + 1) mod N</code>, plus a separate integer <code>count ∈ [0, N]</code>. Keeping <code>count</code> as a plain integer rather than deriving occupancy from <code>(in − out) mod N</code> is convenient for atomically signalling <code>empty</code> and <code>full</code>, but it creates a second piece of shared state that must be protected by the same mutex. That is why the handout's <code>count++</code> decomposition (<code>ld count</code>, <code>add</code>, <code>st count</code>) is such an instructive bug: <code>in</code>, <code>out</code>, and <code>count</code> can all suffer lost updates if the mutex is disabled (<code>pc-race</code>, <code>pc-s1-race</code>).</p>
-          <h3 id="22-sockets-tcp-flow-control-and-sliding-windows">2.2 Sockets, TCP flow control, and sliding windows</h3>
-          <p>Every TCP socket has a kernel <strong>send buffer</strong> and <strong>receive buffer</strong>. When an application calls <code>send()</code> on a full send buffer, it blocks (or returns <code>EAGAIN</code>); when <code>recv()</code> finds an empty receive buffer, it blocks. The TCP <strong>sliding window</strong> is a distributed counting-semaphore analogue: the receiver advertises available buffer space (<code>rwnd</code>), which limits how many bytes the sender may place "in the buffer" (in flight plus buffered), and an ACK releases permits as bytes are consumed. Network congestion control adds a second permit pool (<code>cwnd</code>). If the advertised window shrinks to zero (zero-window condition), the sender blocks exactly like a producer on <code>empty = 0</code>; persist timers and zero-window probes guard against lost window updates — the network equivalent of a missing <code>signal(empty)</code> (<code>pc-nosignal-empty</code>, where the buffer is physically empty yet free-slot tokens have leaked away).</p>
-          <h3 id="23-thread-pools-executors-and-web-server-request-queues">2.3 Thread pools, executors, and web-server request queues</h3>
-          <p>A thread pool is a bounded buffer whose items are <em>tasks</em>: producer threads submit <code>Runnable</code>/<code>Callable</code> objects into a work queue, and worker threads consume them. Java's <code>ArrayBlockingQueue</code> is a fixed-capacity array ring buffer with one <code>ReentrantLock</code> and <code>notEmpty</code>/<code>notFull</code> condition variables — a direct implementation of <code>mutex</code>, <code>full</code>, and <code>empty</code>; <code>LinkedBlockingQueue</code> defaults to <code>Integer.MAX_VALUE</code> capacity unless bounded explicitly. <code>ThreadPoolExecutor</code> uses <code>offer</code>/<code>put</code> and a <code>RejectedExecutionHandler</code> (<code>AbortPolicy</code>, <code>CallerRunsPolicy</code>, <code>DiscardPolicy</code>) to choose what happens when the queue is full: block the producer, throw, or shed load.</p>
-          <p>Web servers (Nginx, Apache, Jetty, Tomcat) apply the same pattern to connections and HTTP requests: an accept queue has a kernel backlog (<code>listen(fd, backlog)</code>), and a worker pool has a bounded request queue. Once the queue saturates, the server must refuse, shed, or apply backpressure; a slow downstream database turns a growing queue into unbounded latency (Little's Law: <code>L = λ · W</code>, so unbounded <code>W</code> makes <code>L</code> grow without limit). Bounded queues coupled with <code>maxCycles</code>-style finite quotas (<code>pc-completed</code>) make resource exhaustion visible and testable rather than inevitable.</p>
-          <h3 id="24-streaming-systems-and-backpressure">2.4 Streaming systems and backpressure</h3>
-          <p>Message brokers such as Apache Kafka partition topics into append-only logs with configurable retention and consumer-group offsets; a slow consumer causes lag, and bounded <code>max.poll.records</code> plus pause/resume implements flow control. High-performance ring buffers such as LMAX Disruptor replace a locked queue with a preallocated circular array, a sequence counter for the producer claim (<code>wait(empty)</code>), and per-consumer sequence barriers (<code>wait(full)</code>), using atomic CAS and cache-line padding instead of kernel blocking. In every such design, <strong>backpressure</strong> is the deliberate propagation of "no free slots" upstream so that the producer slows down, rather than letting memory grow until the process is killed by the OOM killer. An unbounded queue does not eliminate blocking; it merely converts clean blocking at capacity into memory exhaustion under sustained overload.</p>
-          <h3 id="25-ring-buffer-invariants-and-stale-counter-hazards">2.5 Ring-buffer invariants and stale-counter hazards</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Invariant</th>
-          <th>Meaning</th>
-          <th>Violated by</th>
-          <th>Simulator readouts / preset</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>buf-bounds</code></td>
-          <td><code>0 ≤ occupancy(buf) ≤ N</code>; physical slots never exceed <code>N</code></td>
-          <td>Always true physically; a full-buffer <code>put</code> overwrites a slot</td>
-          <td><code>pc-overflow</code> (<code>occ = 3 = N</code>, <code>count = 9</code>)</td>
-          </tr>
-          <tr>
-          <td><code>count-match</code></td>
-          <td>Shared <code>count</code> equals physical occupancy</td>
-          <td>Lost stores, unguarded <code>put</code>/<code>get</code></td>
-          <td><code>pc-s1-race</code> (<code>count = 4</code>, <code>occ = 5</code>), <code>pc-buf</code></td>
-          </tr>
-          <tr>
-          <td><code>item-ledger</code></td>
-          <td><code>initialItems + produced − removed − overwritten = occupancy</code></td>
-          <td>Violation indicates an accounting bug in the engine; otherwise exact even when <code>count</code> is wrong</td>
-          <td><code>pc-buf</code>: <code>0 + 17 − 5 − 10 = 2</code></td>
-          </tr>
-          <tr>
-          <td><code>sem-conservation</code></td>
-          <td><code>value(s) = init(s) + signals(s) − waitsPassed(s)</code></td>
-          <td>Disabled semaphore leaving stale permits</td>
-          <td><code>pc-overflow</code>: <code>empty</code> frozen at <code>3</code> while all slots are full</td>
-          </tr>
-          <tr>
-          <td><code>pc-safety-theorem</code></td>
-          <td>With <code>empty</code>, <code>full</code>, <code>mutex</code> enabled and <code>standard</code>, cumulative <code>overflows = underflows = overwrites = 0</code></td>
-          <td>Historical violations never erased by a live patch</td>
-          <td><code>pc-race</code>, <code>pc-overflow</code>, <code>pc-underflow</code></td>
-          </tr>
-          </tbody></table>
-          <p>Two subtle hazards deserve emphasis. First, <strong>index wrap-around</strong>: when <code>N = 3</code> and <code>in</code> cycles <code>0 → 1 → 2 → 0</code>, a producer whose <code>empty</code> guard is disabled writes into slot <code>0</code> again and silently destroys item <code>#1</code> (<code>pc-overflow</code>, step 44). An ABA-like confusion arises if code compares only raw indices without checking <code>count</code> or slot occupancy: index <code>0</code> is the same number on two different laps. Second, <strong>non-retroactive live re-enablement</strong>: restoring <code>#chk-empty</code> on <code>pc-overflow</code> resumes from the stale <code>empty = 3</code> rather than <code>N − occupancy = 0</code>, producing four more transient overflows before the counter drains. Production fixes therefore require restoring the <em>counter</em> (or resetting the queue state), not merely re-enabling the check.</p>
-          <hr>
-          <h2 id="3-databases-and-transactions">3. Databases and transactions</h2>
-          <h3 id="31-row-page-and-table-locks-latches-two-phase-locking">3.1 Row, page, and table locks; latches; two-phase locking</h3>
-          <p>A database transaction typically acquires several locks on rows, index entries, pages, or whole tables before committing. <strong>Latches</strong> are short, non-blocking-protocol mutexes protecting in-memory page structures; <strong>locks</strong> are longer-held, transaction-scoped, and may be stored in a lock table with wait queues. Strict <strong>two-phase locking (2PL)</strong> requires a transaction to acquire locks in a growing phase and release them only in a shrinking phase after (or at) commit; this guarantees serializability but admits <strong>hold-and-wait</strong> and therefore deadlock. Auto-exclusive row locks taken one row at a time while scanning an <code>UPDATE ... WHERE ...</code> are a classic deadlock source when two transactions scan the same rows in opposite orders.</p>
-          <h3 id="32-lock-ordering-timeouts-and-deadlock-detection">3.2 Lock ordering, timeouts, and deadlock detection</h3>
-          <p>DBMSs fight transaction deadlocks with the same four strategies as the dining table:</p>
+          <h2 id="key-concepts-at-a-glance">Key Concepts at a Glance</h2>
+          <h3 id="1-bounded-buffer-producerconsumer">1. Bounded-Buffer (Producer–Consumer)</h3>
           <ul>
-          <li><strong>Preventive resource ordering:</strong> assign a global numerical order to lockable objects (by table ID, page ID, or row key) and require every transaction to acquire locks in ascending order. This is <code>hier</code> in the simulator, which breaks <strong>circular wait</strong>; for <code>Ph4</code> with <code>n = 5</code>, adjacent forks <code>{4, 0}</code> are locked as <code>fork 0</code> then <code>fork 4</code> (Post-test Q7, answer B). Static analysis tools such as Linux <code>lockdep</code> apply the same acyclic-order check to kernel lock classes.</li>
-          <li><strong>Wait-for graph detection:</strong> PostgreSQL, Oracle, MySQL/InnoDB, and SQL Server maintain a <strong>wait-for graph (WFG)</strong> of "transaction A waits for a lock held by transaction B" edges and periodically run a cycle-detection thread; on finding a cycle it aborts a <strong>victim</strong> transaction (by least work done, youngest age, or fewest locks) and rolls it back. Our engine constructs <code>S.wfg</code> every micro-step and extracts <code>S.deadlockCycle</code> by DFS, labelling circular deadlock <code>deadlockKind: 'circular'</code>; it separately reports <code>no-progress-stall</code> when no cycle exists but no runnable process remains (for example, the missing <code>signal</code> in <code>pc-nosignal-full</code> and <code>pc-nosignal-empty</code>).</li>
-          <li><strong>Timeouts and non-blocking acquisition:</strong> <code>NOWAIT</code>, <code>LOCK_TIMEOUT</code>, <code>SELECT ... FOR UPDATE SKIP LOCKED</code>, and <code>tryLock(timeout)</code> bound the wait. This is the <code>try-lock</code> strategy; if two transactions retry in lockstep after identical timeouts, they <strong>livelock</strong> instead of deadlocking — exactly <code>dp-live</code> (0 meals at step 120 despite all processes runnable). The engineering cure is randomized exponential backoff with jitter, mirrored by the <code>pol: 'random'</code> live cure in <code>dp-live-scripted</code>.</li>
+          <li>Models every data path with finite capacity and two unequal rates</li>
+          <li>Real examples: kernel pipe, socket send buffer, thread-pool queue, message broker, sensor ring buffer</li>
+          <li>Three guards: do not add to full buffer, do not remove from empty, protect critical section</li>
+          <li>Tools: <code>empty</code> (counts free slots), <code>full</code> (counts ready items), <code>mutex</code> (ownership)</li>
           </ul>
-          <h3 id="33-mvcc-optimistic-concurrency-control-and-retries">3.3 MVCC, optimistic concurrency control, and retries</h3>
-          <p><strong>Multiversion concurrency control (MVCC)</strong> (PostgreSQL, InnoDB, Oracle) lets readers see a consistent snapshot without taking row locks, so readers do not block writers and vice versa. Writers still detect conflicts: under <strong>optimistic concurrency control</strong> (OCC) or snapshot isolation, a transaction validates its read set at commit via compare-and-swap or version checks and <strong>aborts and retries</strong> on conflict. This sacrifices blocking for retry loops: under heavy contention, lockstep retries waste CPU without committing (livelock), so production OCC uses randomized backoff and abort limits. MVCC thus reduces the scope of hold-and-wait but never removes the need for conflict resolution or fairness.</p>
-          <h3 id="34-dining-philosophers-as-a-transaction-model">3.4 Dining philosophers as a transaction model</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Database / transaction concept</th>
-          <th>Dining-philosophers analogue</th>
-          <th>Simulator preset / mechanism</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Transaction holding row A and requesting row B</td>
-          <td>Philosopher holds <code>Lᵢ</code> and waits for <code>Rᵢ</code></td>
-          <td><code>naive</code>, <code>dp-naive</code> (deadlock at step 15)</td>
-          </tr>
-          <tr>
-          <td>Global lock ordering by object ID</td>
-          <td>Total order <code>fork 0 &lt; … &lt; fork n − 1</code></td>
-          <td><code>hier</code>, <code>dp-hier</code>, <code>dp-left-cycle-free-hier</code></td>
-          </tr>
-          <tr>
-          <td>Concurrency limit / admission control</td>
-          <td><code>room</code> counting semaphore with <code>init = n − 1</code></td>
-          <td><code>waiter</code>, <code>dp-waiter</code>, <code>dp-waiter-room-off</code></td>
-          </tr>
-          <tr>
-          <td>Atomic multi-key acquisition or abort</td>
-          <td>Check both forks under <code>table_mutex</code>, else sleep on <code>cv:both</code></td>
-          <td><code>both-or-neither</code>, <code>dp-both</code></td>
-          </tr>
-          <tr>
-          <td><code>NOWAIT</code> plus backoff and retry</td>
-          <td><code>trylock(Rᵢ)</code>, release <code>Lᵢ</code>, <code>backoff</code></td>
-          <td><code>try-lock</code>, <code>dp-live</code></td>
-          </tr>
-          <tr>
-          <td>Background deadlock detector + victim abort</td>
-          <td><code>S.wfg</code> cycle extraction and <code>deadlockCycle</code></td>
-          <td><code>pc-dead</code>, <code>dp-naive</code>, <code>dp-waiter-room-off</code></td>
-          </tr>
-          <tr>
-          <td>Starvation under unfair victim selection</td>
-          <td>Neighbour overtaking / CV barging</td>
-          <td><code>dp-starve</code>, <code>dp-starve-both-intrinsic</code></td>
-          </tr>
-          </tbody></table>
-          <p>Historical context matters here: Dijkstra's 1965 and 1968 work introduced semaphores, the critical-section problem, and the dining philosophers as formal models of resource sharing; Hoare's 1974 monitor paper and Brinch Hansen's <em>Operating System Principles</em> provided structured alternatives; Coffman, Elphick, and Shoshani (1971) stated the four necessary conditions; and Thomasian's work on deadlock prevention in database systems connected these ideas to transaction lock managers.</p>
-          <hr>
-          <h2 id="4-dining-philosophers-in-resource-allocation">4. Dining philosophers in resource allocation</h2>
-          <h3 id="41-exclusive-reusable-resources-and-coffmans-four-conditions">4.1 Exclusive reusable resources and Coffman's four conditions</h3>
-          <p>A <strong>serially reusable exclusive resource</strong> can be used by at most one task at a time yet is not consumed by use: printers, USB devices, DMA channels, I/O controllers, GPU command buffers, hardware registers, tape drives, and physical machinery such as forklifts competing for loading bays or robotic arms sharing a work cell. A task that needs two such resources at once is a philosopher with two neighbouring forks. Coffman's theorem states that <strong>four conditions together are sufficient for circular-wait deadlock</strong>, so disabling any one of them is a engineering remedy:</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Condition</th>
-          <th>Meaning at the table</th>
-          <th>Real engineering instance</th>
-          <th>Simulator badge / demonstration</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Mutual exclusion (<code>me</code>)</td>
-          <td>A fork has one holder</td>
-          <td>A printer or DMA channel cannot be shared mid-transfer</td>
-          <td><code>me = ¬anyMultiHolder</code>; <code>dp-race</code> with <code>#chk-fork-locks</code> off shows <code>me = false</code> and <code>fork-race</code></td>
-          </tr>
-          <tr>
-          <td>Hold and wait (<code>hw</code>)</td>
-          <td>Hold one fork while requesting the other</td>
-          <td>Transaction holds row lock A while waiting for row B</td>
-          <td><code>coffman.hw</code>; <code>both-or-neither</code> sleepers hold zero forks → <code>hw = false</code> (Post-test Q6)</td>
-          </tr>
-          <tr>
-          <td>No preemption (<code>np</code>)</td>
-          <td>A held fork cannot be forcibly taken</td>
-          <td>Kernel cannot yank an in-flight DMA channel without corrupting state</td>
-          <td><code>coffman.np = false</code> under <code>try-lock</code>, which voluntarily drops <code>Lᵢ</code></td>
-          </tr>
-          <tr>
-          <td>Circular wait (<code>cw</code>)</td>
-          <td><code>WFG</code> contains a cycle <code>Ph0 → … → Ph4 → Ph0</code></td>
-          <td>Circular lock wait across services or devices</td>
-          <td><code>dp-naive</code> step 15, <code>pc-dead</code>, <code>pc-order-full-trap</code> step 4, <code>dp-waiter-room-off</code> step 20</td>
-          </tr>
-          </tbody></table>
-          <h3 id="42-remedies-and-their-trade-offs">4.2 Remedies and their trade-offs</h3>
+          <h3 id="2-dining-philosophers">2. Dining Philosophers</h3>
+          <ul>
+          <li>Models any task needing &gt;1 exclusive resource at once</li>
+          <li>Real examples: DB transaction locking several rows, device driver claiming DMA + controller, robot arm requesting 2 workspace cells</li>
+          <li>Two precise questions: (1) what invariant must never break? (2) what progress is guaranteed?</li>
+          </ul>
+          <h3 id="3-safety-vs-liveness">3. Safety vs Liveness</h3>
+          <ul>
+          <li><strong>Safety</strong>: "Nothing bad ever happens" — mutual exclusion, no overflow, no underflow, correct count = occupancy, item conservation</li>
+          <li><strong>Liveness</strong>: "Something good eventually happens" — deadlock freedom, starvation freedom (bounded waiting), no livelock</li>
+          <li>Both are required for a correct solution</li>
+          </ul>
+          <h3 id="4-synchronization-tools-and-trade-offs">4. Synchronization Tools and Trade-offs</h3>
           <table>
           <thead>
           <tr>
           <th>Strategy</th>
-          <th>How it works</th>
-          <th>Coffman condition broken</th>
-          <th>Strengths</th>
-          <th>Residual risk</th>
+          <th>Breaks</th>
+          <th>Strength</th>
+          <th>Residual Risk</th>
           <th>Preset</th>
           </tr>
           </thead>
           <tbody><tr>
           <td><code>hier</code></td>
-          <td>Lock <code>min(Lᵢ, Rᵢ)</code> first, then <code>max</code>; <code>Ph4</code> takes <code>fork 0</code> before <code>fork 4</code></td>
           <td>CW</td>
-          <td>No extra semaphore; resource graph acyclic; static checkable</td>
-          <td>Still starves under unfair CPU (<code>pol: 'starve'</code>)</td>
-          <td><code>dp-hier</code>, <code>dp-starve</code>, <code>dp-left-cycle-free-hier</code></td>
+          <td>No extra semaphore; static checkable</td>
+          <td>Still starves under unfair CPU</td>
+          <td><code>dp-hier</code></td>
           </tr>
           <tr>
           <td><code>waiter</code></td>
-          <td><code>wait(room)</code> with <code>init = n − 1 = 4</code> before touching forks</td>
-          <td>CW (pigeonhole: 5 forks among at most 4 contenders → at least one can get both)</td>
-          <td>Simple admission control; caps contention and context switches</td>
-          <td>Reduces parallelism by one; does not guarantee fairness; fails if <code>room</code> is disabled</td>
-          <td><code>dp-waiter</code>, <code>dp-waiter-room-off</code> (Post-test Q9)</td>
+          <td>CW (pigeonhole)</td>
+          <td>Simple admission control; caps contention</td>
+          <td>Reduces parallelism; no fairness guarantee</td>
+          <td><code>dp-waiter</code></td>
           </tr>
           <tr>
           <td><code>both-or-neither</code></td>
-          <td>Under <code>table_mutex</code>, claim both forks atomically or <code>cond_wait(both_cv)</code> with zero forks held</td>
-          <td>HW (and <code>np</code> in effect)</td>
+          <td>HW</td>
           <td>No hold-and-wait at all; Mesa CV pattern</td>
           <td>Barging starvation unless <code>fairness: 'fifo'</code> or <code>'aging'</code></td>
-          <td><code>dp-both</code>, <code>dp-starve-both-intrinsic</code>, <code>dp-starve-recovery-script</code></td>
+          <td><code>dp-both</code></td>
           </tr>
           <tr>
           <td><code>asym</code></td>
-          <td>Odd <code>i</code> takes <code>Lᵢ</code> first; even <code>i</code> takes <code>Rᵢ</code> first (0-based parity)</td>
-          <td>CW (breaks uniform ring orientation)</td>
+          <td>CW (parity)</td>
           <td>Distributed decision, no central semaphore</td>
-          <td>Parity seam on odd <code>n</code> needs care; unfair CPU can still starve</td>
-          <td><code>dp-asym</code>, <code>dp-n2-asym-posttest</code></td>
+          <td>Parity seam on odd <code>n</code>; unfair CPU can still starve</td>
+          <td><code>dp-asym</code></td>
           </tr>
           <tr>
           <td><code>try-lock</code></td>
-          <td><code>lock(Lᵢ)</code>, then non-blocking <code>trylock(Rᵢ)</code>; on failure unlock <code>Lᵢ</code> and back off</td>
           <td>NP and HW</td>
-          <td>Never sleeps holding a resource; ideal for real-time paths</td>
-          <td>Lockstep <strong>livelock</strong> without randomized backoff</td>
-          <td><code>dp-live</code>, <code>dp-live-scripted</code></td>
+          <td>Never sleeps holding a resource; ideal for real-time</td>
+          <td>Deterministic lockstep livelock without randomized backoff</td>
+          <td><code>dp-live</code></td>
           </tr>
           </tbody></table>
-          <p><strong>Why <code>waiter</code> works (Post-test Q9):</strong> admitting at most <code>n − 1 = 4</code> of 5 philosophers means at most 4 hold a first fork, and 5 forks exist on the table; by the pigeonhole principle at least one fork remains free, so at least one holder can acquire its second fork and finish, releasing forks for others. The negative control <code>dp-waiter-room-off</code> disables <code>#chk-room</code>, letting all 5 enter and deadlock at step 20 — a remedy is only as good as the mechanism that enforces it. Notice also that <code>waiter</code> prevents deadlock, <strong>not</strong> starvation: overtaking still depends on the wakeup and CPU policies.</p>
-          <h3 id="43-negative-controls-and-the-cost-of-a-disabled-guard">4.3 Negative controls and the cost of a disabled guard</h3>
-          <p><code>dp-race</code> (<code>#chk-fork-locks</code> off) demonstrates that deadlock-freedom is meaningless without mutual exclusion: two philosophers share a fork (<code>fork-race</code>, 20 violations by step 200, <code>fork-unique</code> bad). Re-enabling fork locks live stops new shared-fork acquisitions, drains old holders by step 210, and then reveals the <em>underlying</em> naive circular deadlock at step 245 — two distinct bugs masked by one another. <code>pc-s1-serial</code> similarly shows that a correct-looking result on one interleaving does not repair a disabled mutex. These negative controls teach a durable engineering habit: verify the <strong>guard</strong> and the <strong>protocol</strong> independently, because fixing one can expose the other.</p>
-          <hr>
-          <h2 id="5-real-time-embedded-and-safety-critical-systems">5. Real-time, embedded, and safety-critical systems</h2>
-          <h3 id="51-priority-inversion-and-the-mars-pathfinder-case">5.1 Priority inversion and the Mars Pathfinder case</h3>
-          <p>In July 1997, NASA's <strong>Mars Pathfinder</strong> lander experienced repeated system resets caused by priority inversion in VxWorks: a low-priority meteorology task held a mutex on the shared data bus while a medium-priority communications task preempted it, delaying the high-priority scheduler task until its watchdog fired. Enabling VxWorks' built-in <strong>priority inheritance</strong> on that mutex eliminated the resets. This real incident is the canonical justification for owned mutexes with priority inheritance rather than unowned binary semaphores, and it is why <code>#chk-mutex</code> is not merely a correctness switch in safety-critical design.</p>
-          <h3 id="52-bounded-waiting-deadlines-and-finite-quotas">5.2 Bounded waiting, deadlines, and finite quotas</h3>
-          <p>Real-time tasks need <em>bounded</em> blocking time, not merely eventual progress. Admission control (<code>room</code> with <code>init = n − 1</code>) bounds the number of contenders for exclusive resources; FIFO waiting queues (<code>wakePolicy: 'fifo'</code>, <code>fairness: 'fifo'</code>) and CPU aging (<code>pol: 'longest'</code>) bound overtaking; priority ceilings bound the duration of critical sections. The simulator's <code>maxCycles</code> parameter models a finite mission quota: <code>pc-completed</code> reaches <code>state = 'completed'</code> for every process at step 78 with <code>cycles = [3, 3]</code>, <code>count = 0 = occupancy</code>, and <code>isDeadlock = false</code> — proving that "no runnable process" is normal completion, not a stall. Conversely, an unbounded wait in an interrupt handler or a driver holding a spinlock across disk I/O violates any deadline analysis.</p>
-          <h3 id="53-watchdogs-cannot-detect-livelock">5.3 Watchdogs cannot detect livelock</h3>
-          <p>A hardware <strong>watchdog timer</strong> typically checks whether a task still feeds it (i.e. whether the CPU is executing), then resets the system if the feed stops. That check catches deadlock (blocked tasks stop feeding) but is blind to <strong>livelock</strong>: in <code>dp-live</code>, all five philosophers remain <code>ready</code>/<code>running</code> and execute 200 micro-steps, yet <code>cycles = [0, 0, 0, 0, 0]</code> and <code>tryFails = 40</code>, with <code>live</code> detected at step 120. A CPU-activity monitor would report "healthy" while the system accomplished zero work. Safety-critical designs therefore monitor <strong>progress counters and deadlines</strong> (a meal completed, a frame published, a sensor sampled), not just CPU liveness, and break symmetric retry loops with randomized jitter — as <code>dp-live-scripted</code> does by switching <code>pol</code> live to <code>'random'</code>.</p>
-          <hr>
-          <h2 id="6-distributed-systems-and-multi-machine-coordination">6. Distributed systems and multi-machine coordination</h2>
-          <h3 id="61-distributed-mutual-exclusion-logical-clocks-and-permissions">6.1 Distributed mutual exclusion: logical clocks and permissions</h3>
-          <p>When processes share no memory, a semaphore's integer cannot live in one shared address space. <strong>Lamport logical clocks</strong> (1978) order events by happens-before (<code>a → b</code> implies <code>L(a) &lt; L(b)</code>), giving a total tie-broken order across nodes. <strong>Ricart–Agrawala</strong> (1981) implements a distributed mutex by permission: to enter the critical section, a site multicasts a timestamped request and waits for a reply from every other site; a site grants immediately if it is not requesting or if the requester's timestamp is smaller, otherwise it queues the request and replies after its own exit. The request/reply exchange is the message-passing analogue of <code>wait</code>/<code>signal</code> with ownership and FIFO-ish ordering; its cost is <code>O(n)</code> messages per critical section and its vulnerability is a failed or unreachable participant. Centralized lock services, leases, and etcd/ZooKeeper ephemeral nodes are the practical descendants.</p>
-          <h3 id="62-distributed-deadlock-wait-for-graphs-and-probes">6.2 Distributed deadlock: wait-for graphs and probes</h3>
-          <p>A distributed transaction spanning several databases can form a cycle whose edges live on different machines, so no single local WFG sees the whole loop. Two classical approaches mirror our <code>S.wfg</code> cycle detection: <strong>edge chasing</strong> propagates a "wait-for" probe along dependency edges to see whether it returns to its initiator, while the <strong>Chandy–Misra–Haas</strong> algorithm sends probes with a <code>(initiator, blocked process)</code> pair along wait edges, marking dependencies encountered and declaring deadlock when a probe returns to its initiator. Our <code>S.wfg</code> and <code>deadlockCycle</code> are the single-node version of the same graph-theoretic idea, with <code>no-progress-stall</code> distinguishing a missing-signal stall from a genuine cycle.</p>
-          <h3 id="63-distributed-dining-philosophers-the-drinking-philosophers-problem">6.3 Distributed dining philosophers: the drinking philosophers problem</h3>
-          <p>Chandy and Misra (1984) posed and solved the <strong>drinking philosophers problem</strong>, a generalization in which each philosopher needs a <em>set</em> of resources drawn from an arbitrary conflict graph rather than just two adjacent forks. Their hygienic solution attaches a <strong>clean/dirty state</strong> and a direction to each resource (fork/bottle): a hungry philosopher requests the dirty resources it needs; a holder that receives such a request cleans the resource if it is dirty and hands it over, but keeps a resource that is already clean until it finishes eating, at which point it makes it dirty and passes it on. This combination of directional passing and clean/dirty marks guarantees <strong>deadlock freedom and starvation freedom</strong> without a global ordering or a central arbiter. It is the distributed counterpart of the local <code>hier</code>/<code>both-or-neither</code> trade-off, showing that fairness must be designed into the protocol rather than hoped for from the scheduler.</p>
-          <h3 id="64-consensus-leases-and-the-limits-of-testing">6.4 Consensus, leases, and the limits of testing</h3>
-          <p>Leader election (Raft, Paxos), leases with timeouts, and consensus logs replace single-node mutexes when the <em>state itself</em> is replicated; a local mutex cannot protect a shared resource across machines whose clocks and failure modes differ. Finally, Post-test Q10's warning grows sharper in distributed settings: passing 100 test runs proves only that 100 particular schedules were safe, not that all interleavings, message delays, or crash orderings are. Concurrent-state-space exploration uses <strong>partial order reduction</strong> to avoid revisiting equivalent interleavings, and <strong>systematic model checking</strong> (Spin with Promela, TLA+) or stateless model checking (CHESS) to explore adversarial schedules and check safety/liveness specifications formally. Our invariant checker (<code>count-match</code>, <code>item-ledger</code>, <code>sem-conservation</code>, <code>fork-unique</code>, <code>pc-safety-theorem</code>) is a small, transparent instance of that "check the invariant at every step" philosophy.</p>
-          <hr>
-          <h2 id="7-modern-language-runtimes-and-concurrency-tooling">7. Modern language runtimes and concurrency tooling</h2>
-          <h3 id="71-java">7.1 Java</h3>
-          <p>Java's <code>synchronized</code> provides an intrinsic owned monitor lock (reentrant by the owning thread), while <code>java.util.concurrent.locks.ReentrantLock</code> adds <code>tryLock()</code> and <code>tryLock(long, TimeUnit)</code> for timeout-based non-blocking acquisition. <code>java.util.concurrent.Semaphore</code> supplies counting permits with <code>acquire()</code>/<code>release()</code> and <code>tryAcquire()</code>; <code>ArrayBlockingQueue.put()</code>/<code>take()</code> implement <code>wait(empty)</code>/<code>wait(full)</code> over a bounded ring buffer with <code>notFull</code>/<code>notEmpty</code> condition variables. Thread pools built with <code>Executors.newFixedThreadPool</code> still need a <strong>bounded</strong> <code>BlockingQueue</code> and a rejection policy, or a slow downstream service can exhaust heap memory. A classic Java pitfall is calling <code>wait()</code> outside a <code>while</code> loop guarding the predicate (Mesa-style spurious wakeups and barging) or holding a lock while performing blocking I/O.</p>
-          <h3 id="72-go">7.2 Go</h3>
-          <p>Go channels are typed conduits whose optional capacity is a bounded buffer: a buffered channel of capacity <code>N</code> is essentially <code>empty</code>/<code>full</code> permit counting plus an internal lock and wait queues. Sending on a full channel blocks (the producer waiting on <code>empty</code>); receiving from an empty channel blocks (the consumer waiting on <code>full</code>); closing a channel broadcasts termination to receivers. The <code>select</code> statement with a <code>default</code> branch turns a possibly blocking send or receive into a non-blocking try, analogous to <code>try-lock</code>, and a <code>time.After</code> case supplies timeout backoff. Because goroutine scheduling is cooperative at blocking points, a symmetric <code>select { case ch &lt;- x: default: }</code> retry loop can livelock just like <code>dp-live</code> unless jitter or a random backoff breaks lockstep.</p>
-          <h3 id="73-c-and-c">7.3 C and C++</h3>
-          <p>POSIX threads provide <code>pthread_mutex_t</code> (<code>pthread_mutex_lock</code>/<code>unlock</code>, <code>PTHREAD_MUTEX_ERRORCHECK</code> to catch non-owner unlock), <code>pthread_cond_t</code> (<code>pthread_cond_wait</code> with predicate loop), and named or unnamed POSIX semaphores (<code>sem_wait</code>/<code>sem_post</code>, with <code>sem_timedwait</code> for bounded waits). C++11 added <code>std::mutex</code>, <code>std::lock_guard</code>, <code>std::unique_lock</code>, and <code>std::condition_variable</code>; C++20 added <code>std::counting_semaphore&lt;N&gt;</code> and <code>std::binary_semaphore</code>, plus <code>std::stop_token</code> for cancellation. Rust-free systems still rely on disciplined lock hierarchies and tools like ThreadSanitizer and <code>lockdep</code> to catch data races and lock-order inversions that the compiler cannot see.</p>
-          <h3 id="74-rust-ownership-and-transactional-memory">7.4 Rust ownership and transactional memory</h3>
-          <p>Rust's ownership and <code>Send</code>/<code>Sync</code> type system prevents <strong>data races</strong> at compile time: mutable access to <code>Mutex&lt;T&gt;</code> is available only through the <code>MutexGuard</code> obtained by <code>lock()</code>, so unsynchronized shared mutation is rejected before the program runs. Crucially, Rust <strong>does not prevent deadlock</strong>: two threads locking two <code>Mutex</code>es in opposite orders still compile cleanly and can block forever, just as <code>dp-naive</code> deadlocks with perfectly exclusive forks. Software transactional memory (STM, as in Clojure <code>ref</code>/<code>dosync</code> and Haskell's STM monad) instead wraps a group of shared reads and writes in an optimistic atomic block that retries on conflict — the <code>both-or-neither</code> idea extended to arbitrary state, with contention-driven livelock mitigated by retry limits and backoff.</p>
-          <h3 id="75-simulator-to-api-mapping-and-real-world-pitfalls">7.5 Simulator-to-API mapping and real-world pitfalls</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Simulator concept / preset</th>
-          <th>Concrete API in production</th>
-          <th>Real-world pitfall</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>#chk-mutex</code>, <code>pc-race</code>, <code>pc-s1-race</code></td>
-          <td><code>pthread_mutex_lock</code>, <code>synchronized</code>, <code>std::lock_guard</code></td>
-          <td>Forgetting the guard; unlocking from the wrong thread; holding lock across I/O</td>
-          </tr>
-          <tr>
-          <td>Post-test Q3 (ownership vs. signalling)</td>
-          <td><code>Mutex</code> vs. <code>pthread_cond_signal</code> / <code>Semaphore.release()</code></td>
-          <td>Trying to enforce ownership on a semaphore, or signalling from a non-waiter</td>
-          </tr>
-          <tr>
-          <td><code>empty</code>/<code>full</code>, <code>pc-q4</code>, <code>pc-overflow</code>, <code>pc-underflow</code></td>
-          <td><code>ArrayBlockingQueue.put</code>/<code>take</code>, <code>pipe()</code>/<code>read</code>/<code>write</code>, <code>sem_wait</code>/<code>sem_post</code></td>
-          <td>Disabling capacity checks or re-enabling with stale counters</td>
-          </tr>
-          <tr>
-          <td>Direct handoff, <code>wakePolicy</code>, <code>pc-lifo-starve</code></td>
-          <td>Linux futex + rt_mutex, Solaris turnstiles, <code>pthread_cond_signal</code></td>
-          <td>LIFO barging and starvation of long-waiting sleepers</td>
-          </tr>
-          <tr>
-          <td><code>cv:both</code>, <code>dp-starve-both-intrinsic</code></td>
-          <td><code>pthread_cond_wait</code>, <code>Object.wait()</code>, <code>std::condition_variable::wait</code></td>
-          <td>Using <code>if</code> instead of <code>while</code>; Mesa barging without fairness</td>
-          </tr>
-          <tr>
-          <td><code>hier</code>, Post-test Q7</td>
-          <td>Lock hierarchy, <code>std::scoped_lock</code>, Linux <code>lockdep</code></td>
-          <td>Inverting order on one code path (e.g. <code>Ph4</code> taking <code>fork 4</code> first)</td>
-          </tr>
-          <tr>
-          <td><code>waiter</code>, <code>room = n − 1</code>, <code>dp-waiter-room-off</code></td>
-          <td>Bounded semaphore pool, DB connection pool, admission control</td>
-          <td>Leaving the admission guard off; assuming admission implies fairness</td>
-          </tr>
-          <tr>
-          <td><code>both-or-neither</code>, Post-test Q6</td>
-          <td><code>pthread_mutex</code> + CV predicate, STM atomic block</td>
-          <td>Check-then-act race outside the table mutex</td>
-          </tr>
-          <tr>
-          <td><code>try-lock</code>, <code>dp-live</code></td>
-          <td><code>tryLock(timeout)</code>, <code>NOWAIT</code>, <code>select</code> with <code>default</code>, CAS loops</td>
-          <td>Deterministic lockstep retry livelock without jitter</td>
-          </tr>
-          <tr>
-          <td><code>S.wfg</code>, <code>deadlockCycle</code></td>
-          <td>DBMS deadlock detector, Chandy–Misra–Haas probes</td>
-          <td>Confusing missing-signal stall (<code>no-progress-stall</code>) with a circular wait</td>
-          </tr>
-          <tr>
-          <td><code>pol: 'starve'</code>, <code>fairness: 'none'</code></td>
-          <td>OS CPU scheduler priority inversion, unfair runqueues</td>
-          <td>Assuming deadlock-freedom guarantees starvation-freedom (<code>pc-starve</code>, <code>dp-starve</code>, <code>dp-starve-both-intrinsic</code>)</td>
-          </tr>
-          <tr>
-          <td><code>maxCycles</code>, <code>pc-completed</code></td>
-          <td>Finite job quotas, watchdog progress counters</td>
-          <td>Interpreting normal <code>completed</code> state as deadlock, or CPU activity as progress</td>
-          </tr>
-          </tbody></table>
-          <h3 id="76-practical-design-checklist">7.6 Practical design checklist</h3>
+          <h3 id="4-key-invariants-what-the-engine-checks">4. Key Invariants (what the engine checks)</h3>
+          <ul>
+          <li><code>buf-bounds</code>: physical occupancy <code>0 ≤ occ ≤ N</code> — always true by slot accounting</li>
+          <li><code>count-match</code>: <code>count === occ</code> → ok; unequal → warn if inside CS and mutex enabled, else bad</li>
+          <li><code>item-ledger</code>: <code>initialItems + produced − removed − overwritten = occ</code> — always exact even when count is wrong</li>
+          <li><code>fork-unique</code>: <code>holders.length &gt; 1</code> for any fork — bad regardless of <code>on</code> state</li>
+          <li><code>pc-safety-theorem</code>: cumulative <code>overflows = underflows = overwrites = 0</code> — historical, stays bad after live patch</li>
+          </ul>
+          <h3 id="5-real-world-analogues">5. Real-World Analogues</h3>
+          <ul>
+          <li>Pipes, terminal queues, kernel ring buffers → <code>empty</code>/<code>full</code>/<code>mutex</code></li>
+          <li>TCP send/receive buffers → sliding window as distributed counting semaphore</li>
+          <li>Thread pools + work queues → bounded producer–consumer with rejection policies</li>
+          <li>Message brokers (Kafka) + backpressure → deliberate propagation of "no free slots" upstream</li>
+          <li>Database transactions + two-phase locking → hold-and-wait and deadlock</li>
+          <li>Distributed mutex → Lamport logical clocks, Ricart–Agrawala permission exchange</li>
+          <li>Language runtimes (Java synchronized, Go channels, C11 atomics, Rust ownership) → concrete API mappings and pitfalls</li>
+          </ul>
+          <h3 id="6-practical-design-checklist-12-rules">6. Practical Design Checklist (12 Rules)</h3>
           <ol>
-          <li><strong>Publish a lock-order hierarchy</strong> for every multi-lock acquisition; enforce it with static analysis or runtime validators (<code>lockdep</code>), including the wrap-around edge (<code>Ph4</code> takes <code>fork 0</code> before <code>fork 4</code>).</li>
-          <li><strong>Never hold a lock across blocking I/O, user callbacks, or another lock's slow wait.</strong> Reserve all resources (<code>wait(empty)</code>) <em>before</em> acquiring the internal mutex, avoiding the <code>pc-dead</code> order trap.</li>
-          <li><strong>Keep critical sections short and of bounded duration</strong>, especially in interrupt, real-time, and priority-inheriting contexts.</li>
-          <li><strong>Bound every queue and pool</strong>, and define an explicit overflow policy (block, <code>EAGAIN</code>/reject, backpressure, or load shedding). Unbounded queues trade clean blocking for OOM.</li>
-          <li><strong>Pair every <code>wait</code> with a reachable <code>signal</code> on every exit path</strong>, including errors and exceptions; use RAII/<code>defer</code>/<code>finally</code> so a forgotten <code>signal(full)</code> cannot leak permits (<code>pc-nosignal-full</code>, <code>pc-nosignal-empty</code>).</li>
-          <li><strong>Always re-check predicates in a <code>while</code> loop after a condition-variable wakeup</strong>, and add FIFO or aging discipline to prevent barging starvation.</li>
-          <li><strong>Use timeouts and randomized exponential backoff with jitter</strong> for non-blocking attempts; never retry symmetric <code>tryLock</code> in lockstep (<code>dp-live</code>).</li>
-          <li><strong>Prefer higher-level concurrent primitives</strong> — bounded blocking queues, channels, STM, thread-safe collections — over hand-rolled semaphore triples.</li>
-          <li><strong>Choose ownership-aware locks where ownership matters</strong>: mutexes for mutual exclusion, semaphores for counting and cross-thread/process signalling, <code>atomic</code>/futex fast paths for uncontended hot paths.</li>
-          <li><strong>Design for fairness explicitly</strong>: FIFO wait queues, priority inheritance or ceilings, and anti-barging policies; deadlock-freedom alone does not imply bounded waiting.</li>
-          <li><strong>Monitor progress, not just CPU activity</strong>: track completed cycles, queue wait times, and deadlines so watchdogs can detect livelock and starvation.</li>
-          <li><strong>Combine adversarial-schedule testing with invariant proofs</strong>: test random and adversarial schedulers (<code>pol: 'random'</code>, <code>'starve'</code>, <code>'timeslice'</code>), then argue safety via invariants and liveness via ordering/pigeonhole/fairness proofs; 100 clean runs are not a proof (Post-test Q10).</li>
+          <li>Publish a lock-order hierarchy; enforce with static analysis or runtime validators</li>
+          <li>Never hold a lock across blocking I/O, user callbacks, or another lock's slow wait</li>
+          <li>Keep critical sections short and of bounded duration</li>
+          <li>Bound every queue and pool; define an explicit overflow policy</li>
+          <li>Always re-check predicates in a <code>while</code> loop after a CV wakeup; add FIFO/aging discipline</li>
+          <li>Use timeouts and randomized exponential backoff with jitter; never retry symmetric tryLock in lockstep</li>
+          <li>Prefer higher-level concurrent primitives — bounded blocking queues, channels, STM, thread-safe collections</li>
+          <li>Choose ownership-aware locks where ownership matters: mutex for mutual exclusion, semaphore for counting/signal</li>
+          <li>Design for fairness explicitly: FIFO wait queues, priority inheritance/ceilings, and anti-barging policies</li>
+          <li>Monitor progress, not just CPU activity: track completed cycles, queue wait times, and deadlines</li>
+          <li>Combine adversarial-schedule testing with invariant proofs: test random and adversarial schedulers, then argue safety via invariants and liveness via ordering/pigeonhole/fairness proofs</li>
+          <li>100 clean runs are not a proof (Post-test Q10)</li>
           </ol>
           
           </div>

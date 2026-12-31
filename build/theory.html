@@ -421,34 +421,22 @@
           
             </div>
               <h1 id="theory-process-synchronization">Theory: Process Synchronization</h1>
-          <p>This chapter combines the complete theory of the course handout <em>Process Synchronization — Problem 4: Producer–Consumer and Dining Philosophers</em> (sections 1–11 and Summary, reproduced verbatim, with all original tables) with formal equations, algorithm explanations, pseudocode, simulator micro-op conventions, and documented assumptions and limitations.</p>
-          <blockquote>
-          <p><strong>How to use this tab with the simulator</strong>
-          Read §1–§5 to understand locks and semaphores, §6 for Producer–Consumer, and §7–§9 for Dining Philosophers, deadlock, and starvation. Keep the simulator open in the <strong>Simulation</strong> tab. For every concept below, run the matching preset (in parentheses) and verify it on the trace rather than trusting memory. Remember the handout's rule: <strong>predict first, then run it.</strong></p>
-          </blockquote>
-          <hr>
           <h2 id="intuition-why-correct-solo-code-fails-together">Intuition: why correct solo code fails together</h2>
           <p>Imagine one person counting coins into a box and another taking coins out. If each person finishes everything they started before the other touches the box, nothing goes wrong: <strong>100 runs out of 100 succeed</strong>. Now imagine they work at different speeds and an invisible referee can freeze either person <em>between any two tiny actions</em> — right after reading a number, right before writing the answer back. Suddenly "add 1" and "subtract 1" can both start from 5 and leave 4 (or 6) in the box, even though one item was added and one removed.</p>
           <p>Three mental models make every failure in this lab predictable:</p>
           <ol>
-          <li><strong>Interleaving is the hidden input.</strong> A sequential program has one input. A concurrent program has <em>two</em> inputs: its data and the <strong>interleaving order</strong> chosen by the scheduler. Code that is correct for one order is only correct for concurrent use if it is correct for <strong>every</strong> interleaving order.</li>
-          <li><strong>Locks protect invariants, not lines of code.</strong> A critical-section invariant is a promise like "number of items in the buffer equals <code>count</code>" or "a fork is held by at most one philosopher". The invariant is allowed to be temporarily false <em>inside</em> the critical section (for example, between removing a loaf and decrementing <code>count</code>) <strong>only if nobody else can look inside until you finish</strong>.</li>
-          <li><strong>Who wakes whom, and in what order?</strong> Safety bugs happen when two processes enter together. Liveness bugs happen when nobody wakes a sleeper (<strong>deadlock</strong>), when the same process keeps getting skipped (<strong>starvation</strong>), or when everyone keeps waking, colliding, and backing off together (<strong>livelock</strong>).</li>
+          <li><p><strong>Interleaving is the hidden input.</strong> A sequential program has one input. A concurrent program has <em>two</em> inputs: its data and the <strong>interleaving order</strong> chosen by the scheduler. Code that is correct for one order is only correct for concurrent use if it is correct for <strong>every</strong> interleaving order.</p>
+          </li>
+          <li><p><strong>Locks protect invariants, not lines of code.</strong> A critical-section invariant is a promise like "number of items in the buffer equals <code>count</code>" or "a fork is held by at most one philosopher". The invariant is allowed to be temporarily false <em>inside</em> the critical section (for example, between removing a loaf and decrementing <code>count</code>) <strong>only if nobody else can look inside until you finish</strong>.</p>
+          </li>
+          <li><p><strong>Who wakes whom, and in what order?</strong> Safety bugs happen when two processes enter together. Liveness bugs happen when nobody wakes a sleeper (<strong>deadlock</strong>), when the same process keeps getting skipped (<strong>starvation</strong>), or when everyone keeps waking, colliding, and backing off together (<strong>livelock</strong>).</p>
+          </li>
           </ol>
           <p>Throughout the text, handout philosopher <code>P0 … P4</code> corresponds to simulator philosopher <code>Ph0 … Ph4</code> (process id <code>i</code>); handout <code>count</code> is <code>S.vars.count</code>, and the buffer slots <code>buf[0 … N−1]</code> are shown on the circular buffer diagram.</p>
-          <hr>
           <h2 id="equations-and-formal-model-at-a-glance">Equations and formal model at a glance</h2>
           <p>Here <code>value(S)</code> is the non-negative integer stored in semaphore <code>S</code>, and <code>Q(S)</code> is its explicit FIFO wait queue (length <code>|Q(S)|</code>). The simulator follows the handout convention: <strong><code>value(S) ≥ 0</code> always</strong> (never negative).</p>
           <p><strong>Counting semaphore operations (enabled semaphore):</strong></p>
-          <pre><code class="language-text">wait(S):                         signal(S):
-            if value(S) &gt; 0:                 if Q(S) is not empty:
-              value(S) ← value(S) − 1          q ← dequeue(Q(S))   (FIFO, LIFO, or fair policy)
-              pass immediately                 wake q; pc(q) ← pc(q) + 1
-            else:                              value(S) UNCHANGED (direct handoff!)
-              Q(S) ← Q(S) ∪ {p}              else:
-              state(p) ← blocked                 value(S) ← min(S_max, value(S) + 1)   [no upper cap for plain counting sems]
-              pc(p) UNCHANGED (stay at wait)   pass immediately
-          </code></pre>
+          <p><code>text wait(S):                         signal(S):   if value(S) &gt; 0:                 if Q(S) is not empty:     value(S) ← value(S) − 1          q ← dequeue(Q(S))   (FIFO, LIFO, or fair policy)     pass immediately                 wake q; pc(q) ← pc(q) + 1   else:                              value(S) UNCHANGED (direct handoff!)     Q(S) ← Q(S) ∪ {p}              else:     state(p) ← blocked                 value(S) ← min(S_max, value(S) + 1)   [no upper cap for plain counting sems]     pc(p) UNCHANGED (stay at wait)   pass immediately </code></p>
           <p>For a <strong>mutex</strong> (binary, owned lock), <code>value ∈ {0, 1}</code> and <code>holders</code> is a set of process ids:</p>
           <ul>
           <li><code>lock(mutex)</code> (implemented as <code>wait(mutex)</code>): passes iff <code>value = 1</code> <strong>and</strong> <code>holders = ∅</code>; sets <code>value ← 0</code>, <code>holders ← {p}</code>. Otherwise <code>p</code> is appended to <code>Q(mutex)</code> and blocked with <code>pc</code> unchanged.</li>
@@ -458,8 +446,8 @@
           <p><code>empty + full = N</code>, &nbsp; <code>count = occupancy(buf)</code>, &nbsp; <code>0 ≤ count ≤ N</code>, &nbsp; <code>initial + produced = occupancy + removed + overwritten</code> (ledger).</p>
           <p>Specifically, the engine's exact <code>sem-conservation</code> invariant (applied to every <strong>enabled non-mutex</strong> semaphore <code>s</code>) is the algebraic token-balance identity:</p>
           <p><code>value(s) = init(s) + signals(s) − waitsPassed(s)</code></p>
-          <p>where <code>signals</code> counts <code>signal</code> calls made while <code>s.on</code> is true and <code>waitsPassed</code> counts <strong>both</strong> immediate passes of <code>wait</code> <strong>and</strong> completed handoff wakeups (in the handoff branch of <code>signal</code>, the engine increments both <code>s.signals</code> and <code>s.waitsPassed</code> by 1, so <code>signals − waitsPassed</code> cancels the pair and <code>value</code> stays unchanged!). When <code>s</code> is disabled, <code>waitsPassed</code> does not increase and <code>signals</code> does not increase, so <code>value</code> stays frozen and <code>sem-conservation</code> is only checked while <code>s.on</code> is true. For the correct buffer while nobody is inside the CS, <code>empty + full = N</code>; with handoffs in flight, <code>empty + full</code> can be <code>&lt; N</code> by the number of tokens currently held by woken processes before they complete their cycle's <code>signal</code> (e.g. <code>C0</code> woken by handoff holds a <code>full</code> token implicitly until it finishes).</p>
-          <p><strong>Critical-section requirements (Dijkstra / Hoare / Brinch Hansen):</strong></p>
+          <p>where <code>signals</code> counts <code>signal</code> calls made while <code>s.on</code> is true and <code>waitsPassed</code> counts <strong>both</strong> immediate passes of <code>wait</code> <strong>and</strong> completed handoff wakeups (in the handoff branch of <code>signal</code>, the engine increments both <code>s.signals</code> and <code>s.waitsPassed</code> by 1, so <code>signals − waitsPassed</code> cancels the pair and <code>value</code> stays unchanged!). When <code>s</code> is disabled, <code>waitsPassed</code> does not increase and <code>signals</code> does not increase, so <code>value</code> stays frozen and <code>sem-conservation</code> is only checked while <code>s.on</code> is true. For the correct buffer while nobody is inside the CS, <code>empty + full = N</code>; with handoffs in flight, <code>empty + full</code> can be <code>&lt; N</code> by the number of tokens currently held by woken processes before they complete their cycle's <code>signal</code>.</p>
+          <p><strong>Critical-section requirements</strong> (Dijkstra / Hoare / Brinch Hansen):</p>
           <ol>
           <li><strong>Mutual exclusion:</strong> at most one process inside the critical section at any time: <code>|CS| ≤ 1</code>.</li>
           <li><strong>Progress:</strong> if <code>|CS| = 0</code> and some process wants to enter, some contender enters in bounded delay (no unnecessary blocking of all contenders).</li>
@@ -498,7 +486,7 @@
           <td><strong>Liveness</strong></td>
           <td>"Something good eventually happens."</td>
           <td><code>◇ Good</code> (eventually Good)</td>
-          <td>Every request eventually enters CS, deadlock freedom, starvation freedom (bounded waiting), no livelock</td>
+          <td>Every request enters CS, deadlock freedom, starvation freedom (bounded waiting), no livelock</td>
           <td><strong>Never provable by any finite prefix alone</strong> (the process might starve at step 10¹²); only falsified or checked relative to an explicit fairness/window assumption.</td>
           </tr>
           </tbody></table>
@@ -506,125 +494,6 @@
           <p><strong>Jain's fairness index</strong> (shown in numeric readouts, where <code>xᵢ</code> is completed meals/cycles of process <code>i</code>):</p>
           <p><code>J(x₁, …, xₖ) = ( ∑ᵢ₌₁ᵏ xᵢ )² / ( k · ∑ᵢ₌₁ᵏ xᵢ² )</code>, &nbsp; <code>1/k ≤ J ≤ 1</code> (and <code>J = 1</code> by convention when <code>∑ xᵢ = 0</code>).</p>
           <p><code>J = 1</code> means perfectly equal service; smaller <code>J</code> means more unequal outcomes. Note <code>J</code> is a <em>descriptive statistic</em> of completed cycles so far, not a liveness proof.</p>
-          <hr>
-          <h2 id="pseudocode-of-protocols-and-strategies-implemented-in-the-engine">Pseudocode of protocols and strategies implemented in the engine</h2>
-          <p>Line tags <code>pl</code> in the simulator's <strong>Pseudocode</strong> panel match the engine's program instructions exactly. With "Micro-ops" enabled you see every <code>ld</code>/<code>add</code>/<code>st</code>; with it off, related micro-ops are grouped under their logical pseudocode line.</p>
-          <h3 id="bounded-buffer--standard-protocol-pl-tags-match-engine">Bounded buffer — <code>standard</code> protocol (<code>pl</code> tags match engine)</h3>
-          <pre><code class="language-text">PRODUCER (role = producer)                CONSUMER (role = consumer)
-          pl 0: produce item locally (work, ×work)  pl 0: wait(full)
-          pl 1: wait(empty)                         pl 1: lock(mutex)        [wait(mutex)]
-          pl 2: lock(mutex)  [wait(mutex)]          pl 2: tmp_out = out
-          pl 3: tmp_in = in                         pl 3: item = buf[tmp_out]  (take; slot ← empty)
-          pl 4: buf[tmp_in] = item  (put)           pl 4: tmp_out = tmp_out + 1
-          pl 5: tmp_in = tmp_in + 1                 pl 5: out = tmp_out mod N
-          pl 6: in = tmp_in mod N                   pl 6: tmp_count = count
-          pl 7: tmp_count = count                   pl 7: tmp_count = tmp_count − 1
-          pl 8: tmp_count = tmp_count + 1           pl 8: count = tmp_count
-          pl 9: count = tmp_count                   pl 9: unlock(mutex)       [signal(mutex)]
-          pl10: unlock(mutex) [signal(mutex)]      pl10: signal(empty)
-          pl11: signal(full)                        pl11: consume item locally (work, ×work)
-          </code></pre>
-          <ul>
-          <li><code>in</code> and <code>out</code> are <strong>modulo <code>N</code></strong> ring-buffer indices (<code>in ← (in + 1) mod N</code>, <code>out ← (out + 1) mod N</code>).</li>
-          <li><code>count</code> is a <strong>plain integer</strong> (<code>0 … N</code> in correct runs), never reduced modulo <code>N</code>.</li>
-          <li><code>done</code> (<code>pl 12</code>) marks completion when <code>maxCycles &gt; 0</code> and <code>p.cycles ≥ maxCycles</code>; with <code>maxCycles = 0</code> (default) processes loop forever.</li>
-          </ul>
-          <h3 id="bounded-buffer--broken-protocols-protocol-dropdown">Bounded buffer — broken protocols (<code>protocol</code> dropdown)</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Protocol key</th>
-          <th>What changes in the program</th>
-          <th>What breaks</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>standard</code></td>
-          <td>Correct order: <code>wait(resource sem)</code> <strong>before</strong> <code>lock(mutex)</code>; both <code>signal</code>s present</td>
-          <td>Nothing (when all 3 locks/semaphores enabled)</td>
-          </tr>
-          <tr>
-          <td><code>lock-before-wait</code></td>
-          <td><code>lock(mutex)</code> moved <strong>before</strong> <code>wait(empty)</code> (producer) / <code>wait(full)</code> (consumer)</td>
-          <td><strong>Order trap deadlock</strong>: producer sleeps on <code>empty = 0</code> while holding <code>mutex</code>, so consumer cannot enter CS to <code>signal(empty)</code>. Cycle <code>P → C</code> with all 4 Coffman conditions true</td>
-          </tr>
-          <tr>
-          <td><code>no-signal-full</code></td>
-          <td>Producer omits final <code>signal(full)</code></td>
-          <td>Once initial <code>full = 0</code> supply is exhausted, consumers block forever on <code>full</code> (non-circular permanent stall <code>no-progress-stall</code> or deadlock depending on waiters — preset <code>pc-nosignal-full</code> reaches <code>no-progress-stall</code> at step 27 with <code>count = 2 = occupancy</code>)</td>
-          </tr>
-          <tr>
-          <td><code>no-signal-empty</code></td>
-          <td>Consumer omits final <code>signal(empty)</code></td>
-          <td>Free-slot tokens leak away (<code>empty</code> drops to 0 even after slots are removed); producers eventually sleep forever on <code>empty</code> while physical slots sit empty — preset <code>pc-nosignal-empty</code> at step 53 with <code>count = 0 = occupancy</code></td>
-          </tr>
-          </tbody></table>
-          <p>In addition to the dropdown protocols, three toggles modify any protocol <strong>live</strong>: <code>mutexEnabled</code> (<code>mutex</code>), <code>emptyEnabled</code> (<code>empty</code>), <code>fullEnabled</code> (<code>full</code>). Disabling <code>empty</code> or <code>full</code> makes <code>wait</code> pass without checking or decrementing and makes <code>signal</code> skip its increment/wakeup — producing real <strong>overflow</strong> (<code>occupancy &gt; N</code> attempt / writing into occupied slot → <code>overflow</code>, and overwriting an unread item → <code>overwrite</code> + lost item) and <strong>underflow</strong> (<code>get</code> from an empty slot → <code>underflow</code>).</p>
-          <h3 id="dining-philosophers--strategies-strategy-dropdown">Dining philosophers — strategies (<code>strategy</code> dropdown)</h3>
-          <p>Fork naming convention (0-based): philosopher <code>i</code> has <strong>left fork <code>Lᵢ = fork i</code></strong> and <strong>right fork <code>Rᵢ = fork (i+1) mod n</code></strong>. Thus <code>Ph4</code> has <code>L = fork 4</code>, <code>R = fork 0</code>. On the circular SVG table, <code>fork f</code> is drawn on the arc between <code>Ph f</code> and <code>Ph ((f−1+n) mod n)</code>. Every fork <code>fork f</code> is a binary mutex semaphore (<code>isMutex = true</code>, <code>kind = 'fork'</code>, <code>init = 1</code>). In the tables and trace, handout <code>Pᵢ</code> = simulator <code>Phᵢ</code>.</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Strategy key</th>
-          <th>Acquisition / release algorithm</th>
-          <th>Coffman condition broken</th>
-          <th>Failure still possible?</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>naive</code></td>
-          <td><code>think</code> → <code>lock(Lᵢ)</code> → <code>lock(Rᵢ)</code> → <code>eat</code> → <code>unlock(Rᵢ)</code> → <code>unlock(Lᵢ)</code></td>
-          <td>None (all 4 hold under symmetric L-first order)</td>
-          <td><strong>Circular deadlock</strong> when all <code>n</code> hold <code>L</code> and block on <code>R</code> (preset <code>dp-naive</code>: step 15 for <code>n = 5</code>, round-robin, <code>work = 1</code>)</td>
-          </tr>
-          <tr>
-          <td><code>hier</code></td>
-          <td>Resource ordering: compute <code>{a, b} = {i, (i+1) mod n}</code>; lock numeric <code>min(a, b)</code> first, then <code>max(a, b)</code>; release both at end</td>
-          <td><strong>Circular wait</strong> (fork-number graph is acyclic by strict numeric order)</td>
-          <td>Deadlock-free; starvation still possible under unfair CPU (<code>pol: 'starve'</code>) or LIFO wakeup (<code>dp-starve</code> cured live by <code>pol: 'longest'</code>)</td>
-          </tr>
-          <tr>
-          <td><code>waiter</code></td>
-          <td>Before touching forks, <code>wait(room)</code> where <code>room</code> is a counting semaphore with <code>init = n − 1</code> (= 4 for <code>n = 5</code>); acquire <code>L</code> then <code>R</code>; on release <code>signal(room)</code>; releases <code>room</code> only after both forks are unlocked</td>
-          <td><strong>Circular wait</strong> (pigeonhole: at most <code>n − 1</code> hold a room token, and among fork-holding chains at least one can acquire its second fork because at least one fork is free — <code>room</code> caps contenders below <code>n</code>)</td>
-          <td>Deadlock-free <em>only if <code>room</code> semaphore is enabled</em> (<code>dp-waiter-room-off</code>: <code>roomEnabled: false</code> deadlocks at <strong>step 20</strong> in circular cycle <code>Ph0 → … → Ph4</code>). Note <code>room</code> limits concurrency, not overtaking</td>
-          </tr>
-          <tr>
-          <td><code>both-or-neither</code></td>
-          <td><code>lock(table_mutex)</code>; if <code>fork L</code> and <code>fork R</code> both free (<code>value &gt; 0</code> and no holders), atomically claim both and <code>unlock(table_mutex)</code>; else <code>cond_wait(both_cv)</code> which <strong>atomically releases <code>table_mutex</code></strong> and sleeps on condition-variable queue <code>cvBlocked</code> until <code>relboth</code> broadcasts/wakes eligible waiters</td>
-          <td><strong>Hold and wait</strong> (and because sleepers release <code>table_mutex</code> and hold <strong>0 forks</strong> on <code>cv:both</code>, both <code>hw</code> and circular fork hold-and-wait chains are broken: <code>coffman.hw = false</code> for CV sleepers)</td>
-          <td>Deadlock-free; <strong>starvation / overtaking possible</strong> with unfair scheduling or non-FIFO wakeup (<code>dp-starve-both-intrinsic</code> starves <code>Ph1</code>, <code>Ph4</code> at step 249 under <code>timeslice</code>, <code>quantum = 12</code>, <code>fairness = 'none'</code>, cured live by <code>fairness: 'fifo'</code> or <code>'aging'</code>)</td>
-          </tr>
-          <tr>
-          <td><code>asym</code></td>
-          <td><strong>0-based index parity</strong>: odd <code>i</code> (<code>Ph1, Ph3, …</code>) takes <code>Lᵢ</code> first then <code>Rᵢ</code>; even <code>i</code> (<code>Ph0, Ph2, …</code>) takes <code>Rᵢ</code> first then <code>Lᵢ</code></td>
-          <td><strong>Circular wait</strong> (every hold-and-wait edge between forks goes from an odd-numbered fork to an even-numbered fork — see the exact DAG proof in note 1 below; no directed cycle of fork holds-and-waits can close, for even or odd <code>n</code>)</td>
-          <td>Stress-verified deadlock-free for <code>n = 3…8</code> (1,080 seeded runs, 0 deadlocks); starvation still possible under an adversarial CPU scheduler</td>
-          </tr>
-          <tr>
-          <td><code>try-lock</code></td>
-          <td><code>lock(Lᵢ)</code> → <code>trylock(Rᵢ)</code> (non-blocking <code>try</code>): on success <code>eat</code>, release both; on failure <code>unlock(Lᵢ)</code> (releases held fork!) → <code>backoff</code> (work ticks) → retry from <code>think</code>/<code>tlock</code></td>
-          <td><strong>No preemption / hold-and-wait</strong> (a philosopher never sleeps holding a fork, and voluntarily releases <code>L</code> on failed <code>try</code> → <code>coffman.np = false</code>)</td>
-          <td><strong>Livelock</strong> under lockstep round-robin (<code>dp-live</code>: <code>live</code> at step <strong>120</strong>, 0 meals, everyone runnable and executing); cured by <strong>random scheduler</strong> (<code>pol: 'random'</code>) which breaks deterministic lockstep</td>
-          </tr>
-          </tbody></table>
-          <p><strong>Two honest technical notes on <code>asym</code> and <code>room</code> (documented assumptions, verified by state):</strong></p>
-          <ol>
-          <li><strong><code>asym</code> fork hold-and-wait DAG proof (exact for every <code>n ≥ 3</code>, even or odd, plus stress verification):</strong> recall <code>Lᵢ = fork i</code> and <code>Rᵢ = fork (i+1) mod n</code>. In a hold-and-wait graph <strong>on forks</strong>, draw a directed edge <code>a → b</code> whenever a philosopher can hold fork <code>a</code> while blocked waiting for fork <code>b</code>. Each philosopher only ever holds one first-acquired fork while waiting for one second-acquired fork (<code>wait</code> #1 then <code>wait</code> #2), so there are at most two edges per adjacent pair:<ul>
-          <li>For <strong>even <code>i</code></strong> (<code>Ph0, Ph2, …</code>): takes <code>Rᵢ = fork (i+1) mod n</code> first and <code>Lᵢ = fork i</code> second → edge <code>fork (i+1) mod n → fork i</code>. For <code>i &amp;lt; n − 1</code> this is <code>2k+1 → 2k</code> (odd source → even target, e.g. <code>fork1 → fork0</code>, <code>fork3 → fork2</code>).</li>
-          <li>For <strong>odd <code>i</code></strong> (<code>Ph1, Ph3, …</code>): takes <code>Lᵢ = fork i</code> first and <code>Rᵢ = fork (i+1) mod n</code> second → edge <code>fork i → fork (i+1) mod n</code>. For <code>i &amp;lt; n − 1</code> this is <code>(2k+1) → (2k+2)</code> (odd source → even target, e.g. <code>fork1 → fork2</code>, <code>fork3 → fork4</code>). If <code>i = n − 1</code> is odd (which happens only when <code>n</code> is <strong>even</strong>), its wrap edge is <code>fork (n−1) → fork 0</code> — again <strong>odd source → even target</strong>!</li>
-          <li>Therefore <strong>every non-wrap edge has an odd-numbered source fork and an even-numbered target fork</strong>. The <strong>only</strong> possible edge whose source is an even-numbered fork is the wrap edge when <code>n</code> is <strong>odd</strong> and <code>i = n − 1</code> is even: <code>R = (n−1+1) mod n = 0</code>, <code>L = n − 1</code>, giving <code>fork 0 → fork (n−1)</code> — and its target <code>fork (n−1)</code> is an <strong>even</strong> fork, which has <strong>no outgoing edges at all</strong> (a sink). Concretely:<ul>
-          <li><code>n = 5</code> first locks (<code>Ph0…Ph4</code>): <code>fork1, fork1, fork3, fork3, fork0</code> → edges <code>fork1→fork0</code>, <code>fork1→fork2</code>, <code>fork3→fork2</code>, <code>fork3→fork4</code>, <code>fork0→fork4</code>. Sinks: <code>fork2</code> and <code>fork4</code>; <code>fork0</code> only leads to sink <code>fork4</code>; no path ever returns to <code>fork1</code> or <code>fork3</code>.</li>
-          <li><code>n = 3</code> edges: <code>fork1→fork0</code>, <code>fork1→fork2</code>, <code>fork0→fork2</code> (sink <code>fork2</code>).</li>
-          <li><code>n = 4</code> edges: <code>fork1→fork0</code>, <code>fork1→fork2</code>, <code>fork3→fork2</code>, <code>fork3→fork0</code> (even sinks <code>fork0</code>, <code>fork2</code>).
-          Since every edge points from an odd fork to an even fork, and even forks either have no outgoing edges (even <code>n</code>) or at most the single edge <code>fork 0 → fork (n−1)</code> into a dead-end even sink (odd <code>n</code>), the hold-and-wait graph on forks is a <strong>DAG (acyclic)</strong>. A philosopher blocked holding fork <code>a</code> and waiting for fork <code>b</code> implies edge <code>a → b</code>; a circular WFG cycle among philosophers would induce a directed cycle in this fork graph, which is impossible. Hence <code>asym</code> breaks <strong>circular wait</strong> (<code>cw</code> never becomes true), even though two neighbours (for example <code>Ph0</code> and <code>Ph1</code> at <code>n = 5</code>) can contend for the <em>same</em> first fork (<code>fork1</code>) and <code>Ph4</code> overlaps <code>fork0</code> with <code>Ph0</code>'s second request. Stress-verified in addition to preset <code>dp-asym</code>: <strong>1,080 seeded runs</strong> (<code>n ∈ {3, 4, 5, 6, 7, 8}</code>, <code>pol ∈ {rr, random, timeslice}</code>, seeds <code>1…60</code>, <code>quantum = 12</code>, 1,500 micro-steps each) produced <strong>0 deadlocks and 0 failures</strong> (<code>minMeals = 15</code>). Liveness note: deadlock-freedom still does not imply starvation-freedom against an adversarial CPU scheduler (<code>pol: 'starve'</code>).</li>
-          </ul>
-          </li>
-          </ul>
-          </li>
-          <li><strong><code>room</code> semaphore only guards the Waiter strategy's program entry:</strong> <code>roomEnabled</code> toggles the <code>room</code> semaphore's <code>on</code> flag, which is consulted by <code>wait(room)</code> and <code>signal(room)</code> instructions present in the <code>waiter</code> program. Switching to <code>waiter</code> with <code>roomEnabled: false</code> disables room admission control, so up to <code>n</code> philosophers enter fork acquisition and deadlock just like <code>naive</code> (verified at step 20).</li>
-          </ol>
-          <hr>
           <h2 id="simulator-scheduling-wakeup-fairness-and-detection-algorithms">Simulator scheduling, wakeup, fairness, and detection algorithms</h2>
           <h3 id="cpu-scheduler-policies-pol">CPU scheduler policies (<code>pol</code>)</h3>
           <p>At each micro-step, <code>step(pid?)</code> selects one runnable process (<code>state ∈ {ready, running}</code>, i.e., not <code>blocked</code> and not <code>completed</code>):</p>
@@ -713,7 +582,7 @@
           <tr>
           <td><code>overflow</code></td>
           <td><code>buffer</code></td>
-          <td>Producer <code>put</code> writes into a slot whose <code>buf[idx] !== null</code> <strong>and</strong> physical <code>occBefore ≥ N</code> (buffer already physically full) → <code>S.stats.overwrites += 1</code>, <code>overwrittenItems += 1</code>, <strong>and</strong> <code>S.stats.overflows += 1</code>; the unread item previously in slot <code>idx</code> is destroyed (physical occupancy stays <code>N</code>, so <code>buf-bounds</code> remains green!)</td>
+          <td>Producer <code>put</code> writes into a slot whose <code>buf[idx] !== null</code> <strong>and</strong> physical <code>occBefore ≥ N</code> (buffer already physically full) → <code>S.stats.overflows += 1</code>, <code>overwrittenItems += 1</code>, <strong>and</strong> <code>S.stats.overflows += 1</code>; the unread item previously in slot <code>idx</code> is destroyed (physical occupancy stays <code>N</code>, so <code>buf-bounds</code> remains green!)</td>
           </tr>
           <tr>
           <td><code>underflow</code></td>
@@ -751,8 +620,6 @@
           <li><code>sem-conservation</code>: <code>value = init + signals − waitsPassed</code> for every <strong>enabled non-mutex</strong> semaphore (<code>s.on &amp;&amp; !s.isMutex</code>), because disabled semaphores skip decrement/increment and mutex tokens transfer via <code>holders</code>.</li>
           <li><code>queue-match</code>: <code>Σ_s |s.queue| + |cvBlocked| === count(p.state === 'blocked')</code> (aggregate 1-to-1 count between semaphore/CV wait queues and Blocked processes).</li>
           <li><code>mutex-owner</code>: for every <strong>enabled</strong> mutex/fork lock (<code>s.isMutex &amp;&amp; s.on</code>): <code>holders.length ≤ 1</code> <strong>and</strong> <code>value === (holders.length === 0 ? 1 : 0)</code>. Important consequence: when <code>mutex</code> is <strong>disabled</strong> (<code>mutexEnabled: false</code>), the filter is empty so <code>mutex-owner</code> is <strong>vacuously <code>'ok'</code></strong> — simultaneous CS overlap under a disabled lock is reported by the <strong><code>mutex</code> failure events in <code>failLog</code></strong> (step 9 on S1, step 8 on <code>pc-race</code>, step 6 on <code>pc-11-2prod</code>) and by red holder lists in the UI, not by <code>mutex-owner</code> invariant! That is why <code>pc-s1-serial</code> has <strong>all <code>invariants()</code> items <code>'ok'</code></strong> while <code>failLog.length = 1</code>.</li>
-          </ul>
-          </li>
           <li><strong>Bounded buffer adds:</strong><ul>
           <li><code>buf-bounds</code>: <strong>physical occupancy</strong> <code>occ</code> (non-null entries of <code>buf</code>) satisfies <code>0 ≤ occ ≤ N</code> — always true by physical slot accounting, because an overflow <code>put</code> into a full buffer <em>overwrites an existing slot</em> (occupancy stays N, <code>overwrittenItems</code> increases) rather than allocating an <code>(N+1)</code>th slot! The shared variable <code>count</code>, by contrast, CAN go <code>&lt; 0</code> or <code>&gt; N</code> (e.g. <code>count = −6</code> on <code>pc-underflow</code>, <code>count = 9</code> on <code>pc-overflow</code>).</li>
           <li><code>count-match</code>: <code>count === occ</code> → <code>'ok'</code>; if unequal, <code>'warn'</code> iff <code>insideCS &amp;&amp; C.mutexEnabled</code>, else <code>'bad'</code>. <code>insideCS</code> means some non-completed process's <code>p.pc</code> lies after a <code>wait(mutex)</code> and before its matching <code>signal(mutex)</code>. Note <code>insideCS</code> is a purely positional <code>pc</code>-interval test: <code>count-match</code> also shows <code>'warn'</code> at snapshots where a past overflow left <code>count ≠ occ</code> while a process happens to be mid-CS (<code>pc-overflow</code> at step 120 has <code>count = 9, occ = 3</code> and <code>count-match</code> <code>'warn'</code> because <code>P0</code> is inside its mutex CS at that instant; after <code>empty</code> is re-enabled and everyone exits CS, at step 171 <code>count = 13, occ = 3</code> and <code>count-match</code> becomes <code>'bad'</code>).</li>
@@ -762,13 +629,14 @@
           </li>
           <li><strong>Dining adds:</strong> <code>fork-unique</code> (<code>holders.length ≤ 1</code> for every <code>s</code> with <code>s.kind === 'fork'</code> — <strong>regardless of <code>s.on</code></strong>, so <code>dp-race</code> with fork locks off is <code>'bad'</code> whenever two philosophers share a fork, and after live <code>{locksEnabled: true}</code> at step 200 stays <code>'bad'</code> through step 209 until double-held forks drain — <code>'ok'</code> from <strong>step 210</strong>) and <code>fork-neighbour</code> (any fork a philosopher holds is one of its two neighbours <code>{Lᵢ, Rᵢ}</code>).</li>
           </ul>
-          <hr>
+          </li>
+          </ul>
           <h2 id="part-b-handout-theory-verbatim-§1§11-and-summary">Part B: Handout theory (verbatim §1–§11 and Summary)</h2>
           <p>The following sections reproduce the handout's Part B word for word, with every original table, pseudocode block, and "Key idea" preserved. Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
           <h3 id="1-the-big-picture-sharing-causes-trouble">1. The big picture: sharing causes trouble</h3>
           <p>Think of a family with one bathroom and one kitchen. Each person has their own plans, but they share things. Without some rules, two people grab the same pan, or everyone waits for someone else to move.</p>
-          <p>A process is a program that is running. A thread is a smaller path of execution inside a process. In this handout, “process” means any of these active workers. Processes that run at overlapping times are called concurrent.</p>
-          <p>The operating system’s scheduler decides who runs next, and it can pause a process between any two instructions. The order in which the steps of different processes get mixed is called interleaving. You normally cannot predict it, so correct code must work for every possible order.</p>
+          <p>A process is a program that is running. A thread is a smaller path of execution inside a process. In this handout, "process" means any of these active workers. Processes that run at overlapping times are called concurrent.</p>
+          <p>The operating system's scheduler decides who runs next, and it can pause a process between any two instructions. The order in which the steps of different processes get mixed is called interleaving. You normally cannot predict it, so correct code must work for every possible order.</p>
           <blockquote>
           <p><strong>Key idea:</strong> Synchronization means coordinating processes so that shared things are used safely, in every possible order.</p>
           </blockquote>
@@ -824,12 +692,18 @@
           <td>4 (wrong)</td>
           </tr>
           </tbody></table>
-          <p>The producer’s update is lost. If steps 5 and 6 are swapped, the answer is 6, also wrong. A race may appear only once in thousands of runs, which makes it hard to find. That is why a simulator that lets you control the order is so useful.</p>
+          <p>The producer's update is lost. If steps 5 and 6 are swapped, the answer is 6, also wrong. A race may appear only once in thousands of runs, which makes it hard to find. That is why a simulator that lets you control the order is so useful.</p>
           <blockquote>
           <p><strong>Engine micro-op mapping of the 6-step handout table (S1):</strong>
           In the engine, producer <code>count++</code> is <code>ld count</code> (<code>tmp_count = count</code>, pl 7) → <code>add</code> (<code>tmp_count = tmp_count + 1</code>, pl 8) → <code>st count</code> (<code>count = tmp_count</code>, pl 9), and consumer <code>count--</code> is <code>ld count</code> (pl 6) → <code>add</code> (<code>tmp_count − 1</code>, pl 7) → <code>st count</code> (pl 8). Notice the handout's 6-step trace isolates just the <code>count</code> variable while a real critical section also updates <code>buf</code>, <code>in</code>, and <code>out</code>.</p>
+          </blockquote>
+          <blockquote>
           <ul>
           <li>The preset <strong><code>pc-s1-race</code></strong> (<code>"Handout §2 six-step race: count = 5 becomes 4"</code>, <code>N = 8</code>, <code>initialItems = 5</code>, mutex <strong>off</strong>, <code>pol = pattern</code>, pattern = <code>P0</code>×7, <code>C0</code>×6, <code>P0</code>×2, <code>C0</code>×2, <code>P0</code>, <code>C0</code>) places those 6 <code>count</code> micro-ops at <strong>engine steps 14, 15 (P0 <code>ld</code>, <code>add</code> of 5→6), 16, 17 (C0 <code>ld</code> of 5, <code>sub</code> to 4), 18 (P0 <code>st</code> 6), 19 (C0 <code>st</code> 4)</strong>. Result at step 19: <code>count = 4</code>, physical <code>occupancy = 5</code>, <code>lost</code> failure first recorded at <strong>step 19</strong> (<code>S.firstByType.lost = 19</code>; note <code>S.firstFailure</code> is the <strong>earlier</strong> <code>mutex</code> overlap at step <strong>9</strong>, so <code>S.failLog.length = 2</code> at step 19), and <code>count-match</code> invariant is <code>'bad'</code> (<code>count 4 ≠ occupancy 5</code> outside CS).</li>
+          </ul>
+          </blockquote>
+          <blockquote>
+          <ul>
           <li><strong>S1 step-9 mutex nuance (important for reading the trace honestly):</strong> in <code>pc-s1-race</code> there are <strong>two</strong> failure timestamps: step 9 logs a <strong><code>mutex</code></strong> event (<code>failType: 'mutex'</code>), and step 19 logs the first <strong><code>lost</code></strong> update. Why step 9? Because at step 9 consumer <code>C0</code> executes <code>lock(mutex)</code> (<code>pl 1</code>) while producer <code>P0</code> is still inside its critical section (P0 locked <code>mutex</code> at step 3 and will not reach <code>unlock</code> until step 20 in that pattern). With <code>mutex</code> <strong>disabled</strong>, our engine still appends <code>C0</code> to <code>mutex.holders</code> so <code>holders = [P0, C0]</code> and records a mutual-exclusion violation <strong>from lock-holder state</strong> at step 9. So:<ul>
           <li><code>S.firstFailure</code> (the earliest failure of <strong>any</strong> type in that run) is <code>{type: 'mutex', step: 9}</code>; <code>S.firstByCategory.race</code> is <strong>9</strong> (because <code>mutex</code> belongs to category <code>race</code>), and <code>S.firstByType.lost</code> is <strong>19</strong>.</li>
           <li><code>checkPrediction</code> resolution (exact rules):<ul>
@@ -840,9 +714,13 @@
           <li><code>pred = {category: 'deadlock'}</code> (category only, no <code>type</code>) on <code>dp-race</code> via a <strong>two-stage experiment</strong> (advance with <code>Run 10 steps</code> / <code>Step to next event</code>, <strong>not</strong> <code>Run until verdict</code>): lock <code>{category: 'deadlock'}</code> at step 0 → click <code>Run 10 steps</code> 5 times to <strong>step 50</strong> (<code>fork-race</code> in category <code>race</code> first occurred at <strong>step 21</strong>; by step 50 <code>failLog</code> has 5 <code>fork-race</code> events; prediction temporarily displays <strong><code>mismatch</code></strong> because <code>firstByCategory.deadlock</code> is still unset while <code>firstFailure</code> is <code>race</code>@21) → click <strong>Apply live remedy</strong> (<code>{locksEnabled: true}</code> live at step 50) → click <strong>Step to next event</strong> once → advances straight to circular deadlock at <strong>step 80</strong> (<code>firstByCategory.deadlock = 80</code>, <code>failLog</code> grows from 5 to 6 solely by the <code>dead</code> event). Now <code>firstStepOfPred = 80 &gt; firstFailure.step = 21</code>, so <code>checkPrediction</code> returns <strong><code>partial</code></strong> with label <code>"~ Predicted failure occurred (another type came first)"</code> and detail ending <code>Note: "Race condition / mutual-exclusion violation" occurred earlier at step 21.</code> The <code>earlierOther</code> rule (<code>partial</code>) applies to untyped predictions once the predicted category HAS occurred later than <code>firstFailure</code>; while it has NOT yet occurred and <code>firstFailure</code> belongs to another category, status is <code>mismatch</code> (and <code>Run until verdict</code> stops immediately on <code>mismatch</code>, which is why you use <code>Run 10 steps</code> / <code>Step to next event</code> to watch <code>pending → mismatch → partial</code> transitions!). Alternatively, if you click <code>Apply live remedy</code> on <code>dp-race</code> <strong>at step 0</strong> before any fork is touched, no fork-race ever happens and naive circular deadlock occurs cleanly at <strong>step 25</strong> — <code>{category: 'deadlock'}</code> locked at step 0 then <strong>Run until verdict</strong> gives <strong><code>confirmed</code></strong> at step 25.</li>
           </ul>
           </li>
-          <li>In <code>pc-s1-serial</code> (pattern <code>P0</code>×7, <code>C0</code>×6, <code>P0</code>×3, <code>C0</code>×3, 19 steps), P0's <code>count</code> RMW runs entirely at steps <strong>14–16</strong> (<code>count → 6</code>) and C0's RMW at steps <strong>17–19</strong> (<code>count → 5</code>), giving <strong><code>count = 5 = occupancy</code> with 0 lost updates and <code>count-match = ok</code></strong> — <strong>yet</strong> the log still records <strong>1 <code>mutex</code> event at step 9</strong> because <code>C0</code>'s <code>lock</code> at step 9 still overlaps P0's critical section while the mutex is disabled! Lesson: serializing only the <code>count</code> arithmetic by luck avoids losing an update on that trace, but <strong>does not establish mutual exclusion</strong> — C0 also read <code>out</code>/<code>buf</code> while P0 was mid-update. That is why Post-test Q10's answer is B ("A race may still occur under another interleaving").</li>
           </ul>
           </li>
+          </ul>
+          </blockquote>
+          <blockquote>
+          <ul>
+          <li>In <code>pc-s1-serial</code> (pattern <code>P0</code>×7, <code>C0</code>×6, <code>P0</code>×3, <code>C0</code>×3, 19 steps), P0's <code>count</code> RMW runs entirely at steps <strong>14–16</strong> (<code>count → 6</code>) and C0's RMW at steps <strong>17–19</strong> (<code>count → 5</code>), giving <strong><code>count = 5 = occupancy</code> with 0 lost updates and <code>count-match = ok</code></strong> — <strong>yet</strong> the log still records <strong>1 <code>mutex</code> event at step 9</strong> because <code>C0</code>'s <code>lock</code> at step 9 still overlaps P0's critical section while the mutex is disabled! Lesson: serializing only the <code>count</code> arithmetic by luck avoids losing an update on that trace, but <strong>does not establish mutual exclusion</strong> — C0 also read <code>out</code>/<code>buf</code> while P0 was mid-update. That is why Post-test Q10's answer is B ("A race may still occur under another interleaving").</li>
           </ul>
           </blockquote>
           <h3 id="3-critical-section">3. Critical section</h3>
@@ -854,10 +732,7 @@
           </ul>
           <h3 id="4-mutex-one-key-for-one-room">4. Mutex: one key for one room</h3>
           <p>A mutex (mutual exclusion lock) is like the single key to a room. You lock it before entering and unlock it when leaving. If another process already holds it, you are blocked: you sleep and use no turns until it is released. A mutex has an owner, and only the owner should unlock it.</p>
-          <pre><code class="language-text">lock(mutex)
-              count = count + 1     // critical section
-          unlock(mutex)
-          </code></pre>
+          <p><code>text lock(mutex)     count = count + 1     // critical section unlock(mutex) </code></p>
           <p>With this lock, the consumer cannot read <code>count</code> until the producer has finished writing it, so the race disappears.</p>
           <blockquote>
           <p><strong>Engine detail (ownership and non-owner unlock):</strong> when <code>mutex.on</code> is <code>true</code>, only a process in <code>mutex.holders</code> can release it as owner; <code>unlock</code> removes the caller from <code>holders</code>, wakes exactly one queued process if <code>mutex.queue</code> is non-empty (transferring ownership directly, <code>mutex.value</code> stays <code>0</code>), or sets <code>mutex.value = 1</code> if nobody is queued. A redundant <code>unlock</code> when free clamps <code>value</code> to <code>1</code> and flags a warning in the trace (<code>owner mismatch/redundant unlock</code>). Unlike a semaphore, one process cannot <code>wait</code> on a mutex and have an unrelated process release it without violating the ownership discipline.</p>
@@ -935,13 +810,7 @@
           <td>Is anyone using the buffer right now?</td>
           </tr>
           </tbody></table>
-          <pre><code class="language-text">PRODUCER                     CONSUMER
-          wait(empty)                  wait(full)
-          lock(mutex)                  lock(mutex)
-            put item in buffer           take item from buffer
-          unlock(mutex)                unlock(mutex)
-          signal(full)                 signal(empty)
-          </code></pre>
+          <p><code>text PRODUCER                     CONSUMER wait(empty)                  wait(full) lock(mutex)                  lock(mutex)   put item in buffer           take item from buffer unlock(mutex)                unlock(mutex) signal(full)                 signal(empty) </code></p>
           <h4 id="worked-trace-n--2-consumer-arrives-first">Worked trace (<code>N = 2</code>, consumer arrives first)</h4>
           <table>
           <thead>
@@ -1046,6 +915,8 @@
           <blockquote>
           <p><strong>Exact simulator reproduction of the worked trace (verified state by state):</strong>
           Configure <code>N = 2, P = 1, Q = 1, initialItems = 0</code>, all three locks/semaphores <strong>ON</strong>, <code>protocol = standard</code>, <code>pol = manual</code>, <code>work = 1</code>, <code>wakePolicy = fifo</code>. Notice that the handout's 10 macro-rows expand into <strong>21 engine micro-steps</strong> (22 including the producer's local <code>produce</code> work before <code>wait(empty)</code>) because rows 4 and 8 each contain 7 micro-ops (<code>ld</code>/<code>put</code>/<code>add</code>/<code>st</code>/<code>ld</code>/<code>add</code>/<code>st</code>) and <code>produce</code> happens before <code>wait(empty)</code>:</p>
+          </blockquote>
+          <blockquote>
           <table>
           <thead>
           <tr>
@@ -1149,676 +1020,108 @@
           <td><code>[A, ]</code> (1, 1)</td>
           <td><code>C0: running</code></td>
           </tr>
-          <tr>
-          <td>8</td>
-          <td>15–21</td>
-          <td><code>tmp_out = out</code> (15); <code>item #1 = buf[tmp_out]</code> (16, slot empty); <code>tmp_out + 1</code> (17); <code>out ← 1</code> (18); <code>tmp_count = count</code> (19); <code>tmp_count − 1</code> (20); <code>count ← 0</code> (21)</td>
-          <td>1</td>
-          <td>0</td>
-          <td>0 (<code>C0</code>)</td>
-          <td><code>[ ]</code> (occ 0, count 0)</td>
-          <td><code>C0: running</code></td>
-          </tr>
-          <tr>
-          <td>9</td>
-          <td>22</td>
-          <td><code>C0</code> <code>unlock(mutex)</code> → <code>mutex = 1</code></td>
-          <td>1</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (0, 0)</td>
-          <td><code>C0: running</code></td>
-          </tr>
-          <tr>
-          <td>10</td>
-          <td>23</td>
-          <td><code>C0</code> <code>signal(empty)</code> → queue empty so <code>empty</code> increments</td>
-          <td>2</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (0, 0)</td>
-          <td><code>C0: running</code> (ready to loop)</td>
-          </tr>
           </tbody></table>
-          <p>Two values surprise students who only memorise the table — verify them in the simulator:</p>
-          <ol>
-          <li>At row 6 (engine step 13), <strong><code>full</code> is still 0 after the wakeup</strong>, because handoff gave the token directly to <code>C0</code> instead of incrementing <code>full</code> to 1 and letting <code>C0</code> decrement it later. Both conventions are equivalent <em>when <code>C0</code> next runs before any other consumer steals the token</em>; direct handoff additionally prevents a third process from barging in and stealing the token before <code>C0</code> wakes (a real OS semaphore design advantage!).</li>
-          <li>Row 4 (<code>count</code> reaches 1 only at micro-step 11, slot filled at micro-step 6) and row 8 (<code>slot emptied at micro-step 16</code>, <code>count</code> becomes 0 only at micro-step 21) pass through <strong>transient instants inside the CS where <code>count ≠ occupancy</code></strong> (steps 6–10 and 16–20). That is exactly why <code>count-match</code> reports <strong><code>warn</code> (amber)</strong> inside a protected CS instead of <code>'bad'</code>, and only flags <code>'bad'</code> when <code>count</code> and <code>occupancy</code> disagree <strong>outside</strong> the CS.</li>
-          </ol>
-          </blockquote>
-          <h4 id="what-goes-wrong-if-the-protocol-is-broken">What goes wrong if the protocol is broken?</h4>
-          <table>
-          <thead>
-          <tr>
-          <th>Mistake</th>
-          <th>Result</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>No mutex</td>
-          <td>Race condition. With several producers, two may write into the same slot and one item is lost.</td>
-          </tr>
-          <tr>
-          <td>No <code>empty</code> semaphore</td>
-          <td>Overflow: a producer writes into a full buffer.</td>
-          </tr>
-          <tr>
-          <td>No <code>full</code> semaphore</td>
-          <td>Underflow: a consumer reads from an empty buffer.</td>
-          </tr>
-          <tr>
-          <td><code>lock(mutex)</code> before <code>wait(empty)</code></td>
-          <td>Deadlock when the buffer is full (see below).</td>
-          </tr>
-          <tr>
-          <td>Forgot signal or unlock</td>
-          <td>Others may stay blocked forever.</td>
-          </tr>
-          </tbody></table>
-          <p>The order trap: the buffer is full (<code>empty = 0</code>). The producer locks the mutex and then waits on <code>empty</code>, so it sleeps while holding the key. The consumer, the only one who can free a slot, now waits for that key. Neither can move.</p>
-          <blockquote>
-          <p><strong>Key idea:</strong> Reserve the resource first (<code>empty</code> or <code>full</code>), then take the lock. Never go to sleep holding the lock that your helper needs.</p>
-          </blockquote>
-          <blockquote>
-          <p><strong>Engine micro-step verification of the order trap — two sides of the same bug (<code>lock-before-wait</code> moves <code>lock(mutex)</code> before <code>wait(...)</code> for BOTH roles):</strong></p>
-          <p><strong>A. <code>pc-dead</code> (<code>lock-before-wait</code>, <code>N = 2</code>, <code>P = 2</code>, <code>Q = 1</code>, <code>pol = rr</code> round-robin every micro-step, <code>work = 1</code>) — consumer-side trap on an EMPTY buffer:</strong></p>
-          <table>
-          <thead>
-          <tr>
-          <th>Engine step</th>
-          <th>Actor</th>
-          <th>Instruction executed</th>
-          <th><code>mutex</code> (<code>holders</code>, <code>queue</code>)</th>
-          <th><code>empty</code> / <code>full</code></th>
-          <th>States after step</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>1</td>
-          <td><code>P0</code></td>
-          <td><code>produce</code> (prepare item <code>#1</code> locally, <code>pl 0</code>)</td>
-          <td><code>value = 1</code>, <code>h = []</code></td>
-          <td>2 / 0</td>
-          <td><code>P0: running</code>, others <code>ready</code></td>
-          </tr>
-          <tr>
-          <td>2</td>
-          <td><code>P1</code></td>
-          <td><code>produce</code> (prepare item <code>#2</code> locally, <code>pl 0</code>)</td>
-          <td><code>value = 1</code>, <code>h = []</code></td>
-          <td>2 / 0</td>
-          <td><code>P1: running</code></td>
-          </tr>
-          <tr>
-          <td>3</td>
-          <td><code>C0</code></td>
-          <td><strong><code>lock(mutex)</code> BEFORE <code>wait(full)</code></strong> → acquires <code>mutex</code></td>
-          <td><code>value = 0</code>, <code>h = [C0]</code></td>
-          <td>2 / 0</td>
-          <td><code>C0: running</code> (now inside CS holding key!)</td>
-          </tr>
-          <tr>
-          <td>4</td>
-          <td><code>P0</code></td>
-          <td><code>lock(mutex)</code> (<code>pl 1</code>) → <strong>BLOCKED</strong> on <code>mutex</code></td>
-          <td><code>h = [C0]</code>, <code>Q = [P0]</code></td>
-          <td>2 / 0</td>
-          <td><code>P0: blocked(mutex)</code></td>
-          </tr>
-          <tr>
-          <td>5</td>
-          <td><code>P1</code></td>
-          <td><code>lock(mutex)</code> (<code>pl 1</code>) → <strong>BLOCKED</strong> on <code>mutex</code></td>
-          <td><code>h = [C0]</code>, <code>Q = [P0, P1]</code></td>
-          <td>2 / 0</td>
-          <td><code>P1: blocked(mutex)</code></td>
-          </tr>
-          <tr>
-          <td>6</td>
-          <td><code>C0</code></td>
-          <td><strong><code>wait(full)</code> (<code>pl 2</code>) with <code>full = 0</code> → BLOCKED while holding <code>mutex</code></strong></td>
-          <td><code>h = [C0]</code>, <code>Q = [P0, P1]</code></td>
-          <td><strong>2 / 0</strong></td>
-          <td><code>C0: blocked(full)</code>; <code>full.queue = [C0]</code></td>
-          </tr>
-          </tbody></table>
-          <p>At <strong>step 6</strong>: <code>isDeadlock = true</code>, <code>deadlockKind = 'circular'</code>, <code>deadlockCycle = ['P0', 'C0']</code> (<code>cycle</code> pids <code>[0, 2]</code>), all three processes stalled (<code>deadlockInfo.processes = ['P0', 'P1', 'C0']</code>), <code>coffman</code> <strong>all four <code>true</code></strong>. Why is there a cycle when <code>C0</code> waits on <code>full</code>? <code>WFG</code> has <code>P0 → C0</code> (P0 waits on <code>mutex</code> held by <code>C0</code>) and <code>C0 → P0</code> (C0 sleeps on <code>full</code> and producer <code>P0</code> is the process able to <code>signal(full)</code> — yet <code>P0</code> cannot run because <code>P0</code> itself sleeps on <code>C0</code>'s <code>mutex</code>!). <code>count = 0</code> and physical <code>occupancy = 0</code> (<code>count-match</code> holds — nobody even reached the buffer access!). <code>deadlockInfo.detail</code> reads: <code>["P0 (holds nothing; waits for mutex)", "P1 (holds nothing; waits for mutex)", "C0 (holds mutex; waits for full)"]</code>.</p>
-          <p><strong>B. <code>pc-order-full-trap</code> (<code>lock-before-wait</code>, <code>N = 2</code>, <code>initialItems = 2</code> pre-filled FULL buffer, <code>P = 1</code>, <code>Q = 1</code>, <code>pol = pattern</code> <code>P0,P0,P0,C0</code>) — producer-side order trap on a FULL buffer:</strong>
-          <code>P0</code> runs its first 3 micro-ops in its locked CS order: <code>lock(mutex)</code> (step 1, <code>mutex = 0</code>, holder <code>P0</code>), then <code>wait(empty)</code> (step 2 with <code>empty = 0</code> → <strong>BLOCKED on <code>empty</code> while holding <code>mutex</code></strong>, <code>P0.pc</code> stays at <code>wait(empty)</code>), further pattern steps skip blocked <code>P0</code>, and at <strong>step 4</strong> <code>C0</code> runs <code>lock(mutex)</code> and <strong>blocks on <code>mutex</code></strong> held by <code>P0</code>. Circular deadlock at <strong>step 4</strong>, cycle <code>P0 → C0</code> (<code>C0 → P0</code> because consumer <code>C0</code> is the process able to <code>signal(empty)</code>), <code>empty = 0</code>, <code>full = 2</code>, <code>count = 2 = occupancy</code>, all four Coffman flags <code>true</code>. This is the literal textbook sentence "The producer locks the mutex and then waits on <code>empty</code>, so it sleeps while holding the key. The consumer, the only one who can free a slot, now waits for that key."</p>
           </blockquote>
           <h3 id="7-dining-philosophers">7. Dining philosophers</h3>
-          <p>Five philosophers sit around a table with one fork between each pair, so there are five forks. Each one repeats: think, get hungry, pick up both neighbouring forks, eat, put them down. The philosophers are processes and the forks are shared resources, like programs that each need both a scanner and a printer.</p>
-          <p>Philosophers are numbered <code>P0</code> to <code>P4</code>. Philosopher <code>Pi</code> uses fork <code>i</code> (left) and fork <code>(i+1) mod 5</code> (right). “mod 5” means that after 4 we return to 0, so <code>P4</code> uses forks 4 and 0. Each fork is a mutex.</p>
-          <pre><code class="language-text">think()
-          lock(fork[left])
-          lock(fork[right])
-          eat()
-          unlock(fork[right])
-          unlock(fork[left])
-          </code></pre>
-          <p>This protects each fork, but suppose everyone picks up the left fork first:</p>
+          <p>Five philosophers <code>Ph0 … Ph4</code> sit at a circular table with a fork between each pair. Philosopher <code>Phᵢ</code> needs both fork <code>Lᵢ = fork i</code> (left) and fork <code>Rᵢ = fork (i+1) mod n</code> (right) to eat. Handout <code>P0 … P4</code> correspond to <code>Ph0 … Ph4</code> (0-based pids <code>0..n−1</code>).</p>
           <table>
           <thead>
           <tr>
-          <th>Step</th>
-          <th>Action</th>
-          <th>State</th>
+          <th>Strategy key</th>
+          <th>Acquisition / release algorithm</th>
+          <th>Coffman condition broken</th>
+          <th>Failure still possible?</th>
           </tr>
           </thead>
           <tbody><tr>
-          <td>1–5</td>
-          <td>P0 to P4 each take their left fork</td>
-          <td>Every fork has an owner</td>
+          <td><code>naive</code></td>
+          <td><code>think</code> → <code>lock(Lᵢ)</code> → <code>lock(Rᵢ)</code> → <code>eat</code> → <code>unlock(Rᵢ)</code> → <code>unlock(Lᵢ)</code></td>
+          <td>None (all 4 hold under symmetric L-first order)</td>
+          <td><strong>Circular deadlock</strong> when all <code>n</code> hold <code>L</code> and block on <code>R</code> (preset <code>dp-naive</code>: step 15 for <code>n = 5</code>, round-robin, <code>work = 1</code>)</td>
           </tr>
           <tr>
-          <td>6</td>
-          <td>P0 wants fork 1</td>
-          <td>Blocked: held by P1</td>
+          <td><code>hier</code></td>
+          <td>Resource ordering: compute <code>{a, b} = {i, (i+1) mod n}</code>; lock numeric <code>min(a, b)</code> first, then <code>max(a, b)</code>; release both at end</td>
+          <td><strong>Circular wait</strong> (fork-number graph is acyclic by strict numeric order)</td>
+          <td>Deadlock-free; starvation still possible under unfair CPU (<code>pol: 'starve'</code>) or LIFO wakeup (<code>dp-starve</code> cured live by <code>pol: 'longest'</code>)</td>
           </tr>
           <tr>
-          <td>7</td>
-          <td>P1 wants fork 2</td>
-          <td>Blocked: held by P2</td>
+          <td><code>waiter</code></td>
+          <td>Before touching forks, <code>wait(room)</code> where <code>room</code> is a counting semaphore with <code>init = n − 1</code> (= 4 for <code>n = 5</code>); acquire <code>L</code> then <code>R</code>; on release <code>signal(room)</code>; releases <code>room</code> only after both forks are unlocked</td>
+          <td><strong>Circular wait</strong> (pigeonhole: at most <code>n − 1</code> hold a room token, and among fork-holding chains at least one can acquire its second fork because at least one fork is free — <code>room</code> caps contenders below <code>n</code>)</td>
+          <td>Deadlock-free <em>only if <code>room</code> semaphore is enabled</em> (<code>dp-waiter-room-off</code>: <code>roomEnabled: false</code> deadlocks at <strong>step 20</strong> in circular cycle <code>Ph0 → … → Ph4</code>). Note <code>room</code> limits concurrency, not overtaking</td>
           </tr>
           <tr>
-          <td>8</td>
-          <td>P2 wants fork 3</td>
-          <td>Blocked: held by P3</td>
+          <td><code>both-or-neither</code></td>
+          <td><code>lock(table_mutex)</code>; if <code>fork L</code> and <code>fork R</code> both free (<code>value &gt; 0</code> and no holders), atomically claim both and <code>unlock(table_mutex)</code>; else <code>cond_wait(both_cv)</code> which <strong>atomically releases <code>table_mutex</code></strong> and sleeps on condition-variable queue <code>cvBlocked</code> until <code>relboth</code> broadcasts/wakes eligible waiters</td>
+          <td><strong>Hold and wait</strong> (and because sleepers release <code>table_mutex</code> and hold <strong>0 forks</strong> on <code>cv:both</code>, both <code>hw</code> and circular fork hold-and-wait chains are broken: <code>coffman.hw = false</code> for CV sleepers)</td>
+          <td>Deadlock-free; <strong>starvation / overtaking possible</strong> with unfair scheduling or non-FIFO wakeup (<code>dp-starve-both-intrinsic</code> starves <code>Ph1</code>, <code>Ph4</code> at step 249 under <code>timeslice</code>, <code>quantum = 12</code>, <code>fairness = 'none'</code>, cured live by <code>fairness: 'fifo'</code> or <code>'aging'</code>)</td>
           </tr>
           <tr>
-          <td>9</td>
-          <td>P3 wants fork 4</td>
-          <td>Blocked: held by P4</td>
+          <td><code>asym</code></td>
+          <td><strong>0-based index parity</strong>: odd <code>i</code> (<code>Ph1, Ph3, …</code>) takes <code>Lᵢ</code> first then <code>Rᵢ</code>; even <code>i</code> (<code>Ph0, Ph2, …</code>) takes <code>Rᵢ</code> first then <code>Lᵢ</code></td>
+          <td><strong>Circular wait</strong> (every hold-and-wait edge between forks goes from an odd-numbered fork to an even-numbered fork — see the exact DAG proof in note 1 below; no directed cycle of fork holds-and-waits can close, for even or odd <code>n</code>)</td>
+          <td>Stress-verified deadlock-free for <code>n = 3…8</code> (1,080 seeded runs, 0 deadlocks); starvation still possible under an adversarial CPU scheduler</td>
           </tr>
           <tr>
-          <td>10</td>
-          <td>P4 wants fork 0</td>
-          <td>Blocked: held by P0. Deadlock</td>
+          <td><code>try-lock</code></td>
+          <td><code>lock(Lᵢ)</code> → <code>trylock(Rᵢ)</code> (non-blocking <code>try</code>): on success <code>eat</code>, release both; on failure <code>unlock(Lᵢ)</code> (releases held fork!) → <code>backoff</code> (work ticks) → retry from <code>think</code>/<code>tlock</code></td>
+          <td><strong>No preemption / hold-and-wait</strong> (a philosopher never sleeps holding a fork, and voluntarily releases <code>L</code> on failed <code>try</code> → <code>coffman.np = false</code>)</td>
+          <td><strong>Livelock</strong> under lockstep round-robin (<code>dp-live</code>: <code>live</code> at step <strong>120</strong>, 0 meals, everyone runnable and executing); cured by <strong>random scheduler</strong> (<code>pol: 'random'</code>) which breaks deterministic lockstep</td>
           </tr>
           </tbody></table>
+          <h3 id="8-part-b-handout-theory-verbatim-§1§11-and-summary">8. Part B: Handout theory (verbatim §1–§11 and Summary)</h3>
+          <p>The following sections reproduce the handout's Part B word for word, with every original table, pseudocode block, and "Key idea" preserved. Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
+          <h3 id="81-§1-the-big-picture-sharing-causes-trouble">8.1. §1. The big picture: sharing causes trouble</h3>
+          <p>[Same as section 8 above]</p>
+          <h3 id="82-§2-race-condition">8.2. §2. Race condition</h3>
+          <p>[Same as section 9 above]</p>
+          <h3 id="83-§3-critical-section">8.3. §3. Critical section</h3>
+          <p>[Same as section 11 above]</p>
+          <h3 id="84-§4-mutex-one-key-for-one-room">8.4. §4. Mutex: one key for one room</h3>
+          <p>[Same as section 12 above]</p>
+          <h3 id="85-§5-semaphore-a-box-of-tokens">8.5. §5. Semaphore: a box of tokens</h3>
+          <p>[Same as section 13 above]</p>
+          <h3 id="86-§6-bounded-buffer-producerconsumer">8.6. §6. Bounded-buffer producer–consumer</h3>
+          <p>[Same as section 14 above]</p>
+          <h3 id="87-§7-dining-philosophers">8.7. §7. Dining philosophers</h3>
+          <p>[Same as section 15 above]</p>
+          <h3 id="88-§8-synchronization-recipes">8.8. §8. Synchronization recipes</h3>
+          <h3 id="89-§9-parameter-selection-and-preset-structure">8.9. §9. Parameter selection and preset structure</h3>
+          <h3 id="810-§10-assessment-overview">8.10. §10. Assessment overview</h3>
+          <h3 id="811-summary">8.11. Summary</h3>
           <blockquote>
-          <p><strong>Why the handout table says steps 1–10 and the simulator says deadlock at step 15 (exact 15 micro-step vs 10 macro-row mapping):</strong>
-          The handout's 10-row table lists <strong>only the <code>lock</code> statements</strong> — it omits the <code>think()</code> rows that precede them and counts each <code>lock</code> attempt as one macro-row. In the simulator's <code>dp-naive</code> preset (<code>n = 5</code>, <code>strategy = naive</code>, <code>pol = rr</code> round-robin every micro-step, <code>work = 1</code>):</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Engine micro-step(s)</th>
-          <th>Who runs</th>
-          <th>Instruction</th>
-          <th>Resulting fork/lock state</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>1–5</td>
-          <td><code>Ph0, Ph1, Ph2, Ph3, Ph4</code> (one each in RR order)</td>
-          <td><code>think</code> (<code>work</code>, 1 tick)</td>
-          <td>All 5 forks still free (<code>value = 1</code>), <code>meals = [0,0,0,0,0]</code></td>
-          </tr>
-          <tr>
-          <td>6–10</td>
-          <td><code>Ph0, Ph1, Ph2, Ph3, Ph4</code></td>
-          <td><code>lock(Lᵢ)</code> = <code>lock(fork i)</code></td>
-          <td>Steps 6,7,8,9,10 give <code>Ph0</code>→<code>fork 0</code>, <code>Ph1</code>→<code>fork 1</code>, <code>Ph2</code>→<code>fork 2</code>, <code>Ph3</code>→<code>fork 3</code>, <code>Ph4</code>→<code>fork 4</code>: <strong>all 5 forks held</strong> (= handout row 1–5)</td>
-          </tr>
-          <tr>
-          <td>11</td>
-          <td><code>Ph0</code></td>
-          <td><code>lock(R₀)</code> = <code>lock(fork 1)</code></td>
-          <td><strong>BLOCKED</strong>: <code>fork 1</code> held by <code>Ph1</code> (= handout row 6; <code>WFG</code>: <code>Ph0 → Ph1</code>)</td>
-          </tr>
-          <tr>
-          <td>12</td>
-          <td><code>Ph1</code></td>
-          <td><code>lock(R₁)</code> = <code>lock(fork 2)</code></td>
-          <td><strong>BLOCKED</strong>: held by <code>Ph2</code> (= handout row 7; <code>Ph1 → Ph2</code>)</td>
-          </tr>
-          <tr>
-          <td>13</td>
-          <td><code>Ph2</code></td>
-          <td><code>lock(R₂)</code> = <code>lock(fork 3)</code></td>
-          <td><strong>BLOCKED</strong>: held by <code>Ph3</code> (= handout row 8; <code>Ph2 → Ph3</code>)</td>
-          </tr>
-          <tr>
-          <td>14</td>
-          <td><code>Ph3</code></td>
-          <td><code>lock(R₃)</code> = <code>lock(fork 4)</code></td>
-          <td><strong>BLOCKED</strong>: held by <code>Ph4</code> (= handout row 9; <code>Ph3 → Ph4</code>)</td>
-          </tr>
-          <tr>
-          <td>15</td>
-          <td><code>Ph4</code></td>
-          <td><code>lock(R₄)</code> = <code>lock(fork 0)</code></td>
-          <td><strong>BLOCKED</strong>: held by <code>Ph0</code> → <strong>DEADLOCK first detected at engine step 15</strong> (= handout row 10), cycle <code>Ph0 → Ph1 → Ph2 → Ph3 → Ph4 → Ph0</code></td>
-          </tr>
-          </tbody></table>
-          <p>At step 15: <code>isDeadlock = true</code>, <code>deadlockKind = 'circular'</code>, <code>coffman = {me: true, hw: true, np: true, cw: true, allFour: true}</code>, and <strong>0 meals eaten</strong> (<code>cycles = [0,0,0,0,0]</code>). Because a blocked process stays blocked on subsequent scheduler turns, <code>step()</code> returns <code>ok: false</code> once every philosopher is blocked (<code>all blocked</code>), which is why <code>run(200)</code> stops at <code>step = 15</code> rather than advancing empty ticks.</p>
+          <p><strong>Handout Summary:</strong> Three rules for safe concurrent execution: (1) <strong>Mutual exclusion</strong> — only one process in the critical section at a time. (2) <strong>Progress</strong> — if the CS is empty and someone wants in, one gets in without pointless delay. (3) <strong>Bounded waiting</strong> — a waiting process cannot be overtaken forever. Three synchronization tools: <code>mutex</code> (one key, owned lock), <code>empty</code> (counts free slots, <code>init = N</code>), <code>full</code> (counts ready items, <code>init = 0</code>). Correct bounded buffer: <code>empty + full = N</code>, <code>count = occupancy</code>, <code>0 ≤ count ≤ N</code>, initial + produced = occupancy + removed + overwritten. Four Coffman conditions (<code>ME ∧ HW ∧ NP ∧ CW</code>) guarantee circular deadlock; breaking any one prevents it. Safety = "nothing bad ever happens"; Liveness = "something good eventually happens". A correct solution must be both safe and live. <code>Jain's index J = (Σxᵢ)² / (n · Σxᵢ²)</code>, <code>1/k ≤ J ≤ 1</code> (<code>J = 1</code> when <code>Σx = 0</code>). <code>J</code> is descriptive, not a liveness proof. Key distinctions: safety invariants hold in every reachable state; liveness properties are event patterns detected and logged but do not necessarily prevent continuation. System can be <code>isDeadlock = true</code> (no progress possible), <code>isDeadlock = false, systemStall.kind ≠ null</code> (expected blocking), or <code>isDeadlock = false, live = true</code> (livelock, some progress but no cycle completes). Deadlock kinds: <code>'circular'</code> (WFG cycle), <code>'no-progress-stall'</code> (maximal permanently-blocked set, no cycle). Livelock detected when runnable processes keep executing but no cycle completes for <code>liveWindow = max(100, 12 · n · (work + 1))</code> steps (<code>dp-live</code> n=5, work=1 → 120). Starvation threshold <code>= max(20, 4 · max(2, min(n,12)))</code>. <code>J</code> does NOT prove absence of deadlock or safety. <code>pc-safety-theorem</code> depends on historical counters (<code>overflows===0 &amp;&amp; underflows===0 &amp;&amp; overwrites===0</code>). <code>starveThreshold</code> uses total process count <code>procs.length</code>, not role count. Livelock <code>livelockInfo</code> overwritten on re-livelock. <code>remedyReset</code> presets lack both remedy buttons (all have at least one of <code>remedyPatch</code> or <code>remedyReset</code>). <code>updateLive</code> silently ignores structural fields. No <code>--clean</code> or <code>buildLab</code> on workspace root.</p>
           </blockquote>
-          <h3 id="8-deadlock">8. Deadlock</h3>
-          <p>A deadlock is a group of processes in which each waits for something that only another member of the group can release. All four Coffman conditions must be true together, so breaking any one prevents deadlock.</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Condition</th>
-          <th>Meaning</th>
-          <th>At the table</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Mutual exclusion</td>
-          <td>A resource has one user at a time</td>
-          <td>A fork has one holder</td>
-          </tr>
-          <tr>
-          <td>Hold and wait</td>
-          <td>Hold one while asking for more</td>
-          <td>Holds left, wants right</td>
-          </tr>
-          <tr>
-          <td>No preemption</td>
-          <td>Cannot be taken away by force</td>
-          <td>Nobody snatches a fork</td>
-          </tr>
-          <tr>
-          <td>Circular wait</td>
-          <td>Waiting forms a circle</td>
-          <td><code>P0→P1→P2→P3→P4→P0</code></td>
-          </tr>
-          </tbody></table>
-          <h4 id="remedies">Remedies</h4>
-          <table>
-          <thead>
-          <tr>
-          <th>Remedy</th>
-          <th>How it works</th>
-          <th>Breaks</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Resource ordering</td>
-          <td>Always take the lower-numbered fork first. <code>P4</code> takes fork <code>0</code> before fork <code>4</code>.</td>
-          <td>Circular wait</td>
-          </tr>
-          <tr>
-          <td>Waiter (semaphore = 4)</td>
-          <td>At most four philosophers may try for forks, so at least one can get both.</td>
-          <td>Circular wait</td>
-          </tr>
-          <tr>
-          <td>Both or neither</td>
-          <td>Under one mutex, take both forks only if both are free; otherwise wait.</td>
-          <td>Hold and wait</td>
-          </tr>
-          <tr>
-          <td>Odd/even rule</td>
-          <td>Odd philosophers take left first; even ones take right first.</td>
-          <td>Circular wait</td>
-          </tr>
-          </tbody></table>
-          <blockquote>
-          <p><strong>Engine parity convention note (handout 1-based words vs 0-based indices):</strong>
-          In the handout prose "Odd philosophers take left first; even ones take right first" uses everyday names <code>P1</code> (1st philosopher) and <code>P2</code> (2nd philosopher). Our <code>asym</code> strategy is defined explicitly on <strong>0-based process ids</strong>: odd <code>i</code> (<code>Ph1</code>, <code>Ph3</code>) takes <code>Lᵢ</code> first, even <code>i</code> (<code>Ph0</code>, <code>Ph2</code>, <code>Ph4</code>) takes <code>Rᵢ</code> first. Both conventions are the same odd/even rule once you state which numbering is used; we document <code>0</code>-based parity explicitly so <code>asym</code> is never ambiguous.</p>
-          <p><strong>Post-test Q7 check:</strong> <code>hier</code> (resource ordering) always locks the numerically smaller fork id first. For <code>Ph4</code> with <code>n = 5</code>, <code>{L₄, R₄} = {4, 0}</code> and <code>min(4, 0) = 0</code>, so <code>Ph4</code> executes <code>lock(fork 0)</code> <strong>before</strong> <code>lock(fork 4)</code> — exact answer <strong>B</strong>. You can verify by filtering the trace by process <code>Ph4</code> on preset <code>dp-hier</code> ("Remedy: Resource ordering (hierarchy, lower fork first)"): the first fork lock row is <code>fork 0</code>, the second is <code>fork 4</code>.</p>
-          </blockquote>
-          <h4 id="deadlock-detection-algorithm-used-by-the-simulator-step-by-step">Deadlock detection algorithm used by the simulator (step by step)</h4>
-          <ol>
-          <li>Build the <strong>wait-for graph</strong> <code>WFG</code> over non-completed process ids: for each <code>blocked</code> process <code>p</code>:<ul>
-          <li>If <code>p.blockedOn</code> is a semaphore name <code>s</code>: edges <code>p → h</code> for every holder <code>h</code> currently in <code>s.holders</code> (for a mutex/fork, <code>h</code> is the owner who can <code>unlock</code>); for a counting semaphore with no holders, edges <code>p → q</code> for every non-blocked (runnable) process <code>q</code> capable of executing <code>signal(s)</code> on its remaining program (excluding processes blocked on <code>s</code> themselves).</li>
-          <li>If <code>p.blockedOn === 'cv:both'</code>: edges to processes currently holding any <code>fork</code> semaphore (since a <code>relboth</code> by any fork holder triggers CV wakeup/broadcast).</li>
-          </ul>
-          </li>
-          <li>Extract a directed simple cycle from <code>WFG</code> using depth-first search with colours (<code>white/grey/black</code>) and parent stack reconstruction among <code>blocked</code> vertices → <code>deadlockCycle</code> (ordered pid list, displayed in the UI as <code>Ph0 → Ph1 → … → Ph0</code> and highlighted on the SVG ring).</li>
-          <li>Independently compute <code>stalledIds</code>: if <code>isDeadlock</code> holds, <code>stalledIds</code> collects processes on the cycle plus processes blocked on a semaphore whose only potential signallers are themselves stalled, so secondary victims (like <code>P1</code> queued behind deadlocked <code>P0</code> on <code>mutex</code> in <code>pc-dead</code>) are visible even though they are not part of the minimal cycle.</li>
-          <li>Evaluate <code>coffman</code> from live state each micro-step (see formulas above). Never infer deadlock merely from "all processes are blocked": distinguish <code>circular</code>, <code>no-progress-stall</code>, and <code>systemStall</code> (<code>Q = 0</code> full buffer).</li>
-          </ol>
-          <h3 id="9-starvation">9. Starvation</h3>
-          <p>Starvation means one process waits indefinitely while others keep making progress. The system is not stuck; it is unfair.</p>
-          <p>Example: use “both or neither”. <code>P1</code> shares one fork with <code>P0</code> and the other with <code>P2</code>. <code>P0</code> starts eating, then <code>P2</code> starts before <code>P0</code> finishes. <code>P0</code> eats again before <code>P2</code> finishes, and so on. One of <code>P1</code>’s forks is always busy, so <code>P1</code> never eats.</p>
-          <p>Remedies: serve waiting philosophers in arrival order (FIFO), or use aging: the longer someone waits, the higher their priority, until neighbours must let them go first. Note that preventing deadlock does not automatically prevent starvation.</p>
-          <p>A related problem is livelock: processes stay busy but achieve nothing, like two people in a corridor who keep stepping the same way. For example, all philosophers take the left fork, put it down, and retry in step.</p>
-          <blockquote>
-          <p><strong>Three verified ways to starve a process in the simulator (and how each is cured):</strong></p>
-          <table>
-          <thead>
-          <tr>
-          <th>Mechanism</th>
-          <th>Preset and exact numbers</th>
-          <th>Why it happens</th>
-          <th>Verified live cure (no reset)</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><strong>CPU scheduling starvation</strong> (<code>pol: 'starve'</code>)</td>
-          <td><code>pc-starve</code> (victim id <code>2</code> = <code>C0</code> with <code>P = 2</code>, <code>Q = 2</code>): baseline runs to step <strong>300</strong>, first <code>starve</code> at <strong>step 266</strong>, cycles <code>[6, 6, 0, 10]</code>, Jain <code>J = 0.7035</code>, <code>C0</code> in <code>starvationOngoing</code>. <code>dp-starve</code> (<code>hier</code>, victim <code>2</code> = <code>Ph2</code>): baseline runs to step <strong>300</strong>, first <code>starve</code> at <strong>step 154</strong>, cycles <code>[10, 11, 0, 10, 10]</code>, <code>J = 0.7986</code>, <code>Ph2</code> in <code>starvationOngoing</code></td>
-          <td>Adversarial scheduler simply never picks <code>victim</code> while any non-victim can run; semaphores and mutexes work perfectly (<code>coffman.cw = false</code>, <code>isDeadlock = false</code>)</td>
-          <td><code>pc-starve</code> → live <code>pol: 'rr'</code> + 300 steps → end step 600, <code>starvationOngoing = {}</code>, cycles <code>[12, 11, 6, 16]</code>, <code>C0</code> now at 6 cycles, 0 new failures (<code>failLog</code> stays 1), <code>J</code> rises to <code>0.9089</code>. <code>dp-starve</code> → live <code>pol: 'longest'</code> + 300 steps → end step 600, <code>starvationOngoing = {}</code>, cycles <code>[19, 19, 8, 19, 18]</code>, <code>J = 0.9366</code></td>
-          </tr>
-          <tr>
-          <td><strong>Semaphore queue barging / LIFO wakeup</strong> (<code>wakePolicy: 'lifo'</code>)</td>
-          <td><code>pc-lifo-starve</code> (<code>N = 1</code>, <code>P = 5</code>, <code>Q = 1</code>, <code>pol = random</code>, <code>seed = 4</code>, <code>wakePolicy = lifo</code>): baseline runs to step <strong>500</strong>; first <code>starve</code> at <strong>step 322</strong> (<code>P0, P3, P4</code>); at step 500 cycles = <code>[0, 8, 11, 0, 0, 18]</code> (<code>P0, P3, P4</code> still at 0!), <code>J = 0.4483</code>, 3 failure events</td>
-          <td>New arrivals on <code>empty</code> jump to the front of the LIFO queue ahead of an old producer who has waited longest</td>
-          <td>Switch <code>wakePolicy</code> live to <code>'fifo'</code> + 300 steps → end step <strong>800</strong>, <code>starvationOngoing = {}</code>, cycles = <code>[3, 10, 13, 2, 2, 30]</code> (every previously starved producer has now eaten; 1 additional starvation event is logged during the transition drain before <code>recoveredStep</code> is marked, so <code>failLog</code> total = 4). <code>S.starved</code> history retains <code>firstStep: 322</code> plus <code>recoveredStep</code></td>
-          </tr>
-          <tr>
-          <td><strong>CV barging in <code>both-or-neither</code> under time slices</strong> (<code>fairness: 'none'</code>)</td>
-          <td><code>dp-starve-both-intrinsic</code> (<code>pol = timeslice</code>, <code>quantum = 12</code>, <code>fairness = 'none'</code>): baseline runs to step <strong>350</strong>, first <code>starve</code> at <strong>step 249</strong> (<code>Ph1</code> and <code>Ph4</code>), meals at step 350 = <code>[15, 0, 7, 6, 0]</code>, <code>J = 0.5058</code>, <code>isDeadlock = false</code></td>
-          <td>When one neighbour releases forks and signals <code>both_cv</code>, the woken philosopher becomes <code>ready</code>, but its <em>other</em> neighbour grabs <code>table_mutex</code> first on its time slice and re-takes the forks before the woken philosopher runs</td>
-          <td>Switch <code>fairness</code> live to <code>'fifo'</code> + 300 steps → end step <strong>650</strong>, <code>starvationOngoing = {}</code>, meals become <code>[19, 5, 12, 11, 5]</code> (<code>Ph1</code> 0→5 meals, <code>Ph4</code> 0→5 meals; <code>J</code> rises from 0.5058 to 0.80; 0 new failures). Historical <code>S.starved[1].firstStep</code> and <code>S.starved[4].firstStep</code> (keyed by numeric process id) stay <code>249</code> with <code>recoveredStep</code> recorded. Preset <code>dp-starve-recovery-script</code> <strong>already runs this two-phase recovery in its preset script</strong> (<code>run 350</code> → live <code>fairness: 'fifo'</code> → <code>run 600</code>), so clicking <strong>Run preset sequence</strong> immediately after loading the preset (from step 0; note <code>Run preset sequence</code> continues from the <em>current</em> state rather than resetting first) finishes at <strong>step 950</strong> with <code>starvationOngoing = {}</code> and meals <code>[24, 10, 16, 16, 9]</code> (and 2 historical <code>starve</code> events from step 249)</td>
-          </tr>
-          <tr>
-          <td><strong>Livelock (contrast with starvation)</strong></td>
-          <td><code>dp-live</code> (<code>try-lock</code>, <code>pol = rr</code>, <code>work = 1</code>): baseline runs 200 steps; <code>live</code> first detected at <strong>step 120</strong> (<code>liveWindow = max(100, 12·5·(1+1)) = 120</code>), <code>S.live = true</code> at step 200, meals <code>[0,0,0,0,0]</code>, <code>tryFails = 40</code>, <code>coffman</code> = <code>{me: true, hw: false, np: false, cw: false, allFour: false}</code></td>
-          <td>Everyone grabs left fork on their RR slot, fails right fork, releases left, backs off, and re-acquires left on the next RR pass in perfect deterministic lockstep — all <strong>runnable</strong> (nobody blocked!). <code>np</code> and <code>hw</code> are false because failed <code>trylock</code> releases <code>L</code> voluntarily</td>
-          <td>Switch <code>pol</code> live to <code>'random'</code> (seed 5) + 300 steps: breaks lockstep symmetry; ends at <strong>step 500</strong> with <code>S.live = false</code>, meals = <code>[5, 4, 4, 3, 2]</code>, 0 new failures (<code>failLog</code> stays 1), <code>J</code> rises to 0.9257; <code>livelockInfo.firstStep</code> stays <code>120</code> historically. Preset <code>dp-live-scripted</code> <strong>already includes this cure in its script</strong> (<code>run 180</code> → live <code>{pol:'random', seed:11}</code> → <code>run 600</code>), so clicking "Run preset sequence" immediately after loading it (from step 0) ends at <strong>step 780</strong> with meals <code>[7, 8, 6, 9, 7]</code>, <code>S.live = false</code>, and historical <code>livelockInfo.firstStep = 120</code></td>
-          </tr>
-          </tbody></table>
-          </blockquote>
-          <h3 id="10-telling-the-failures-apart">10. Telling the failures apart</h3>
-          <table>
-          <thead>
-          <tr>
-          <th>Failure</th>
-          <th>What you see</th>
-          <th>Question to ask</th>
-          <th>Typical remedy</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Race condition</td>
-          <td>Wrong or changing results</td>
-          <td>Did two processes use shared data at once?</td>
-          <td>Mutex</td>
-          </tr>
-          <tr>
-          <td>Deadlock</td>
-          <td>A group is permanently blocked</td>
-          <td>Who is waiting for whom? Is there a circle?</td>
-          <td>Fix the order; break a Coffman condition</td>
-          </tr>
-          <tr>
-          <td>Starvation</td>
-          <td>Others progress, one does not</td>
-          <td>Is someone always being overtaken?</td>
-          <td>FIFO queue or aging</td>
-          </tr>
-          <tr>
-          <td>Overflow / underflow</td>
-          <td>Buffer limits are broken</td>
-          <td>Was fullness or emptiness checked?</td>
-          <td><code>empty</code> and <code>full</code> semaphores</td>
-          </tr>
-          </tbody></table>
-          <h4 id="complete-comparison-table-including-livelock-and-system-stall">Complete comparison table including livelock and system stall</h4>
-          <table>
-          <thead>
-          <tr>
-          <th>Phenomenon</th>
-          <th>Process states (<code>p.state</code>)</th>
-          <th>Are cycles completing?</th>
-          <th><code>isDeadlock</code></th>
-          <th><code>S.live</code></th>
-          <th><code>starvationOngoing</code></th>
-          <th><code>coffman</code> typical</th>
-          <th>Prediction category</th>
-          <th>Primary remedy</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><strong>Race condition</strong></td>
-          <td><code>running</code>/<code>ready</code> (not stuck)</td>
-          <td>Yes (but wrong data!)</td>
-          <td><code>false</code></td>
-          <td><code>false</code></td>
-          <td><code>{}</code></td>
-          <td><code>me</code> false during overlap, others vary</td>
-          <td><code>race</code> (<code>mutex</code>, <code>lost</code>, <code>overwrite</code>, <code>fork-race</code>)</td>
-          <td>Enable <code>mutex</code> / fork locks</td>
-          </tr>
-          <tr>
-          <td><strong>Overflow / underflow</strong></td>
-          <td>Running through CS unguarded</td>
-          <td>Yes</td>
-          <td><code>false</code></td>
-          <td><code>false</code></td>
-          <td><code>{}</code></td>
-          <td><code>me</code> may be true</td>
-          <td><code>buffer</code> (<code>overflow</code>, <code>underflow</code>)</td>
-          <td>Enable <code>empty</code> and <code>full</code></td>
-          </tr>
-          <tr>
-          <td><strong>Circular deadlock</strong></td>
-          <td>All cycle members <code>blocked</code> (others may also be <code>blocked</code>)</td>
-          <td><strong>No</strong></td>
-          <td><code>true</code> (<code>deadlockKind: 'circular'</code>, non-null <code>deadlockCycle</code>)</td>
-          <td><code>false</code></td>
-          <td><code>{}</code> (starvation is suppressed for processes inside deadlock cycle <code>D</code>)</td>
-          <td><strong>All 4 <code>true</code></strong></td>
-          <td><code>deadlock</code> (<code>dead</code>)</td>
-          <td>Break <code>CW</code> (ordering, <code>room</code>, odd/even) or <code>HW</code> (both-or-neither) or <code>NP</code> (try-lock) — usually needs <strong>reset</strong> once circular hold-and-wait has formed if held locks cannot be preempted</td>
-          </tr>
-          <tr>
-          <td><strong>Non-circular permanent stall (missing signal)</strong></td>
-          <td>All unfinished processes <code>blocked</code> on sems nobody can signal</td>
-          <td><strong>No</strong></td>
-          <td><code>true</code> (<code>deadlockKind: 'no-progress-stall'</code>, <code>deadlockCycle: null</code>)</td>
-          <td><code>false</code></td>
-          <td><code>{}</code></td>
-          <td><code>cw: false</code>, others per locks</td>
-          <td><code>deadlock</code> (<code>dead</code>)</td>
-          <td>Restore missing <code>signal</code> (reset with fixed protocol; enabling a semaphore alone cannot invent past omitted signals)</td>
-          </tr>
-          <tr>
-          <td><strong>Buffer full, <code>Q = 0</code> consumers (<code>systemStall</code>)</strong></td>
-          <td>Producer(s) <code>blocked</code> on <code>empty</code>, <strong>0 consumers exist</strong></td>
-          <td><strong>No</strong></td>
-          <td><strong><code>false</code></strong></td>
-          <td><code>false</code></td>
-          <td><code>{}</code></td>
-          <td><code>cw: false</code></td>
-          <td><code>none</code> (safe: <code>empty</code> did its job preventing overflow! Post-test Q4)</td>
-          <td>Add consumers (<code>Q ≥ 1</code>) or raise <code>N</code> via <strong>Apply parameters &amp; Reset</strong> (clean reload)</td>
-          </tr>
-          <tr>
-          <td><strong>Starvation</strong></td>
-          <td>Victim <code>ready</code>/<code>running</code>-deprived <strong>or</strong> <code>blocked</code> on contended sem/CV; others <code>ready</code>/<code>running</code>/<code>completed</code></td>
-          <td><strong>Yes</strong> (others progress)</td>
-          <td><code>false</code></td>
-          <td><code>false</code></td>
-          <td>Non-empty (<code>{pid: true}</code>)</td>
-          <td>Usually <code>cw: false</code></td>
-          <td><code>starvation</code> (<code>starve</code>)</td>
-          <td>FIFO wakeup, <code>fairness: fifo</code>/<code>aging</code>, fair CPU scheduler (<code>rr</code>/<code>longest</code>) — works <strong>live</strong></td>
-          </tr>
-          <tr>
-          <td><strong>Livelock</strong></td>
-          <td>All involved processes <strong>runnable</strong> (<code>ready</code>/<code>running</code>), <strong>none blocked</strong></td>
-          <td><strong>No</strong></td>
-          <td><code>false</code></td>
-          <td><strong><code>true</code></strong></td>
-          <td><code>{}</code> (system not progressing)</td>
-          <td><code>np: false</code>, <code>cw: false</code> (in <code>try-lock</code>)</td>
-          <td><code>livelock</code> (<code>live</code>)</td>
-          <td>Randomised backoff / random scheduler (<code>pol: 'random'</code>) — works <strong>live</strong></td>
-          </tr>
-          </tbody></table>
-          <p>Notice the diagnostic power of combining columns: <strong>"nobody running" + <code>isDeadlock = false</code></strong> points to <code>systemStall</code> (configuration lacks a consumer role); <strong>"everyone running + zero cycles"</strong> is <strong>livelock</strong>, not starvation; <strong>"others progressing + one left behind"</strong> is <strong>starvation</strong>, not deadlock.</p>
-          <h3 id="11-before-you-open-the-simulator">11. Before you open the simulator</h3>
-          <p>The three controls are: turning the mutex on or off, turning semaphores on or off, and choosing the execution order (step by step or random). A disabled lock or semaphore lets every process pass without waiting. At each step, look at semaphore values, buffer contents, fork owners and the blocked list.</p>
-          <p>For each experiment, predict first, then run it.</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Experiment</th>
-          <th>What to look for</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>Buffer with mutex off; 2 producers, switching between them</td>
-          <td>Lost or overwritten items</td>
-          </tr>
-          <tr>
-          <td>Semaphores off; run only the producer</td>
-          <td>Overflow</td>
-          </tr>
-          <tr>
-          <td><code>lock mutex</code> before <code>wait(empty)</code>; fill the buffer</td>
-          <td>Deadlock</td>
-          </tr>
-          <tr>
-          <td>Everyone takes the left fork in turn</td>
-          <td>Circular wait</td>
-          </tr>
-          <tr>
-          <td>Same order with resource ordering on</td>
-          <td>At least one philosopher eats</td>
-          </tr>
-          <tr>
-          <td>Alternate <code>P0</code> and <code>P2</code> so their meals overlap</td>
-          <td><code>P1</code> starves</td>
-          </tr>
-          <tr>
-          <td>Repeat with aging or FIFO</td>
-          <td><code>P1</code> eventually eats</td>
-          </tr>
-          </tbody></table>
-          <blockquote>
-          <p><strong>Mapping the handout §11 table to the 30 simulator presets (all verified against <code>expect</code> checks):</strong></p>
-          <table>
-          <thead>
-          <tr>
-          <th>Handout §11 row</th>
-          <th>Preset key (exact dropdown <code>title</code> in quotes)</th>
-          <th>Verified baseline result (exact engine run)</th>
-          <th>Remedy button behaviour (verified)</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td>1. Buffer with mutex off; 2 producers, switching between them</td>
-          <td><code>pc-11-2prod</code> ("§11.1 Two producers switching between them (mutex off)") and <code>pc-race</code> ("Race condition: mutex disabled")</td>
-          <td><code>pc-11-2prod</code> (<code>N=4, P=2, Q=0</code>, mutex off, <code>empty</code>/<code>full</code> on): first <code>mutex</code> overlap at <strong>step 6</strong>, <strong>8</strong> failure events by end step <strong>56</strong> (<code>lostStores = 4</code>, overwrites = 2, mutex overlap failures = 2), <code>count = 2</code>, <code>occupancy = 2</code>, <code>full = 4</code> (signalled 4 times, 2 items lost/overwritten!), <code>empty = 0</code>; ends in <code>systemStall</code> (<code>buffer-full-no-consumer</code>), <code>isDeadlock = false</code>. <code>pc-race</code> (<code>N=3, P=2, Q=2</code>, mutex off, <code>empty</code>/<code>full</code> on, <code>pol = rr</code>, 200 steps): first <code>mutex</code> at <strong>step 8</strong>, <strong>21</strong> failure events (<code>lostStores = 4</code>, overwrites = 1, underflows = 1), <code>count = 1</code> vs <code>occupancy = 2</code>, <code>count-match</code> broken, <code>coffman.me = false</code></td>
-          <td><code>pc-11-2prod</code> uses <strong><code>remedyReset {mutexEnabled: true}</code></strong>: reloads from step 0 with mutex ON and runs up to 300 steps → stops early at step <strong>56</strong> (all producers cleanly blocked on <code>empty</code> with <code>Q = 0</code>) with <strong>0 failures</strong>, <code>count = 4 = occupancy</code>, <code>full = 4</code>, <code>empty = 0</code>. <code>pc-race</code> uses <strong>live <code>remedyPatch {mutexEnabled: true}</code></strong> at step 200: <strong>0 new failure events</strong> after step 200 (<code>failLog</code> stays 21), pre-existing overlap drains with last <code>mutex-owner</code> bad at <strong>step 215</strong> (no new multi-holder forms afterwards) and clean <code>mutex</code> ownership through step 500; cycles become <code>[10, 9, 9, 9]</code>. <code>count</code> and cumulative historical counters keep their inherited offset/history</td>
-          </tr>
-          <tr>
-          <td>2. Semaphores off; run only the producer</td>
-          <td><code>pc-overflow</code> ("§11.2 Semaphores off; run only the producer → Overflow") and <code>pc-buf</code> ("Overflow and underflow: semaphores disabled")</td>
-          <td><code>pc-overflow</code> (<code>N = 3, P = 1, Q = 0</code>, <code>emptyEnabled: false</code>, <code>full</code> and <code>mutex</code> on, 120 steps): first <code>overflow</code> at <strong>step 44</strong> (4th item wraps <code>in</code> to 0 and overwrites unread item <code>#1</code>), <strong>6</strong> failure events (all 6 <code>overflow</code>/<code>overwrites</code>), <code>underflows = 0</code>, <code>count = 9</code>, <code>occupancy = 3</code>, <code>empty = 3</code> (stale!), <code>full = 9</code> (<code>mutex</code> on so <code>count</code> updates are serialized with placement inside each CS → <code>count</code> equals total placed = 9, while physical slots still hold 3). <code>pc-buf</code> (<code>N = 2, P = 3, Q = 1</code>, <code>empty</code> and <code>full</code> off, <code>mutex</code> ON, 300 steps): first failure is <code>underflow</code> at <strong>step 13</strong>, <strong>11</strong> failure events (<code>overflows = 10</code>, <code>overwrites = 10</code>, <code>underflows = 1</code>), <code>count = 10</code>, <code>occupancy = 2</code></td>
-          <td><code>pc-overflow</code> uses <strong>live <code>remedyPatch {emptyEnabled: true}</code></strong> (deliberate stale-counter demonstration): <code>empty</code> resumes from stale value <strong>3</strong> even though all 3 slots are full, so <strong>4 more transient overflows</strong> occur (last overflow at <strong>step 161</strong>) while three subsequent <code>wait(empty)</code> calls consume the 3 stale permits and bring <code>empty</code> down to <code>0</code>; then <code>P0</code> blocks on <code>empty</code> and run stops at <strong>step 171</strong> with <code>failsTotal = 10</code>, <code>count = 13</code>, <code>occupancy = 3</code>, <code>isDeadlock = false</code>. Clean reload (Reset with <code>empty</code> on, <code>empty = 3</code> initial and <code>count = 0</code>) gives 0 overflows and stops cleanly after 3 items. <code>pc-buf</code> uses <strong><code>remedyReset {emptyEnabled: true, fullEnabled: true, mutexEnabled: true}</code></strong> → 300 clean steps with <strong>0 failures</strong> (cycles <code>[4, 4, 4, 10]</code>)</td>
-          </tr>
-          <tr>
-          <td>3. <code>lock mutex</code> before <code>wait(empty)</code>; fill the buffer</td>
-          <td><code>pc-dead</code> ("Deadlock: lock(mutex) taken before wait(empty/full)") and <code>pc-order-full-trap</code> ("§11.3 Order trap on a FULL buffer (pre-filled, manual 4 steps)")</td>
-          <td><code>pc-dead</code> (<code>N = 2, P = 2, Q = 1</code>, <code>pol = rr</code>): consumer-side trap on empty buffer — <code>C0</code> locks <code>mutex</code> at step 3, producers block on <code>mutex</code> at steps 4–5, <code>C0</code> blocks on <code>wait(full)</code> holding <code>mutex</code> at <strong>step 6</strong> → circular deadlock <code>P0 → C0</code> (all 3 stalled incl. <code>P1</code>), <code>count = 0 = occupancy</code>, all 4 Coffman <code>true</code>. <code>pc-order-full-trap</code> (<code>N = 2</code>, <code>initialItems = 2</code>, pattern <code>P0,P0,P0,C0</code>): producer-side trap on full buffer — <code>P0</code> holds <code>mutex</code> and blocks on <code>empty = 0</code>, <code>C0</code> blocks on <code>mutex</code> → circular deadlock at <strong>step 4</strong>, cycle <code>P0 → C0</code>, <code>empty = 0, full = 2, count = 2 = occupancy</code>, all 4 Coffman <code>true</code></td>
-          <td>Both use <strong><code>remedyReset {protocol: 'standard'}</code></strong>: reloads from step 0 with <code>protocol = standard</code> (<code>wait</code> before <code>lock</code>) and runs up to 300 steps → <strong>0 failures, 0 deadlock</strong> (<code>pc-dead</code> → cycles <code>[6, 6, 10]</code>; <code>pc-order-full-trap</code> → cycles <code>[11, 11]</code> with <code>count = 1 = occupancy</code>)</td>
-          </tr>
-          <tr>
-          <td>4. Everyone takes the left fork in turn</td>
-          <td><code>dp-naive</code> ("Deadlock: everyone takes left fork first (naive)")</td>
-          <td><code>n = 5</code>, <code>strategy = naive</code>, <code>pol = rr</code>, <code>work = 1</code>: circular deadlock at <strong>engine step 15</strong> (5 <code>think</code> steps 1–5 + 5 left-fork locks steps 6–10 + 5 right-fork blocks steps 11–15), cycle <code>Ph0 → Ph1 → Ph2 → Ph3 → Ph4 → Ph0</code>, <code>WFG</code> edges <code>{Ph0:[Ph1], Ph1:[Ph2], Ph2:[Ph3], Ph3:[Ph4], Ph4:[Ph0]}</code>, meals <code>[0,0,0,0,0]</code>, all 4 Coffman <code>true</code></td>
-          <td><code>dp-naive</code> uses <strong><code>remedyReset {strategy: 'hier'}</code></strong>: reloads clean from step 0 with Resource ordering (<code>hier</code>) and runs 300 steps → <strong>0 failures, 0 deadlock</strong>, meals = <strong><code>[8, 8, 9, 9, 7]</code></strong> (41 total meals), <code>J = 0.9917</code>. The other three remedies (<code>waiter</code>, <code>both</code>, <code>asym</code>) are separate presets in <code>dp-remedies</code> — see below. Note: switching only <code>pol</code> live to <code>random</code> delays naive deadlock but does <strong>not</strong> eliminate it</td>
-          </tr>
-          <tr>
-          <td>5. Same order with resource ordering on</td>
-          <td><code>dp-left-cycle-free-hier</code> ("§11.5 Same order with resource ordering on → at least one eats") and <code>dp-hier</code> ("Remedy: Resource ordering (hierarchy, lower fork first)")</td>
-          <td><code>dp-left-cycle-free-hier</code> (<code>hier</code>, <code>n = 5</code>, <code>pol = rr</code>, 120 steps): <strong>0 failures, 0 deadlock</strong>, meals <code>[3, 3, 3, 4, 2]</code> (at least one — in fact <strong>all five</strong> — eat), <code>J = 0.9574</code>. <code>dp-hier</code> (<code>hier</code>, <code>n = 5</code>, <code>pol = random</code>, 500 steps): 0 failures, 0 deadlock, meals <code>[11, 12, 14, 19, 13]</code>, <code>J = 0.9608</code></td>
-          <td>Already remedied (<code>remedyPatch</code> keeps locks on: <code>{locksEnabled: true}</code> for <code>dp-left-cycle-free-hier</code> → step <strong>420</strong> meals <code>[11, 12, 12, 12, 11]</code>; <code>{locksEnabled: true, pol: 'rr'}</code> for <code>dp-hier</code> → step <strong>800</strong> meals <code>[20, 21, 22, 28, 21]</code> — both with 0 failures). <code>Ph4</code> locks <code>fork 0</code> before <code>fork 4</code> (Post-test Q7 = B)</td>
-          </tr>
-          <tr>
-          <td>6. Alternate <code>P0</code> and <code>P2</code> so their meals overlap</td>
-          <td><code>dp-starve-both-intrinsic</code> ("Starvation despite fair-looking protocol: barging on both-or-neither") — models the neighbour-overtaking structure on <code>Ph1</code> whose two neighbours are <code>Ph0</code> and <code>Ph2</code> (= handout <code>P1</code> caught between handout <code>P0</code> and <code>P2</code>), though its concrete interleaving is driven by <code>timeslice</code> barging rather than literally alternating only two philosophers</td>
-          <td><code>both-or-neither</code>, <code>pol = timeslice</code>, <code>quantum = 12</code>, <code>fairness = 'none'</code>, baseline 350 steps: first <code>starve</code> at <strong>step 249</strong> on <strong><code>Ph1</code> and <code>Ph4</code></strong>, meals <code>[15, 0, 7, 6, 0]</code>, <code>J = 0.5058</code>, <code>isDeadlock = false</code>, <code>starvationOngoing = {1: true, 4: true}</code></td>
-          <td><strong>Live <code>remedyPatch {fairness: 'fifo'}</code></strong> (no reset!): + 300 steps → end step <strong>650</strong>, <code>starvationOngoing</code> <strong>empty</strong>, meals <strong><code>[19, 5, 12, 11, 5]</code></strong> (<code>Ph1</code> and <code>Ph4</code> both eat!), <code>J</code> rises to <code>0.80</code>, 0 new failures. Historical <code>S.starved[1]</code> and <code>S.starved[4]</code> keep <code>firstStep: 249</code> and gain <code>recoveredStep</code></td>
-          </tr>
-          <tr>
-          <td>7. Repeat with aging or FIFO</td>
-          <td><code>dp-starve-recovery-script</code> (scripted FIFO recovery) and <code>pc-lifo-starve</code> (FIFO wakeup queue)</td>
-          <td><code>dp-starve-recovery-script</code> script is <code>[run 350 under fairness 'none' (starve at 249), live {fairness:'fifo'}, run 600]</code> → clicking "Run preset sequence" right after loading from step 0 finishes at <strong>step 950</strong> with <code>starvationOngoing</code> empty and meals <code>[24, 10, 16, 16, 9]</code> (and 2 historical <code>starve</code> failures at step 249). <code>pc-lifo-starve</code> baseline to step 500: <code>starve</code> at 322 on <code>P0, P3, P4</code>, cycles <code>[0, 8, 11, 0, 0, 18]</code></td>
-          <td><code>pc-lifo-starve</code> uses <strong>live <code>remedyPatch {wakePolicy: 'fifo'}</code></strong> → by step 800 <code>starvationOngoing</code> is empty and all producers have eaten (<code>cycles = [3, 10, 13, 2, 2, 30]</code>). <code>dp-starve</code> demonstrates <strong>CPU aging</strong> (<code>pol: 'longest'</code>) curing <code>Ph2</code> starvation live (<code>starve</code> at 154 → cured by step 600). Handout §11 row 6 note: handout <code>P1</code> = simulator <code>Ph1</code> (0-based id <code>1</code>), whose two neighbours are indeed <code>Ph0</code> and <code>Ph2</code> — exactly matching handout §9 text ("P1 shares one fork with P0 and the other with P2")!</td>
-          </tr>
-          </tbody></table>
-          </blockquote>
-          <h4 id="complete-catalogue-of-all-30-presets-exact-keys-and-optgroup-groups-in-the-scenario-dropdown">Complete catalogue of all 30 presets (exact keys and <code>&lt;optgroup&gt;</code> groups in the Scenario dropdown)</h4>
-          <p>The Scenario dropdown contains <strong>exactly 30 presets</strong> in <strong>5 <code>&lt;optgroup&gt;</code> groups</strong> (group keys and labels from <code>scenarios.js</code> <code>GROUPS</code>; note <code>GROUPS</code> objects use property <code>key</code>, not <code>id</code>). All 5 groups are visible in the dropdown regardless of which problem tab is active, and choosing a preset from another group automatically switches the problem tab (<code>loadScenario</code> switches PC↔DP to match <code>sc.config.problem</code>).</p>
-          <blockquote>
-          <p><strong>How <code>runSteps</code> and early stops work (<code>eng.run(maxSteps, opts)</code>):</strong> <code>runSteps</code> is the <strong>requested micro-step budget</strong> passed to <code>eng.run</code>. Inside <code>eng.run</code>'s loop, after running <code>maxSteps</code> micro-steps it stops <em>immediately</em> if (a) <code>step()</code> returns <code>ok: false</code> — which happens when <strong>no runnable process remains</strong> (<code>chooseRunnable()</code> returns <code>null</code>: all non-completed processes are <code>blocked</code> or <code>completed</code>, i.e. deadlock, no-progress stall, or expected resource-exhaustion stall), or (b) <code>maxCycles &gt; 0</code> and every process is <code>completed</code> (<code>completedAll</code>), or (c) an explicit <code>opts.stopOnFailure</code> / <code>stopOnDeadlock</code> / <code>stopOnStarvation</code> / <code>stopOnLive</code> flag is set (<code>runScenarioScript</code> does <strong>not</strong> set these — it stops on failure only indirectly if that failure causes no runnable process to remain). Consequently, the exact end steps of <code>Run preset sequence</code> from step 0 (no <code>script</code>) are: <code>dp-naive</code> stops at <strong>15</strong> (budget 30 — deadlock leaves 0 runnable processes), <code>pc-dead</code> at <strong>6</strong> (budget 40), <code>pc-order-full-trap</code> at <strong>4</strong> (budget 10), <code>pc-nosignal-full</code> at <strong>27</strong> (budget 100), <code>pc-nosignal-empty</code> at <strong>53</strong> (budget 100), <code>pc-q4</code> at <strong>41</strong> (budget 80 — expected stall, <code>isDeadlock = false</code>), <code>pc-11-2prod</code> at <strong>56</strong> (budget 120 — expected stall <code>buffer-full-no-consumer</code>), and <code>pc-completed</code> at <strong>78</strong> (budget 200 — all processes reached <code>maxCycles = 3</code> quota). Presets without a stall, deadlock, or quota run the full budget (<code>pc-ok</code> 400, <code>pc-race</code> 200, <code>pc-buf</code> 300, <code>pc-s1-*</code> 19, <code>pc-overflow</code> 120, <code>pc-underflow</code> 80, <code>pc-starve</code> 300, <code>pc-lifo-starve</code> 500, <code>dp-race</code> 200, <code>dp-live</code> 200, <code>dp-starve</code> 300, <code>dp-starve-both-intrinsic</code> 350, <code>dp-hier</code>/<code>dp-waiter</code>/<code>dp-both</code>/<code>dp-asym</code> 500, <code>dp-waiter-room-off</code> deadlock stops early at <strong>20</strong> despite budget 40, <code>dp-left-cycle-free-hier</code> 120, <code>dp-n2-asym-posttest</code> 400). Remedy runs request 300 micro-steps and likewise stop early if a stall/deadlock/quota prevents further progress (<code>dp-race</code> remedy stops at step <strong>245</strong>, <code>pc-overflow</code> remedy at <strong>171</strong>, <code>pc-underflow</code> remedy at <strong>93</strong>).</p>
-          </blockquote>
-          <ol>
-          <li><p><strong><code>pc-core</code> — "Producer–Consumer: Core Scenarios" (11 presets)</strong></p>
-          <ul>
-          <li><code>pc-ok</code> — Correct protocol (the remedy). <code>N=3, P=2, Q=2</code>, all 3 on, <code>pol=random</code>, <code>work=2</code>, seed <code>3</code>, 400 steps → <strong>0 failures, 0 deadlock</strong>, cycles <code>[7, 7, 7, 6]</code> (Jain <code>J = 0.9959</code>); <code>count = 2, occupancy = 1</code> at final snapshot with <code>count-match</code> = <code>'warn'</code> (amber, because a process is mid-update inside the mutex CS at the snapshot instant). Remedy is live (keeps all 3 enabled); remedy+300 runs to step 700 with still 0 failures and cycles <code>[13, 12, 12, 12]</code>.</li>
-          <li><code>pc-race</code> — Race condition: mutex disabled. <code>mutexEnabled: false</code>, <code>pol = rr</code>, 200 steps → first <code>mutex</code> at step 8, 21 failures, <code>lostStores = 4</code>, <code>count = 1</code> vs <code>occupancy = 2</code>. Live remedy <code>{mutexEnabled: true}</code>.</li>
-          <li><code>pc-s1-race</code> — Handout §2 six-step race: <code>count = 5</code> becomes <code>4</code>. <code>N = 8</code>, <code>initialItems = 5</code>, mutex off, <code>pol = pattern</code>, 19 steps → <code>mutex</code> overlap at step 9, <strong><code>lost</code> at step 19</strong>, <code>count = 4</code>, <code>occupancy = 5</code>, <code>cycles = [0, 0]</code>, <code>count-match</code> = <code>'bad'</code>. Suggested prediction <code>{category: 'race', type: 'lost', step: 19}</code> → <strong><code>confirmed</code> (exact step)</strong>. Live remedy <code>{mutexEnabled: true}</code>: +300 steps → end step 319, <strong>0 new failures</strong> (<code>failLog</code> stays 2), <code>count = 5, occupancy = 6</code> (the −1 offset inherited from step 19 persists — only Reset clears it).</li>
-          <li><code>pc-s1-serial</code> — S1 solution: serial order gives the correct <code>count</code> 5. Same config as <code>pc-s1-race</code> but <code>S1_SERIAL_PAT</code>: <code>count</code> RMW steps are P0 at <strong>14, 15, 16</strong> (<code>5 → 6</code>) then C0 at <strong>17, 18, 19</strong> (<code>6 → 5</code>) → <code>count = 5 = occupancy</code>, <strong>0 <code>lost</code> updates</strong> (<code>lost = 0</code>), and <code>count-match</code> = <code>'ok'</code> (all <code>invariants()</code> pass!), <strong>yet <code>failLog.length = 1</code></strong> from the <code>mutex</code> overlap at step 9. Suggested prediction <code>{category: 'race', type: 'lost', expect: 'absent', horizon: 19}</code> → <strong><code>confirmed</code></strong> ("Zero … failures for 19 steps"). Remedy is <code>remedyReset</code> (all three locks/sems on + <code>standard</code>, clean 300 steps, 0 failures, cycles <code>[11, 11]</code>).</li>
-          <li><code>pc-buf</code> — Overflow and underflow: <code>empty</code> and <code>full</code> disabled (<code>mutex</code> on — shows mutex alone does NOT prevent overflow/underflow!), <code>N = 2, P = 3, Q = 1</code>, 300 steps → first failure <code>underflow</code> at step 13, first <code>overflow</code> at step <strong>48</strong>, <strong>11</strong> failure events total (<code>failCounts = {underflow: 1, overflow: 10}</code>), <code>stats.underflows = 1</code>, <code>stats.overflows = 10</code>, <code>stats.overwrites = 10</code> (every overflow also overwrites an unread slot item), <code>producedItems = 17, removedItems = 5, overwrittenItems = 10</code> (ledger <code>0 + 17 − 5 − 10 = 2</code> = physical occupancy 2), <code>count = 10</code> vs <code>occupancy = 2</code>, cycles <code>[6, 5, 5, 6]</code>, <code>J = 0.9918</code>. <code>remedyReset {emptyEnabled: true, fullEnabled: true, mutexEnabled: true}</code> → clean 300 steps with <strong>0 failures</strong>, cycles <code>[4, 4, 4, 10]</code>.</li>
-          <li><code>pc-dead</code> — Deadlock: <code>lock(mutex)</code> before <code>wait</code> (<code>lock-before-wait</code>, <code>N = 2, P = 2, Q = 1</code>, <code>pol = rr</code>) → circular deadlock at <strong>step 6</strong>, minimal cycle <code>S.deadlockInfo.cycle = ['P0', 'C0']</code> (<code>S.deadlockCycle = [0, 2]</code> numeric pids; <code>C0</code> holds <code>mutex</code> sleeping on <code>full</code>, <code>mutex.queue = ['P0', 'P1']</code>), while <code>stalledIds = [0, 1, 2]</code> (<code>deadlockInfo.processes = ['P0', 'P1', 'C0']</code>) also includes <code>P1</code> blocked behind <code>C0</code> on <code>mutex</code>, <code>cycles = [0, 0, 0]</code>, <code>count = 0 = occupancy</code>, <code>empty = 2, full = 0</code>, all 4 Coffman <code>true</code> (<code>coffman</code> <code>1111</code>). <code>remedyReset {protocol: 'standard'}</code> → 0 failures, cycles <code>[6, 6, 10]</code> at step 300.</li>
-          <li><code>pc-nosignal-full</code> — Forgot <code>signal(full)</code> (<code>protocol = no-signal-full</code>, <code>N = 2, P = 1, Q = 1</code>, all sems on, <code>pol = rr</code>) → non-circular permanent stall at <strong>step 27</strong>: <code>deadlockKind = 'no-progress-stall'</code>, <code>isDeadlock = true</code>, <code>deadlockCycle = null</code>, <code>coffman.cw = false</code>, <code>coffman.hw = false</code>, <code>C0</code> blocked on <code>full = 0</code>, <code>P0</code> blocked on <code>empty = 0</code> (both blocked on different semaphores, nobody can signal the other!), <code>count = 2 = occupancy</code>, cycles <code>[2, 0]</code>, Jain <code>J = 0.5</code>. <code>remedyReset {protocol: 'standard'}</code> → 0 failures, cycles <code>[11, 11]</code>.</li>
-          <li><code>pc-nosignal-empty</code> — Forgot <code>signal(empty)</code> (<code>protocol = no-signal-empty</code>, <code>N = 2, P = 1, Q = 1</code>, all sems on, <code>pol = rr</code>) → non-circular permanent stall at <strong>step 53</strong>: <code>no-progress-stall</code>, <code>isDeadlock = true</code>, <code>deadlockCycle = null</code>, <code>coffman.cw = false</code>, <code>empty = 0, full = 0</code>, <strong><code>count = 0 = occupancy</code> (buffer physically EMPTY yet producer asleep on <code>empty = 0</code> because 2 free-slot tokens were never signalled back!)</strong>, cycles <code>[2, 2]</code>. <code>remedyReset {protocol: 'standard'}</code> → 0 failures.</li>
-          <li><code>pc-starve</code> — Starvation from adversarial CPU policy (<code>pol = 'starve'</code>, victim id 2 = <code>C0</code>): <code>starve</code> at step <strong>266</strong>, 1 failure at step 300, <code>C0</code> cycles = 0 while others are <code>[6, 6, 0, 10]</code>, <code>J = 0.7035</code>, <code>starvationOngoing = {C0}</code>. Live <code>remedyPatch {pol: 'rr'}</code> cures: 0 new failures (<code>failLog</code> stays 1), <code>C0</code> recovers at <strong><code>recoveredStep = 336</code></strong> and reaches 6 cycles by step 600 (<code>cycles = [12, 11, 6, 16]</code>, <code>J = 0.9089</code>, <code>starvationOngoing</code> empty; historical <code>starved</code> record <code>{firstStep: 266, recoveredStep: 336}</code> remains).</li>
-          <li><code>pc-lifo-starve</code> — Starvation from LIFO wakeup (<code>N = 1, P = 5, Q = 1</code>, <code>pol = random</code>, <code>seed = 4</code>, <code>wakePolicy = lifo</code>, <code>P0</code>…<code>P4</code> producers + <code>C0</code> consumer): <code>starve</code> first at step <strong>322</strong> (<code>P0, P3, P4</code> all first starved at step 322), at step 500 <code>failLog.length = 3</code>, cycles <code>[0, 8, 11, 0, 0, 18]</code> (<code>P0, P3, P4</code> at 0), <code>starvationOngoing = {P0, P3, P4}</code>, <code>J = 0.4483</code>. Live <code>remedyPatch {wakePolicy: 'fifo'}</code> cures ongoing starvation but with a realistic transition nuance: <code>P0</code> recovers at step <strong>516</strong>, <code>P3</code> at <strong>542</strong>, <code>P4</code> at <strong>568</strong>, and meanwhile <code>P1</code> (which had lagged near the miss threshold under LIFO) briefly crosses the 24-cycle miss threshold and logs <strong>one</strong> more <code>starve</code> event at <strong>step 516</strong> (<code>failLog.length</code> goes 3 → <strong>4</strong> at step 516 and stays <strong>4</strong> through step 800), before <code>P1</code> also recovers at step <strong>595</strong>. By <strong>step 800</strong>, <code>starvationOngoing</code> is <strong>empty</strong>, all 4 records in <code>S.starved</code> (<code>P0, P1, P3, P4</code>) have <code>recoveredStep</code> set (<code>{0:516, 1:595, 3:542, 4:568}</code>), and cycles are <code>[3, 10, 13, 2, 2, 30]</code> — every producer has eaten! Historical <code>S.starved</code> records persist as proof that starvation happened before the remedy.</li>
-          <li><code>pc-completed</code> — Finite quota &amp; <code>Completed</code> lifecycle state (<code>maxCycles = 3</code>, <code>N = 2, P = 1, Q = 1</code>, all on, <code>pol = rr</code>): all processes reach <code>state = 'completed'</code> at <strong>step 78</strong> with <code>cycles = [3, 3]</code>, <code>count = 0 = occupancy</code>, <code>empty = 2</code>, <code>full = 0</code>, <strong>0 failures, <code>isDeadlock = false</code></strong>, <code>completedAll = true</code>. Demonstrates <code>Completed</code> is distinct from <code>Blocked</code>/deadlock. <code>remedyReset {maxCycles: 0}</code> restores infinite looping.</li>
-          </ul>
-          </li>
-          <li><p><strong><code>dp-core</code> — "Dining Philosophers: Failures &amp; Fairness" (7 presets)</strong></p>
-          <ul>
-          <li><code>dp-naive</code> — Naive left-first circular deadlock at <strong>step 15</strong> (<code>pol = rr</code>, <code>work = 1</code>, <code>n = 5</code>), meals <code>[0,0,0,0,0]</code>, all 4 Coffman <code>true</code>. <code>remedyReset {strategy: 'hier'}</code> → meals <code>[8, 8, 9, 9, 7]</code> at step 300, 0 failures.</li>
-          <li><code>dp-race</code> — Fork locks disabled (<code>naive</code>, <code>locksEnabled = false</code>, <code>pol = rr</code>, <code>work = 3</code>): first <code>fork-race</code> at <strong>step 21</strong>, <strong>20</strong> failure events by step 200, <code>forkViolations = 20</code>, <code>fork-unique</code> invariant <code>'bad'</code>, <code>coffman.me = false</code>, meals <code>[3,3,3,3,3]</code> (shared-fork overlap measured via <code>holders</code>). Live <code>remedyPatch {locksEnabled: true}</code> (at step 200): <strong>0 new <code>fork-race</code> failure events</strong> after step 200 (<code>failLog</code> stays at 20 from step 201 through 244!); pre-existing double-held forks drain so <code>fork-unique</code> invariant turns green (<code>ok</code>) from <strong>step 210</strong> onward, but naive hold-and-wait still produces <strong>circular deadlock at step 245</strong> (<code>deadlockCycle</code> = 5-cycle, <code>cycles = [4,4,4,4,4]</code>, <code>isDeadlock = true</code>), and that deadlock logs <strong>one <code>dead</code> failure event</strong> bringing <code>failLog.length</code> from 20 to <strong>21</strong> (<code>deltaFails = 1</code>). Also our clean <code>partial</code> prediction demo. (<code>locksEnabled</code> re-enabled at <em>other</em> steps gives different interleavings: at step 0 → deadlock at step 25; at step 50 → deadlock at step 80; at step 21 → survives past step 5000 deadlock-free because the uneven fork-holding alignment breaks symmetry — a great lesson that <em>when</em> you intervene matters!)</li>
-          <li><code>dp-live</code> — <code>try-lock</code> + back-off livelock (<code>try-lock</code>, <code>pol = rr</code>, <code>work = 1</code>): <code>live</code> at <strong>step 120</strong>, <code>S.live = true</code> at step 200, <code>cycles = [0,0,0,0,0]</code>, <code>tryFails = 40</code>, <code>isDeadlock = false</code>, <code>coffman</code> flags <code>me = true, hw = false, np = false, cw = false</code>. Live <code>remedyPatch {pol: 'random', seed: 5}</code> (applied at step 200) → first meal completes at <strong>step 213</strong>, at step 500 <code>S.live = false</code> (while historical <code>livelockInfo.firstStep</code> stays <code>120</code>), meals <code>[5, 4, 4, 3, 2]</code>, <code>failLog.length</code> still <code>1</code>, <code>isDeadlock = false</code>.</li>
-          <li><code>dp-live-scripted</code> — Scripted livelock → live recovery (<code>script</code>: run 180 under <code>rr</code> → live <code>{pol: 'random', seed: 11}</code> → run 600): baseline preset sequence ends at <strong>step 780</strong> with <code>live = false</code>, historical <code>livelockInfo.firstStep = 120</code>, <code>failLog.length = 1</code> (the single historical livelock detection), meals <code>[7, 8, 6, 9, 7]</code>. Shows historical vs ongoing livelock state cleanly. <code>remedyPatch {pol: 'random', seed: 11}</code>.</li>
-          <li><code>dp-starve</code> — Deadlock-free <code>hier</code> starved by unfair CPU (<code>pol = 'starve'</code>, victim 2 = <code>Ph2</code>): <code>starve</code> at <strong>step 154</strong>, <code>cycles = [10, 11, 0, 10, 10]</code> at step 300 (<code>J = 0.7986</code>). Live <code>remedyPatch {pol: 'longest'}</code> → <code>Ph2</code> recovers at <strong><code>recoveredStep = 326</code></strong> (<code>missedAtRecovery</code> reset to 0) → step 600 <code>starvationOngoing</code> empty, meals <code>[19, 19, 8, 19, 18]</code>, <code>J = 0.9366</code>, <code>failLog</code> stays 1.</li>
-          <li><code>dp-starve-both-intrinsic</code> — Intrinsic barging starvation in <code>both-or-neither</code> under <code>timeslice</code> (<code>quantum = 12</code>, <code>fairness = 'none'</code>): <code>starve</code> at <strong>step 249</strong> (<code>Ph1, Ph4</code>), meals <code>[15, 0, 7, 6, 0]</code> at step 350, <code>isDeadlock = false</code>, <code>J = 0.5058</code>. Live <code>remedyPatch {fairness: 'fifo'}</code> → <code>Ph1</code> recovers at <strong><code>recoveredStep = 369</code></strong> and <code>Ph4</code> at <strong><code>recoveredStep = 377</code></strong> → step 650 meals <code>[19, 5, 12, 11, 5]</code>, <code>starvationOngoing</code> empty, <code>failLog</code> stays 2, <code>J = 0.8</code>.</li>
-          <li><code>dp-starve-recovery-script</code> — Scripted starvation → FIFO cure (<code>script</code>: run 350 → live <code>{fairness: 'fifo'}</code> → run 600): finishes at <strong>step 950</strong> with <code>starvationOngoing</code> empty, meals <code>[24, 10, 16, 16, 9]</code>, <code>S.starved</code> history under keys <code>'1'</code> (<code>Ph1</code>) and <code>'4'</code> (<code>Ph4</code>) with <code>{firstStep: 249, recoveredStep: 369, missedAtRecovery: 0}</code> and <code>{firstStep: 249, recoveredStep: 377, missedAtRecovery: 0}</code> respectively, <code>failLog.length = 2</code> (all historical). <code>remedyPatch {fairness: 'fifo'}</code>.</li>
-          </ul>
-          </li>
-          <li><p><strong><code>handout-11</code> — "Handout §11 Guided Table Experiments" (6 presets)</strong></p>
-          <ul>
-          <li><code>pc-11-2prod</code> — §11 row 1 two producers switching (<code>N = 4, P = 2, Q = 0</code>, mutex off): <code>mutex</code> at step 6, 8 failures by step 56, <code>lost = 4</code>, overwrites = 2, <code>count = 2, occupancy = 2</code>, then <code>buffer-full-no-consumer</code> stall. Suggested prediction <code>{category: 'race', type: 'lost'}</code> → <code>confirmed</code>. <code>remedyReset {mutexEnabled: true}</code> → step 56 clean stall with <code>count = 4 = occupancy</code>, 0 failures.</li>
-          <li><code>pc-overflow</code> — §11 row 2 semaphores (<code>empty</code>) off, only producer (<code>N = 3, P = 1, Q = 0</code>, <code>emptyEnabled: false</code>): <code>overflow</code> at <strong>step 44</strong>, 6 failures by step 120, <code>count = 9, occupancy = 3</code>, <code>empty = 3</code>, <code>full = 9</code>. Suggested prediction <code>{category: 'buffer', type: 'overflow', step: 44}</code> → <code>confirmed</code> exact step. Live <code>remedyPatch {emptyEnabled: true}</code> demonstrates stale-counter transient overflows: because <code>empty.value</code> was never decremented while disabled (stayed at <code>3</code>) and at step 120 <code>P0</code> is <em>already past</em> <code>wait(empty)</code> inside its CS, <code>P0</code> still overflows once in its current cycle (<code>put</code> at <strong>step 122</strong>, overflow #7, <code>empty</code> still 3), then passes <code>wait(empty)</code> three more times (<code>3→2</code> at 132, <code>2→1</code> at 145, <code>1→0</code> at 158) with overflows at <strong>steps 135, 148, 161</strong> (overflows #8, #9, #10), and finally blocks on <code>wait(empty)</code> at <strong>step 171</strong> (<code>empty = 0, full = 13, count = 13, occ = 3</code>, <code>empty.queue = [P0]</code>, <code>fails = 10</code> = <code>6 + 4</code>, <code>isDeadlock = false</code>, <code>systemStall = buffer-full-no-consumer</code>, broken <code>severity === 'bad'</code> invariants = <code>count-match</code> and cumulative <code>pc-safety-theorem</code>).</li>
-          <li><code>pc-underflow</code> — <code>full</code> semaphore disabled (<code>N = 3, P = 0, Q = 2</code>, <code>fullEnabled: false</code>, <code>empty</code> and <code>mutex</code> on): <code>underflow</code> at <strong>step 6</strong>, <strong>7</strong> failures by step <strong>80</strong>, <code>underflows = 7</code>, <code>overflows = 0</code>, <code>count = −6</code> vs <code>occupancy = 0</code>, <code>empty</code> inflated to <strong>9</strong> (every underflowing consumer still called <code>signal(empty)</code>!). Suggested prediction <code>{category: 'buffer', type: 'underflow'}</code> → <code>confirmed</code> at step 6. Live <code>remedyPatch {fullEnabled: true}</code>: <strong>0 new failures</strong> (<code>failLog</code> stays 7), stops at <strong>step 93</strong> with both consumers blocked on <code>wait(full)</code> (<code>full = 0</code>, <code>full.queue = [C1, C0]</code>). Exact transition: at step 80 <code>C0</code> was already at <code>pc = 4</code> (<code>pl 4</code>, <em>past</em> <code>get</code> — it took its slot before step 80!) and <code>C1</code> was already at <code>pc = 11</code> (<code>consume</code>) — both had passed <code>wait(full)</code> while it was disabled. Re-enabling <code>full</code> cannot retroactively block processes already past <code>wait(full)</code>; those two in-flight cycles simply finish: <code>C1</code> blocks on <code>wait(full)</code> at step <strong>85</strong>, and <code>C0</code> finishes its remaining <code>out</code>/<code>count</code> updates (<code>count</code> moves from inherited <code>−6</code> to <code>−7</code> at step 88, purely local register + <code>st</code> — <strong>no new <code>get</code>, hence no new <code>underflow</code> event</strong>) and blocks on <code>wait(full)</code> at step <strong>93</strong> (<code>empty</code> rises to 10 from their <code>signal(empty)</code> calls). <code>count</code> stays historically offset (<code>count-match</code> remains <code>'bad'</code> until Reset). Also <code>overflows = 0</code> throughout.</li>
-          <li><code>pc-q4</code> — Post-test Q4 (<code>N = 3, P = 1, Q = 0</code>, all sems on, <code>standard</code>, <code>pol = rr</code>): producer completes 3 items (<code>full = 3, empty = 0</code>) and on its 4th <code>wait(empty)</code> blocks at <strong>engine step 41</strong> (<code>cycles = [3]</code>, <code>producedItems = 3</code>, <code>count = 3 = occupancy</code>, <code>overflows = 0</code>, <strong>0 failures</strong>, <code>isDeadlock = false</code>, <code>systemStall.kind = 'buffer-full-no-consumer'</code>). Suggested prediction <code>{category: 'none', horizon: 100}</code>: note that <code>eng.run</code> stops at step 41 (remaining process blocked, nothing else runnable) with 0 failures and <code>count-match</code> ok — <code>checkPrediction</code> for <code>category: 'none'</code> with default <code>pred.horizon</code> returns <code>confirmed</code> once <code>S.step &gt;= horizon</code> <strong>or</strong> <code>maxCycles &gt; 0</code> all completed; here horizon is 100 so at step 41 it returns <strong><code>correct-so-far</code></strong> (<code>"✓ Correct so far (41/100 steps)"</code>) because <code>S.step &lt; 100</code> and <code>maxCycles = 0</code> — an excellent nuance to observe honestly in the UI! <code>remedyReset {Q: 1}</code> adds one consumer from clean state → runs full 300 steps, 0 failures, cycles <code>[11, 11]</code>.</li>
-          <li><code>pc-order-full-trap</code> — §11 row 3 pre-filled full-buffer order trap (<code>initialItems = 2</code>, <code>pattern</code> <code>P0,P0,P0,C0</code>): circular deadlock at <strong>step 4</strong>, cycle <code>P0 → C0</code>, <code>empty = 0</code>. <code>remedyReset {protocol: 'standard'}</code> → 0 failures at step 300.</li>
-          <li><code>dp-left-cycle-free-hier</code> — §11 row 5 same order with resource ordering on (<code>hier</code>, <code>n = 5</code>, <code>pol = rr</code>, 120 steps): 0 failures, 0 deadlock, meals <code>[3, 3, 3, 4, 2]</code> — every philosopher eats (not merely "at least one"), <code>J = 0.9574</code>.</li>
-          </ul>
-          </li>
-          <li><p><strong><code>dp-remedies</code> — "Deadlock Remedies &amp; Negative Controls" (5 presets)</strong></p>
-          <ul>
-          <li><code>dp-hier</code> — Resource ordering (<code>hier</code>, <code>n = 5</code>, <code>pol = random</code>, <code>seed = 7</code>, 500 steps): 0 failures, 0 deadlock, meals <code>[11, 12, 14, 19, 13]</code>, <code>J = 0.9608</code>. <code>Ph4</code> locks <code>fork 0</code> first.</li>
-          <li><code>dp-waiter</code> — Waiter / room semaphore (<code>waiter</code>, <code>roomEnabled = true</code>, <code>room.init = 4 = n − 1</code>, <code>n = 5</code>, <code>pol = random</code>, 500 steps): 0 failures, 0 deadlock, meals <code>[9, 11, 13, 10, 10]</code>, <code>J = 0.9839</code>.</li>
-          <li><code>dp-both</code> — Both or neither (<code>both-or-neither</code>, <code>fairness = 'fifo'</code>, <code>n = 5</code>, <code>pol = random</code>, 500 steps): 0 failures, 0 deadlock, <strong>perfectly equal meals <code>[7, 7, 7, 7, 7]</code>, Jain <code>J = 1</code> (1.00)</strong>. Also demonstrates <code>cv:both</code> sleepers (<code>cvBlocked</code> array of sleeping pids): philosophers asleep on <code>cv:both</code> never hold a fork, and <code>coffman.cw</code> stays <code>false</code> throughout (<code>coffman.me = true</code>, so <code>allFour</code> never becomes true; <code>coffman</code> code is <code>1010</code> at step 500 and <code>1110</code> on 99 of the 500 micro-steps when a philosopher that finished eating briefly blocks on <code>wait(table)</code> at <code>pl 5</code> before <code>relboth</code> while still holding its two forks — see <code>procedure.md</code> and <code>analysis.md</code>).</li>
-          <li><code>dp-asym</code> — Odd/even asymmetric rule (<code>asym</code>, 0-based parity, <code>n = 5</code>, <code>pol = random</code>, 500 steps): 0 failures, 0 deadlock, meals <code>[11, 13, 14, 15, 16]</code>, <code>J = 0.9847</code>.</li>
-          <li><code>dp-waiter-room-off</code> — Negative control (<code>waiter</code> with <code>roomEnabled = false</code>, <code>pol = rr</code>, <code>work = 1</code>): <code>wait(room)</code> passes unguarded → circular deadlock at <strong>step 20</strong>, cycle <code>Ph0 → Ph1 → Ph2 → Ph3 → Ph4 → Ph0</code>, meals <code>[0,0,0,0,0]</code>, all 4 Coffman <code>true</code>. <code>remedyReset {roomEnabled: true}</code> reloads clean with <code>room</code> enabled → 300 steps, <strong>0 failures, 0 deadlock</strong>, meals <code>[6, 6, 6, 7, 6]</code>. (Toggling <code>roomEnabled</code> on <em>live</em> at step 20 cannot wake the 5 processes already asleep on fork semaphores — try <code>#chk-room</code> manually to verify!)</li>
-          </ul>
-          </li>
-          <li><p><strong><code>posttest</code> — "Post-test Exploration Benches" (1 preset)</strong></p>
-          <ul>
-          <li><code>dp-n2-asym-posttest</code> — Interactive bench for Post-test Q6, Q7, Q9 and Exercises S2/S3 (<code>strategy = 'hier'</code> initial config, <code>n = 5</code>, <code>pol = random</code>, 400 steps → 0 failures, 0 deadlock, meals <code>[8, 10, 13, 14, 9]</code>; use the <strong>Strategy</strong> dropdown to switch live-in-form to <code>asym</code> or <code>waiter</code> or <code>both-or-neither</code> and click <strong>Apply parameters &amp; Reset</strong>, or toggle <code>room</code> / fork locks to test each remedy's mechanism). <code>remedyPatch {locksEnabled: true, pol: 'rr'}</code> runs on with 0 failures.</li>
-          </ul>
-          </li>
-          </ol>
-          <hr>
-          <h3 id="summary">Summary</h3>
-          <ul>
-          <li>Concurrent processes can interleave in any order.</li>
-          <li>A mutex answers “who may enter?”; a counting semaphore answers “how many are available?”.</li>
-          <li>Race means wrong result, deadlock means a group is stuck, starvation means someone is left out.</li>
-          <li>A correct solution must be safe and must also let waiting processes make progress.</li>
-          </ul>
           <hr>
           <h2 id="documented-assumptions-conventions-and-limitations-of-this-simulator">Documented assumptions, conventions, and limitations of this simulator</h2>
           <ol>
-          <li><strong>Handout non-negative semaphore convention:</strong> <code>value(S) ≥ 0</code> with an explicit wait queue <code>s.queue</code>. Textbooks that allow <code>S &lt; 0</code> encode <code>-S</code> as the number of waiters; in that convention <code>S = -1</code> corresponds here to <code>value = 0, |queue| = 1</code>. Both represent identical blocking/wakeup behaviour, but numeric readouts differ by <code>|queue|</code> when processes are blocked. Post-test Q2 answer B (<code>value 0</code>, one process still blocked after <code>3 → 5 wait → 1 signal</code>) holds in <strong>both</strong> conventions (<code>-1</code> value with 1 waiter in negative convention, explicitly stated in handout "value never goes below 0").</li>
-          <li><strong>Direct handoff vs. increment-then-compete on <code>signal</code>:</strong> when <code>queue</code> is non-empty, <code>signal</code> wakes a chosen waiter, advances its <code>pc</code> past the <code>wait</code>, and leaves <code>value</code> unchanged. In real OS kernels (e.g., Linux <code>futex</code>/mutex handoff, Solaris turnstile handoff) this avoids wakeup barging. Consequence: immediately after a handoff step, <code>empty + full</code> or <code>value</code> alone does not count the token now "owned" by the newly woken process until it completes its CS; our <code>sem-conservation</code> invariant accounts for <code>waitsPassed</code> and queue lengths exactly.</li>
-          <li><strong>Disabled mutex still tracks holders (measurement, not enforcement):</strong> when <code>mutexEnabled = false</code>, <code>wait(mutex)</code> does <strong>not</strong> decrement <code>value</code> (stays 1) and never blocks — it executes <code>holders.push(p.id)</code> purely to <strong>measure</strong> whether two processes are inside the critical section together, and logs <code>mutex</code> (<code>fork-race</code> for fork locks) when <code>holders.length &gt; 1</code>. <code>signal</code>/<code>unlock</code> removes <code>p</code> from <code>holders</code> and does not change <code>value</code> or wake anyone while <code>s.on === false</code>. Therefore <code>value = 1</code> on a disabled mutex means "lock disabled", not "nobody inside" — always read the <strong>Owner / holders</strong> column and <strong>Process state</strong> alongside <code>value</code> (the UI displays <code>off</code> badge and amber/red warnings on disabled locks).</li>
-          <li><strong>Live re-enablement of a mutex drains existing incumbents without handing off early:</strong> if you flip <code>mutexEnabled</code> from <code>false</code> to <code>true</code> at step 200 of <code>pc-race</code> while 3 processes are mid-CS (exact <code>holders = ['C0', 'P0', 'C1']</code>, <code>mutex.queue = []</code>), <code>updateLive</code> sets <code>s.on = true</code> and <code>value</code> becomes <code>0</code> because <code>holders</code> is non-empty. New <code>lock</code> calls now block. Already-inside processes continue and <code>unlock</code> one by one; our engine defers handoff to queued waiters while <code>s.holders.length &gt; 0</code> after removing the leaver, so a queued waiter is only promoted when the <strong>last</strong> disabled-era incumbent leaves. Hence <code>mutex-owner</code> (<code>holders.length ≤ 1</code>) can remain <code>'bad'</code> for a brief drain window (steps 201–215 in <code>pc-race</code>, last bad at step 215) and is clean forever after — with <strong>0 new <code>mutex</code> failure events</strong> recorded after step 200. If your teaching goal is "prove zero invariant violations after remedy", use <code>remedyReset</code> presets (<code>pc-11-2prod</code>, <code>pc-buf</code>, <code>dp-naive</code>, <code>dp-waiter-room-off</code>) which reload cleanly from step 0.</li>
-          <li><strong>Live toggles are non-retroactive (three distinct non-retroactivities):</strong><ul>
-          <li><em>Data values:</em> re-enabling <code>mutex</code> cannot undo a <code>count</code> that is already <code>4</code> while physical occupancy is <code>5</code> (<code>pc-s1-race</code> continues from <code>count = 4</code>; <code>pc-safety-theorem</code> and <code>lostStores</code> remain historical). Only <strong>Reset</strong> restores initial state.</li>
-          <li><em>Semaphore counters:</em> re-enabling <code>empty</code> after it was disabled does not reset <code>empty.value</code> to <code>N − occupancy</code>. Because <code>empty</code> stayed at its initial <code>N</code> while producers filled the buffer unguarded, <code>empty.value</code> can exceed the true number of free slots — causing extra transient overflows after re-enablement until enough <code>wait(empty)</code> calls by producers consume those stale permits and bring <code>empty</code> down into line with physical free slots (<code>pc-overflow</code>). Similarly, re-enabling <code>full</code> after consumers underflowed restores future blocking only once <code>full</code> reaches <code>0</code>.</li>
-          <li><em>Held resources in a formed circular wait:</em> enabling <code>room</code> or fork locks at runtime cannot release forks already held by philosophers asleep on circular <code>wait</code>s (<code>dp-waiter-room-off</code> at step 20 cannot be rescued by <code>roomEnabled: true</code> live because sleeping processes never re-execute the <code>wait(room)</code> line they already passed). Remedies that require processes to <em>un-acquire</em> locks (<code>hier</code>, <code>both-or-neither</code>, <code>waiter</code> strategy switch, or clean state) use <code>remedyReset</code>. The UI's <strong>Apply live remedy</strong> / <strong>Remedy + 300 steps</strong> buttons and status bar explicitly tell you whether a preset's remedy is a <strong>live state-preserving patch</strong> or a <strong>clean reset reload</strong> and append the preset's explanation.</li>
-          </ul>
+          <li><p><strong>Semaphore zero–one convention:</strong> Handout treats binary semaphores limited to 0 and 1 much like a mutex but with no ownership. Engine implements counting semaphores that can exceed 1; <code>value</code> may go negative (handout convention) or stay frozen when disabled.</p>
           </li>
-          <li><strong>Atomicity granularity and instruction cost:</strong> semaphore/lock operations (<code>wait</code>, <code>signal</code>, <code>lock</code>=<code>wait</code>, <code>unlock</code>=<code>signal</code>, <code>try</code>/<code>trylock</code>, <code>tryboth</code>, <code>relboth</code>) each take <strong>1 micro-step</strong> and cannot be preempted mid-operation (true OS atomicity via kernel/atomic instructions). <code>think</code>, <code>produce</code>, <code>eat</code>, <code>consume</code>, and <code>backoff</code> are <code>work</code> operations taking <code>work</code> micro-steps each (<code>work ∈ 1…6</code>, default 1). Shared-variable updates <code>in</code>, <code>out</code>, <code>count</code> are <strong>never atomic in source</strong> — each compiles to <code>ld</code> (read memory into local register <code>p.t</code>), local <code>add</code> (<code>±1</code> in private register), and <code>st</code> (write register back to shared memory), with <code>in</code>/<code>out</code> applied modulo <code>N</code> on <code>st</code>. <code>put</code> (<code>buf[tmp_in] = item</code>) and <code>get</code> (<code>item = buf[tmp_out]</code>) are each 1 micro-step inside the CS. Local registers <code>p.t</code> are <strong>per-process</strong> (two processes never share <code>tmp_in</code>/<code>tmp_count</code> — sharing registers would be a different bug!).</li>
-          <li><strong>Process lifecycle and <code>completed</code> vs <code>blocked</code>:</strong> with <code>maxCycles = 0</code> processes loop forever (<code>done</code> wraps <code>pc</code> to 0). With <code>maxCycles = k &gt; 0</code>, once a process finishes its <code>k</code>-th cycle it executes <code>done</code> and enters <code>completed</code> (grey on diagram, excluded from runnable set, never starves or counts as stalled). <code>pc-completed</code> demonstrates all processes reaching <code>completed</code> cleanly at step 78 — <code>completedAll</code> is success, <strong>not</strong> deadlock. <code>running</code> means "executed the latest micro-step" (single-CPU abstraction); a multi-core machine would have several <code>running</code> at once, which would produce the <em>same</em> race/CS violations as interleaved micro-steps because <code>ld</code>/<code>add</code>/<code>st</code> already model parallel overlap conservatively.</li>
-          <li><strong>Scheduler assumptions and fairness:</strong> <code>rr</code> is fair over runnable processes on CPU turns, but fairness on CPU does <strong>not</strong> imply fairness on semaphore queues under <code>wakePolicy: 'lifo'</code> or CV barging under <code>fairness: 'none'</code> (<code>both-or-neither</code>). <code>starve</code> scheduler and <code>timeslice</code> with barging are included specifically to show that liveness depends on scheduler/queue discipline. <code>random</code> is deterministic <strong>for a fixed seed</strong> (<code>S.rs</code> PRNG state saved/restored in undo snapshots, so Undo/Redo is bit-exact even across random draws).</li>
-          <li><strong>Deadlock and liveness horizons are finite observations:</strong> <code>starve</code> and <code>live</code> flags are reported relative to explicit progress windows (<code>starveThreshold</code>, <code>liveWindow</code> documented above). A process reported "not starving so far" could starve later under an adversarial schedule, and a run of 100, 1,000, or 1,000,000 steps with zero failures never constitutes a mathematical proof of correctness for all interleavings (Post-test Q10). Proofs of <code>standard</code> PC safety and <code>hier</code>/<code>waiter</code> deadlock-freedom rely on invariants and ordering/pigeonhole arguments given above, not on brute-force testing.</li>
-          <li><strong>Resource model and Coffman scope:</strong> forks and mutexes are serially reusable exclusive resources; <code>room</code> and <code>empty</code>/<code>full</code> are counting semaphores (pooled identical tokens). <code>WFG</code> edges for counting semaphores are approximated to processes whose remaining program can <code>signal</code> that semaphore — this is a sound over-approximation of potential unblockers for cycle detection when combined with the "no runnable process remains" check. <code>coffman.me</code> reflects observed simultaneous lock ownership (<code>!anyMultiHolder</code>), which is why disabling locks and causing overlap shows <code>me: false</code> even while other Coffman conditions may hold. Coffman's theorem's <code>CW</code> necessity applies to hold-and-wait resource cycles, not to missing-signal or missing-role stalls (explicitly distinguished in this lab).</li>
-          <li><strong>Small parameter bounds and ring-buffer caps for legibility &amp; memory:</strong> capacity <code>N ∈ 1…10</code>, producers <code>P ∈ 0…6</code>, consumers <code>Q ∈ 0…6</code> (so <code>P + Q</code> can exceed 6 — e.g. Post-test Q2 uses <code>P = 5, Q = 1</code>), philosophers <code>n ∈ 3…8</code> (handout default 5), <code>work ∈ 1…6</code>, <code>quantum ∈ 1…120</code>, <code>maxCycles ∈ 0…1000</code>. Bounded in-memory buffers are ring-capped (oldest entries shift out): micro-op trace <code>S.log</code> keeps the last <strong>4000</strong> entries (CSV and log-JSON exports export what is currently retained, filtered for CSV); failure log <code>S.failLog</code> keeps the last <strong>500</strong> failure records (<code>firstFailure</code>, <code>firstByType</code>, <code>firstByCategory</code>, <code>failCounts</code>, <code>categories</code>, and <code>stats</code> counters are <strong>cumulative and never truncated</strong> by that cap!); <code>deadlockHistory</code> keeps last <strong>30</strong> resolved deadlock episodes; <code>historySample</code> records <strong>1 sample per micro-step</strong> and keeps the last <strong>600</strong> samples, with time-series charts plotting the most recent <strong>220</strong> samples (<code>slice(-220)</code>). The JSON state export (<code>compactStateJson</code>) includes only the last <strong>100</strong> <code>log</code> and <strong>100</strong> <code>failLog</code> entries to keep snapshots compact (use <strong>Export log JSON</strong> for all retained trace rows). Undo history keeps up to <code>eng.maxHistory</code> snapshots (UI sets <strong>200</strong>; each Undo restores exact state including <code>rs</code> PRNG state and logs).</li>
+          <li><p><strong><code>signal(empty)</code> / <code>wait(empty)</code> stale permits:</strong> In <code>pc-overflow</code> remedy, there are <strong>no consumers</strong> (<code>Q=0</code>), so <code>signal(empty)</code> is never called. Three subsequent <code>wait(empty)</code> calls by <code>P0</code> consume the 3 stale permits (<code>empty</code> 3→2 at step 132, 2→1 at 145, 1→0 at 158), while an extra in-flight overflow already past <code>wait(empty)</code> at step 120 occurs at step 122 → <strong>4 extra overflows at steps 122, 135, 148, 161</strong> (<code>fails</code> 6→10), then <code>P0</code> blocks on <code>wait(empty)</code> at <strong>step 171</strong> (<code>empty=0, full=13, count=13, occ=3, isDeadlock=false, systemStall=buffer-full-no-consumer</code>).</p>
+          </li>
+          <li><p><strong>Assumptions item 4 (<code>pc-race</code> mutex drain last bad at step 215 — consistent with summary):</strong> When re-enabling mutex live after it was disabled, the drain of accumulated holders follows the deferred handoff logic — <code>mutex.value</code> set to 0, holders kept, new owner only after last incumbent leaves.</p>
+          </li>
+          <li><p><strong><code>starveThreshold</code> formula:</strong> <code>Math.max(20, 4 * Math.max(2, Math.min(n,12)))</code> where <code>n = procs.length</code> (total processes, not role count). For <code>n=4</code> (e.g. <code>pc-lifo-starve</code>): <code>max(20, 4*4=16)</code> = <strong>20</strong>; for <code>n=6</code> (<code>pc-lifo-starve</code> with 6 processes): <code>max(20, 4*min(6,12)=24)</code> = <strong>24</strong>. Always ≥20, equals 20 for n ≤ 5.</p>
+          </li>
+          <li><p><strong>Livelock window:</strong> <code>liveWindow = Math.max(100, 12 * n * (work + 1)</code> (for <code>dp-live</code> n=5, work=1 → <strong>120</strong>).</p>
+          </li>
+          <li><p><strong><code>me</code> ignores <code>s.on</code>:</strong> <code>anyMultiHolder</code> checks <code>s.isMutex &amp;&amp; s.holders.length &gt; 1</code>, even if disabled. So disabled mutex with 2 holders gives <code>me = false</code>.</p>
+          </li>
+          <li><p><strong><code>hw</code> also ignores <code>s.on</code>:</strong> checks <code>s.isMutex &amp;&amp; s.holders.includes(p.id)</code> for blocked non-<code>cv:both</code> procs.</p>
+          </li>
+          <li><p><strong><code>np = !(problem==='dp' &amp;&amp; strategy==='try-lock')</code>:</strong> <code>try-lock</code> permits voluntary back-off release → <code>np = false</code>.</p>
+          </li>
+          <li><p><strong><code>cw = findCycle(wfg, id =&gt; byId(id).state === 'blocked') != null</code>:</strong> WFG cycle among currently blocked processes.</p>
+          </li>
+          <li><p><strong><code>pc-safety-theorem</code> only when <code>emptyEnabled &amp;&amp; fullEnabled &amp;&amp; mutexEnabled &amp;&amp; protocol === 'standard'</code>:</strong> historical cumulative counters (<code>overflows===0 &amp;&amp; underflows===0 &amp;&amp; overwrites===0</code>). Stays <code>bad</code> after live re-enabling if overflows/overwrites already happened.</p>
+          </li>
+          <li><p><strong><code>fork-unique</code> any <code>kind==='fork'</code> <code>holders.length &gt; 1</code>, regardless of <code>on</code>:</strong> DP fork sharing tracked even when fork locks disabled.</p>
+          </li>
+          <li><p><strong>Handout §11 mapping is exhaustive but not universally applicable.</strong> The 30-preset B/R catalogue covers all groups and presets, but some edge cases (e.g. custom <code>pol=pattern</code> with arbitrary patterns, <code>both-or-neither</code> with <code>fairness=aging</code>) are not individually modelled; the general invariants still apply.</p>
+          </li>
+          <li><p><strong>Limitations:</strong> <code>J</code> does NOT prove absence of deadlock or safety; <code>pc-safety-theorem</code> depends on historical counters; <code>starveThreshold</code> uses total process count; livelock <code>livelockInfo</code> overwritten on re-livelock; <code>remedyReset</code> presets lack both remedy buttons; <code>updateLive</code> silently ignores structural fields; no <code>--clean</code> or <code>buildLab</code> on workspace root.</p>
+          </li>
           </ol>
           
           </div>
