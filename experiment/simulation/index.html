@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Process Synchronization Virtual Lab — Bounded Buffer &amp; Dining Philosophers</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Process Synchronization Virtual Lab</h1>
+      <div class="brand-sub">
+        <span id="scenario-badge" class="scenario-badge">Correct protocol (the remedy)</span>
+      </div>
+    </div>
+    <div class="problem-tabs" role="tablist" aria-label="Synchronization problem">
+      <button type="button" id="tab-pc" class="prob-tab active" role="tab" aria-selected="true" data-problem="pc">Bounded Buffer (Producer–Consumer)</button>
+      <button type="button" id="tab-dp" class="prob-tab" role="tab" aria-selected="false" data-problem="dp">Dining Philosophers</button>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-guide" class="hdr-btn" title="Show 60-second guide, legend, and keyboard shortcuts">Guide</button>
+      <button type="button" id="btn-dark" class="theme-toggle" aria-label="Toggle dark mode">Dark</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" aria-label="Simulation controls">
+
+      <details class="ctrl-group" open>
+        <summary>Guided scenario presets</summary>
+        <div class="ctrl-body">
+          <label class="field-label" for="scenario-select">Scenario</label>
+          <select id="scenario-select" class="full-w"></select>
+          <div class="btn-row">
+            <button type="button" id="btn-load-scenario" class="full-w">Load / Reload scenario</button>
+          </div>
+          <div id="scenario-info" class="scenario-info"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-run-script" title="Run the preset's script (or default number of steps)">Run preset sequence</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-remedy" title="Apply remedy toggles/scheduler/fairness LIVE without resetting state">Apply live remedy</button>
+            <button type="button" id="btn-remedy-run" title="Apply live remedy and run 300 more steps">Remedy + 300 steps</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-fill-pred" title="Copy the preset's suggested prediction into the prediction panel and lock it">Use &amp; lock suggested prediction</button>
+          </div>
+          <div class="expect-wrap">
+            <div class="small-title">Preset verification checklist (live)</div>
+            <div id="scenario-expect" class="expect-box"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ctrl-group" open>
+        <summary>Parameters (structural)</summary>
+        <div class="ctrl-body">
+          <div id="pc-params">
+            <div class="form-grid-2">
+              <label>Capacity N (1–10)<input type="number" id="param-N" min="1" max="10" value="3"></label>
+              <label>Initial items<input type="number" id="param-initialItems" min="0" max="10" value="0"></label>
+              <label>Producers P (0–6)<input type="number" id="param-P" min="0" max="6" value="2"></label>
+              <label>Consumers Q (0–6)<input type="number" id="param-Q" min="0" max="6" value="2"></label>
+            </div>
+            <label class="field-label" for="param-protocol">Protocol (code template)</label>
+            <select id="param-protocol" class="full-w"></select>
+          </div>
+          <div id="dp-params" hidden>
+            <label>Philosophers &amp; forks n (3–8)<input type="number" id="param-n" min="3" max="8" value="5" class="full-w"></label>
+            <label class="field-label" for="param-strategy">Synchronization strategy</label>
+            <select id="param-strategy" class="full-w"></select>
+          </div>
+          <div class="btn-row param-apply-row">
+            <button type="button" id="btn-apply-params" class="btn-primary full-w">Apply parameters &amp; Reset</button>
+          </div>
+          <div id="param-dirty" class="dirty-badge" hidden>Unapplied parameter changes — click Apply &amp; Reset</div>
+        </div>
+      </details>
+
+      <details class="ctrl-group" open>
+        <summary>Locks &amp; semaphores (live)</summary>
+        <div class="ctrl-body">
+          <div id="pc-locks">
+            <label class="chk-row" title="Live toggle: mutual exclusion on critical sections. Turning off still tracks holders so races are measured from state.">
+              <input type="checkbox" id="chk-mutex" checked> Enable mutex <span class="tag-live">live</span>
+            </label>
+            <div id="mutex-off-warn" class="off-warn" hidden>⚠ MUTEX DISABLED — critical sections unprotected</div>
+            <label class="chk-row" title="Live toggle: producers block on empty = 0 when enabled.">
+              <input type="checkbox" id="chk-empty" checked> Enable <code>empty</code> semaphore <span class="tag-live">live</span>
+            </label>
+            <label class="chk-row" title="Live toggle: consumers block on full = 0 when enabled.">
+              <input type="checkbox" id="chk-full" checked> Enable <code>full</code> semaphore <span class="tag-live">live</span>
+            </label>
+          </div>
+          <div id="dp-locks" hidden>
+            <label class="chk-row" title="Live toggle: per-fork binary semaphores (mutexes). Off = forks can be shared by two holders.">
+              <input type="checkbox" id="chk-fork-locks" checked> Enable fork locks <span class="tag-live">live</span>
+            </label>
+            <label class="chk-row" id="wrap-chk-room" title="Used by Waiter strategy (init = n − 1). Switch strategy to Waiter to see its effect.">
+              <input type="checkbox" id="chk-room" checked> Enable <code>room</code> semaphore <span class="tag-live">live</span>
+            </label>
+            <label class="chk-row" id="wrap-chk-table" title="Used by Both-or-neither strategy (guards fork checks / table_mutex).">
+              <input type="checkbox" id="chk-table-mutex" checked> Enable <code>table</code> mutex <span class="tag-live">live</span>
+            </label>
+            <div class="hint">Only locks present in the loaded protocol/strategy appear in the semaphore table. Toggling applies immediately without resetting.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ctrl-group" open>
+        <summary>Scheduler &amp; fairness (live)</summary>
+        <div class="ctrl-body">
+          <label class="field-label" for="sel-pol">CPU scheduler</label>
+          <select id="sel-pol" class="full-w"></select>
+          <div id="wrap-quantum" class="live-sub" hidden>
+            <label>Time quantum (steps)<input type="number" id="num-quantum" min="1" max="120" value="12"></label>
+          </div>
+          <div id="wrap-victim" class="live-sub" hidden>
+            <label>Victim process to starve<select id="sel-victim" class="full-w"></select></label>
+          </div>
+          <div id="wrap-pattern" class="live-sub" hidden>
+            <label>Pattern (names or indices)<input type="text" id="inp-pattern" value="P0,C0" class="full-w" placeholder="P0,P0,C0 or 0,1"></label>
+          </div>
+          <label class="field-label" for="sel-wake">Semaphore queue wake order</label>
+          <select id="sel-wake" class="full-w">
+            <option value="fifo">FIFO (first blocked, first woken — fair)</option>
+            <option value="lifo">LIFO (last blocked woken first — starvation)</option>
+            <option value="random">Random waiter</option>
+          </select>
+          <label class="field-label" for="sel-fairness">Fork fairness (both-or-neither)</label>
+          <select id="sel-fairness" class="full-w">
+            <option value="none">None — allow barging by neighbours</option>
+            <option value="fifo">FIFO ticket order (bounded waiting)</option>
+            <option value="aging">Aging — longest-hungry first</option>
+          </select>
+          <div class="form-grid-2 mt-6">
+            <label>Work ticks (1–6)<input type="number" id="num-work" min="1" max="6" value="1"></label>
+            <label>Max cycles (0=∞)<input type="number" id="num-maxCycles" min="0" max="1000" value="0"></label>
+          </div>
+          <label>Random seed<input type="number" id="num-seed" min="1" max="999999" value="7" class="full-w"></label>
+        </div>
+      </details>
+
+      <details class="ctrl-group" open>
+        <summary>Transport &amp; speed</summary>
+        <div class="ctrl-body">
+          <div class="btn-grid-2">
+            <button type="button" id="btn-play" class="btn-primary">▶ Play</button>
+            <button type="button" id="btn-pause" disabled>⏸ Pause</button>
+            <button type="button" id="btn-step">Single-step (→)</button>
+            <button type="button" id="btn-step-10">Run 10 steps</button>
+            <button type="button" id="btn-next-event" title="Run until the next failure, deadlock, starvation, or livelock (or up to 500 steps)">Step to next event</button>
+            <button type="button" id="btn-reset">Reset (R)</button>
+            <button type="button" id="btn-undo">Undo (←)</button>
+            <button type="button" id="btn-redo">Redo</button>
+          </div>
+          <label class="mt-6">Speed: <span id="speed-label">60 ms / step</span>
+            <input type="range" id="rng-speed" min="1" max="200" value="60" class="full-w">
+          </label>
+          <label class="chk-row"><input type="checkbox" id="chk-pause-fail"> Pause on new failure</label>
+          <div class="kbd-hint hint">Keys: <kbd>Space</kbd> play/pause · <kbd>→</kbd> step · <kbd>←</kbd> undo · <kbd>R</kbd> reset</div>
+        </div>
+      </details>
+
+      <details class="ctrl-group" open id="manual-group">
+        <summary>Manual scheduling / order control</summary>
+        <div class="ctrl-body">
+          <label class="field-label" for="sel-manual-proc">Next process to run</label>
+          <select id="sel-manual-proc" class="full-w"></select>
+          <div class="btn-row mt-4">
+            <button type="button" id="btn-manual-run" class="full-w">Run 1 step of selected process</button>
+          </div>
+          <div class="manual-k-row">
+            <label>k = <input type="number" id="num-manual-k" min="1" max="500" value="5"></label>
+            <button type="button" id="btn-manual-k-run">Run selected × k</button>
+          </div>
+          <p class="hint">Works best with Scheduler = <b>Manual</b> (so Single-step, Play, and → also use your chosen process). Clicking a process row or diagram node always runs that specific process once. Running stops early if the process blocks or completes.</p>
+        </div>
+      </details>
+
+    </aside>
+
+    <main class="main-area" id="main-area">
+
+      <section id="guide-panel" class="card guide-panel" hidden>
+        <div class="card-head">
+          <h2>60-second guide &amp; legend</h2>
+          <button type="button" id="btn-guide-close">Close</button>
+        </div>
+        <div class="guide-cols">
+          <div>
+            <h3>What you are looking at</h3>
+            <ul>
+              <li><b>Bounded Buffer:</b> producers place numbered items into a circular buffer of <code>N</code> slots (<code>in</code>, <code>out</code>, <code>count</code>); consumers remove them. Protected by a <code>mutex</code> and counting semaphores <code>empty</code> (init N − initial items) and <code>full</code> (init initial items).</li>
+              <li><b>Dining Philosophers:</b> <code>n</code> philosophers sit around a table with <code>n</code> forks between neighbours. Philosopher <code>Ph i</code> (0-based) needs left <code>fork i</code> and right <code>fork (i+1) mod n</code>.</li>
+              <li>Every engine <b>step</b> executes ONE atomic micro-instruction (e.g. <code>ld</code>, <code>add</code>, <code>st</code>, <code>wait</code>, <code>signal</code>, <code>work</code> tick) of one process chosen by the scheduler (or by you).</li>
+            </ul>
+          </div>
+          <div>
+            <h3>How to run an experiment</h3>
+            <ol>
+              <li>Pick a <b>Scenario preset</b> (handout §2, §6, §7, §8, §11, S1–S3 and post-test cases are all included).</li>
+              <li><b>Predict before executing</b> in the Prediction bar (category, optional exact failure subtype &amp; step, horizon) and click <b>Lock prediction</b>.</li>
+              <li><b>Play</b>, <b>Single-step</b>, or use <b>Manual</b> scheduling to choose exact interleavings. Click process cards/rows to run one specific process.</li>
+              <li>Compare <b>Safety</b> ("nothing bad ever happens" — invariants, mutex exclusion, count/occupancy consistency, no overflow/underflow) with <b>Liveness</b> ("something good eventually happens" — no deadlock, starvation, or livelock).</li>
+              <li>Apply <b>live remedies</b> (checkboxes, scheduler, fairness) without resetting and watch whether the failure stops or recovers. Record findings in the <b>Observation notebook</b>.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>State color legend</h3>
+            <ul class="legend-list">
+              <li><span class="swatch" style="background:#1f9d55"></span><b>Running</b> — holds CPU now (just executed latest step)</li>
+              <li><span class="swatch" style="background:#2b6cb0"></span><b>Ready</b> — runnable, waiting for CPU</li>
+              <li><span class="swatch" style="background:#d97706"></span><b>Blocked</b> — asleep on semaphore/CV wait queue</li>
+              <li><span class="swatch" style="background:#64748b"></span><b>Completed</b> — finished <code>maxCycles</code> quota and exited</li>
+              <li><span class="swatch" style="background:#dc2626"></span><b>Red border / banner</b> — deadlock cycle or failure event</li>
+            </ul>
+            <p class="hint">Safety = "nothing bad ever happens" (checked by invariants). Liveness = "something good eventually happens" (deadlock = nobody progresses; starvation = others progress, one is bypassed; livelock = everyone runs, nobody completes a cycle).</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card prediction-card" id="prediction-card">
+        <div class="pred-head">
+          <h2>Predict before executing</h2>
+          <span id="pred-lock-badge" class="lock-badge unlocked">Unlocked</span>
+        </div>
+        <div class="pred-controls">
+          <label>Outcome category
+            <select id="pred-cat"></select>
+          </label>
+          <label>Exact failure subtype (optional)
+            <select id="pred-type"></select>
+          </label>
+          <label>Predicted step (opt.)
+            <input type="number" id="pred-step" min="1" placeholder="any">
+          </label>
+          <label>Horizon (steps)
+            <input type="number" id="pred-horizon" min="10" max="100000" value="400">
+          </label>
+          <label class="chk-row pred-absent-row" title="Only applies when a specific subtype is chosen: predict that this subtype never happens within horizon steps">
+            <input type="checkbox" id="chk-pred-absent" disabled> Expect subtype ABSENT
+          </label>
+          <div class="pred-btns">
+            <button type="button" id="btn-pred-lock" class="btn-primary">Lock prediction</button>
+            <button type="button" id="btn-pred-run" disabled>Run until verdict</button>
+            <button type="button" id="btn-pred-clear">Clear prediction</button>
+          </div>
+        </div>
+        <div id="pred-verdict" class="pred-verdict status-none" data-status="none">Make a prediction before running: choose an outcome category (and optional step/horizon), click <b>Lock prediction</b>, then run.</div>
+      </section>
+
+      <div id="alert-strip" class="alert-strip" aria-live="polite"></div>
+      <div id="status-msg" class="status-msg" role="status">Ready. Step-by-step engine deterministic for a given seed.</div>
+
+      <div class="grid-diagram-side">
+        <section class="card diagram-card">
+          <div class="card-head">
+            <h2 id="diagram-title">Bounded buffer — circular queue &amp; actors</h2>
+            <span id="diagram-step-pill" class="pill">step 0</span>
+          </div>
+          <div class="diagram-scroll">
+            <svg id="pc-svg" viewBox="0 0 780 360" class="diagram-svg" role="img" aria-label="Producer Consumer state diagram"></svg>
+            <svg id="dp-svg" viewBox="0 0 640 580" class="diagram-svg" role="img" aria-label="Dining Philosophers state diagram" hidden></svg>
+          </div>
+          <div id="diagram-legend" class="legend-bar"></div>
+          <div id="cycle-chain" class="cycle-chain"></div>
+        </section>
+
+        <div class="side-stack">
+          <section class="card">
+            <h2>Semaphores &amp; mutexes</h2>
+            <div class="table-wrap sems-wrap">
+              <table id="sems-table" class="data-table">
+                <thead id="sems-thead">
+                  <tr><th>Name</th><th>Value</th><th>Init</th><th>Mode</th><th>Holder(s)</th><th>Wait queue (front →)</th><th>sig / wP</th></tr>
+                </thead>
+                <tbody id="sems-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Coffman deadlock conditions</h2>
+            <div id="coffman-badges" class="coffman-badges"></div>
+            <p class="hint">All four true at once (<code>me ∧ hw ∧ np ∧ cw</code>) = necessary &amp; sufficient conditions for circular deadlock. State meanings: true = condition currently holds in system state.</p>
+            <div class="small-title">Wait-for graph edges (blocked → blocker)</div>
+            <div id="wfg-list" class="wfg-list"></div>
+          </section>
+
+          <section class="card">
+            <h2>Safety invariants &amp; consistency checks</h2>
+            <ul id="inv-list" class="inv-list"></ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Processes — state, program counter, held resources &amp; cycles</h2>
+          <span class="hint">Click any row to run exactly that process by 1 micro-step</span>
+        </div>
+        <div class="table-wrap">
+          <table id="procs-table" class="data-table procs-table">
+            <thead id="procs-thead"></thead>
+            <tbody id="procs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Shared state &amp; resource ownership</h2>
+          <div id="shared-summary" class="shared-summary"></div>
+          <div class="table-wrap">
+            <table id="shared-table" class="data-table">
+              <thead id="shared-thead"></thead>
+              <tbody id="shared-tbody"></tbody>
+            </table>
+          </div>
+          <h3 class="mt-10">Numeric readouts</h3>
+          <div id="numeric-readouts" class="metric-tiles"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Pseudocode with live line highlight</h2>
+            <label class="hint micro-toggle"><input type="checkbox" id="chk-microops"> Micro-ops</label>
+          </div>
+          <div id="pseudo-tabs" class="pseudo-tabs"></div>
+          <div id="pseudo-focus" class="hint pseudo-focus"></div>
+          <div class="pseudo-wrap">
+            <table id="pseudo-table" class="pseudo-table">
+              <thead><tr><th>pl</th><th>Pseudocode statement</th></tr></thead>
+              <tbody id="pseudo-tbody"></tbody>
+            </table>
+          </div>
+          <p class="hint">Highlighted line = next <code>pl</code> line of the selected pseudocode process. Sub-rows show the actual engine micro-instructions grouped under that pseudocode line. S1 &amp; handout traces execute one micro-op per engine step.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Charts &amp; fairness metrics</h2>
+        <div class="grid-2 charts-grid">
+          <div id="chart-a" class="chart-box"></div>
+          <div id="chart-b" class="chart-box"></div>
+        </div>
+      </section>
+
+      <section class="card" id="trace-card">
+        <div class="card-head">
+          <h2>Step-by-step execution trace</h2>
+          <span id="trace-count-label" class="hint"></span>
+        </div>
+        <div class="trace-controls">
+          <label>Process
+            <select id="trace-proc-filter"><option value="all">All processes</option></select>
+          </label>
+          <label class="grow">Text filter
+            <input type="search" id="trace-text-filter" placeholder="Filter by op, semaphore, 'BLOCKED', 'overflow'...">
+          </label>
+          <label class="chk-row"><input type="checkbox" id="trace-fails-only"> Failures / blocks only</label>
+          <div class="trace-export-btns">
+            <button type="button" id="btn-trace-csv">Export trace CSV</button>
+            <button type="button" id="btn-state-json">Export state JSON</button>
+            <button type="button" id="btn-log-json">Export log JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap trace-wrap" id="trace-wrap">
+          <table id="trace-table" class="data-table trace-table">
+            <thead id="trace-thead"></thead>
+            <tbody id="trace-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="notebook-card">
+        <h2>Observation notebook</h2>
+        <div class="obs-controls">
+          <input type="text" id="obs-note" class="grow" placeholder="Your observation, e.g. 'At step 15 all 5 hold left fork; Ph2 waits for fork 3 held by Ph3 (cycle Ph0→…→Ph4)'">
+          <button type="button" id="btn-obs-add" class="btn-primary">Record observation</button>
+          <button type="button" id="btn-obs-csv">Export notebook CSV</button>
+          <button type="button" id="btn-obs-clear">Clear notebook</button>
+        </div>
+        <div class="table-wrap">
+          <table id="obs-table" class="data-table">
+            <thead>
+              <tr><th>#</th><th>Step</th><th>Scenario</th><th>State summary</th><th>Prediction verdict</th><th>Observation note</th><th></th></tr>
+            </thead>
+            <tbody id="obs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="export-modal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 id="export-title">Export</h3>
+        <button type="button" id="btn-export-close">Close</button>
+      </div>
+      <p class="hint">Data is ready below (and downloaded if your browser supports automatic download). You can also copy it from this box.</p>
+      <textarea id="export-text" rows="14" readonly></textarea>
+    </div>
+  </div>
+
+  <script src="js/sim-core.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

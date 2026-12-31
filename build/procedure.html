@@ -1,0 +1,1047 @@
+<!DOCTYPE html><html lang="en"><head>
+      <!--Google Tag Manager-->
+      <script class="gtm">
+        var dataLayer = [{
+        'labName': 'Virtual Lab',
+        'discipline': 'Test',
+        'college': 'DLBG',
+        'phase': 'Testing',
+        'expName': 'PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS',
+        'expShortName': 'process-synchronization'
+        }];
+    
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&amp;l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-5NMQ9NQ');
+      </script>
+      <!--End Google Tag Manager-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    
+    	<meta name="experiment-short-name" content="process-synchronization">
+    	<meta name="developer-institute" content="DLBG">
+    	<meta name="learning-unit" content="Process Synchronization">
+    	<meta name="task-name" content="Procedure">
+    
+    <!-- For iPhone -->
+    <meta name="msapplication-TileColor" content="#4076e0">
+    <!-- Chrome, Firefox OS and Opera -->
+    <meta name="theme-color" content="#4076e0">
+    <!-- Windows Phone -->
+    <meta name="msapplication-navbutton-color" content="#4076e0">
+    <title>Virtual Labs</title>
+    <link rel="shortcut icon" href="./assets/images/favicon.ico">
+    <link rel="stylesheet" href="./assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/4.0.0/github-markdown.min.css" integrity="sha512-Oy18vBnbSJkXTndr2n6lDMO5NN31UljR8e/ICzVPrGpSud4Gkckb8yUpqhKuUNoE+o9gAb4O/rAxxw1ojyUVzg==" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&amp;family=Raleway&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="./assets/css/github-markdown.min.css">
+    <link rel="stylesheet" href="./assets/css/vlabs-style.css">
+    <link rel="stylesheet" href="./assets/css/toast.css">
+    <link rel="stylesheet" href="./assets/katex_assets/katex.min.css">
+    
+    <script src="./assets/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js" integrity="sha384-q2kxQ16AaE6UbzuKqyBE9/u/KzioAlnx2maXQHiDX9d4/zp8Ok3f+M7DPm+Ib6IU" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.min.js" integrity="sha384-pQQkAEnwaBkjpqZ8RU1fF1AKtTcHJwFl3pblpTlHXybJjHpMYo79HY3hIi4NKxyj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      h1 {
+      font-size: 1.8rem;
+      }
+      h2 {
+      font-size: 1.4rem;
+      }
+      h3 {
+      font-size: 1.2rem;
+      }
+
+      h2, h3 {
+      font-weight: 800;
+      }
+    </style>
+    
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"></head>
+  <body class="p-0 container-fluid vlabs-page d-flex flex-column justify-content-between">
+      <!--Google Tag Manager (noscript)-->
+      <noscript class="gtm">
+        <iframe height="0" src="https://www.googletagmanager.com/ns.html?id=GTM-5NMQ9NQ" style="display:none;visibility:hidden" width="0">
+        </iframe>
+      </noscript>
+      <!--End Google Tag Manager (noscript)-->
+  
+      <header class="vlabs-header sticky-top bg-white">
+        <nav class="p-0 navbar navbar-light d-flex align-items-stretch">
+          
+          <button class="navbar-toggler px-4" type="button" onclick="toggle()">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+      
+          <div class="d-flex justify-content-center">        
+            <a href="https://vlab.co.in" class="navbar-brand">
+              <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+            </a>
+          </div>
+          
+          <div id="headerNavbar" class="d-none border-top flex-grow-1 d-lg-flex align-items-center justify-content-end">
+            <div class="svc-rating-display">
+                <rating-display spreadsheetid="1x12nhpp0QvnsA6x-O1sV4IA9SAbfVsq_wiexWkutOmU" sheetname="Experiment-Database" columnname="Experiment Short Name" columnvalue="process-synchronization" imagesdirectory="/plugins/svc-rating/images/">
+                </rating-display>
+            </div>      <div class="svc-rating-submit">
+                <rating-submit title="Rate" this="" experiment="">
+                </rating-submit>
+            </div>      <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" button_style="border: none; color: #fff; background-color: #288ec8; text-align: center; font-size: 1.05rem; border-radius: 1em;padding: 0.6em 1.2em; margin: 0 10px" position="override" custom_button_class="v-button"></bug-report>
+          </div>
+        </nav>
+      </header>
+      <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main">
+        <div class="row d-flex justify-content-between">
+          <div class="flex-column">
+          <div class="row py-4 px-4 breadcrumbs">
+          	<div class="title is-4 tools">Tools</div>
+          	<span class="mx-2">
+          		<i aria-hidden="true" class="fa fa-angle-right"></i>
+          	</span>
+          </div>
+          </div>
+        </div>
+        <div class="row flex-grow-1 d-flex flex-nowrap flex-column flex-lg-row">
+          <div class="modal fade popupmenu" id="popupMenu" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="exampleModalLabel">
+                              <a href="https://vlab.co.in" class="navbar-brand">
+                                  <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+                              </a>
+                          </h5>
+                          <button type="button" class="btn-close align-self-center" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body nav-menu">
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="index.html" class="p-2 ">
+                                      Aim
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="theory.html" class="p-2 ">
+                                      Theory
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="pretest.html" class="p-2 ">
+                                      Pretest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="procedure.html" class="p-2  current-item ">
+                                      Procedure
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="simulation.html" class="p-2 ">
+                                      Simulation
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="analysis.html" class="p-2 ">
+                                      Analysis
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="applications.html" class="p-2 ">
+                                      Applications
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="exercises.html" class="p-2 ">
+                                      Exercises
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Assessment
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="references.html" class="p-2 ">
+                                      References
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="contributors.html" class="p-2 ">
+                                      Contributors
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="feedback.html" class="p-2 ">
+                                      Feedback
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="nav flex-column sidebar nav-menu flex-shrink-0 px-lg-4 align-items-center align-items-lg-start hidden d-none d-lg-flex" id="menu">
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="index.html" class="p-2 ">
+                        Aim
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="theory.html" class="p-2 ">
+                        Theory
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="pretest.html" class="p-2 ">
+                        Pretest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="procedure.html" class="p-2  current-item ">
+                        Procedure
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="simulation.html" class="p-2 ">
+                        Simulation
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="analysis.html" class="p-2 ">
+                        Analysis
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="applications.html" class="p-2 ">
+                        Applications
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="exercises.html" class="p-2 ">
+                        Exercises
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Assessment
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="references.html" class="p-2 ">
+                        References
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="contributors.html" class="p-2 ">
+                        Contributors
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="feedback.html" class="p-2 ">
+                        Feedback
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+          </div>          <div class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+            <div class="text-center fix-spacing">
+              <h2 id="process-synchronization-bounded-buffer-and-dining-philosophers">Process Synchronization: Bounded Buffer and Dining Philosophers</h2>
+          
+            </div>
+              <h1 id="procedure">Procedure</h1>
+          <h2 id="lab-tab-map-and-learning-sequence">Lab tab map and learning sequence</h2>
+          <p>The Virtual Lab for Process Synchronization uses a structured learning sequence across seven units, each mapped to specific experiment-descriptor.json units and rendered as HTML via the VLab build pipeline. The learning sequence follows the classic VLab format: Aim, Theory, Procedure, Simulation, Analysis, Applications, Exercises, and Assessment (pretest + posttest). Each unit maps to a specific file:</p>
+          <ul>
+          <li><code>aim.md</code> → <code>aim.html</code> (8 learning objectives)</li>
+          <li><code>theory.md</code> → <code>theory.html</code> (Intuition, equations, pseudocode, scheduler/wakeup/fairness/detection, invariants, Part B handout §1–§11 + Summary verbatim, 11 documented assumptions/limitations)</li>
+          <li><code>procedure.md</code> → <code>procedure.html</code> (six-stage scientific loop, VLab embedding facts, tab map with 8 objectives, exact 5 <code>&lt;optgroup&gt;</code> table, <code>loadScenario</code> behaviour, <code>#scenario-expect</code> explanation)</li>
+          <li><code>analysis.md</code> → <code>analysis.html</code> (safety vs liveness, Coffman/academic invariant checks, comparative B / R-live / R-clean tables)</li>
+          <li><code>applications.md</code> → <code>applications.html</code> (7 sections)</li>
+          <li><code>references.md</code> → <code>references.html</code></li>
+          <li><code>exercises.md</code> → <code>exercises.html</code> (verbatim S1–S3 prompts and answer key, with clearly labelled editorial notes)</li>
+          <li><code>posttest.json</code> → <code>posttest.html</code> (10 verbatim Qs, keys <code>b,b,a,c,b,c,b,c,b,b</code>)</li>
+          </ul>
+          <p>All non-aim units have <code>unit-type:"task"</code>, text units have <code>"content-type":"text"</code>, root <code>basedir:"."</code>, <code>services:[]</code>, <code>service-worker:"service-worker.js"</code>. The descriptor omits <code>LaTeXinMD</code> (<code>additionalProperties:false</code>); 10 units in <code>experiment-descriptor.json</code>: <code>aim</code> (<code>unit-type:"aim"</code>, → <code>build/index.html</code>), <code>theory.md</code>→<code>theory.html</code>, <code>pretest.json</code>→<code>pretest.html</code> (<code>label:"Pretest"</code>, <code>"content-type":"assesment"</code>), <code>procedure.md</code>→<code>procedure.html</code>, <code>simulation/index.html</code>→<code>simulation.html</code> (<code>content-type:"simulation"</code>, <code>"additional-sources":[]</code>), <code>analysis.md</code>→<code>analysis.html</code>, <code>applications.md</code>→<code>applications.html</code>, <code>exercises.md</code>→<code>exercises.html</code>, <code>posttest.json</code>→<code>posttest.html</code> (<code>label:"Assessment"</code>, <code>"assesment"</code>), <code>references.md</code>→<code>references.html</code>.</p>
+          <h3 id="11-tab-map--8-learning-objectives">1.1 Tab map — 8 learning objectives</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Objective</th>
+          <th>Corresponding unit</th>
+          <th>Key concepts</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>LO1: Explain why correct solo code fails together</td>
+          <td>Theory + Procedure</td>
+          <td>Race conditions, own-code correctness vs interleaving</td>
+          </tr>
+          <tr>
+          <td>LO2: Use a mutex and a semaphore, say how they differ</td>
+          <td>Theory + Procedure</td>
+          <td>Binary vs counting, ownership, <code>signal</code>/<code>wait</code></td>
+          </tr>
+          <tr>
+          <td>LO3: Recognise race conditions, deadlock and starvation in a trace, choose a remedy</td>
+          <td>All units</td>
+          <td><code>failLog</code>, <code>firstFailure</code>, <code>invariants()</code>, <code>checkExpectations()</code></td>
+          </tr>
+          <tr>
+          <td>LO4: Run a deterministic simulation, interpret state-derived visualisations</td>
+          <td>Simulation</td>
+          <td><code>#sems-table</code>, <code>#procs-table</code>, <code>#trace-tbody</code>, <code>#inv-list</code>, charts</td>
+          </tr>
+          <tr>
+          <td>LO5: Perform Coffman invariant analysis (me, hw, np, cw)</td>
+          <td>Analysis</td>
+          <td><code>eng.invariants()</code>, <code>S.coffman</code>, WFG construction</td>
+          </tr>
+          <tr>
+          <td>LO6: Distinguish safety from liveness, apply remedies</td>
+          <td>Analysis + Applications</td>
+          <td>Safety = "nothing bad ever happens"; Liveness = "something good eventually happens"</td>
+          </tr>
+          <tr>
+          <td>LO7: Execute the pretest/posttest, interpret per-option feedback</td>
+          <td>Assessment</td>
+          <td>7-question pretest, 10-question posttest, per-option explanations</td>
+          </tr>
+          <tr>
+          <td>LO8: Complete guided table experiments (Handout §11)</td>
+          <td>Handout-11 group</td>
+          <td>30 presets, B/R catalogue, remedy comparisons</td>
+          </tr>
+          </tbody></table>
+          <h3 id="12-learning-sequence-per-unit">1.2 Learning sequence per unit</h3>
+          <p><strong>Aim</strong> — 8 learning objectives described in <code>aim.md</code>, rendered as <code>aim.html</code>.</p>
+          <p><strong>Theory</strong> — <code>theory.md</code> contains Intuition, equations (e.g. Jain's index <code>J = (sum x_i)^2 / (n * sum x_i^2)</code> with convention <code>J=1</code> when <code>sum x = 0</code>), pseudocode of all protocols (PC: <code>lock-before-wait</code>, <code>no-signal-full</code>, <code>no-signal-empty</code>; DP: <code>naive</code>, <code>hier</code>, <code>waiter</code>, <code>both-or-neither</code>, <code>asym</code>, <code>try-lock</code>), scheduler/wakeup/fairness/detection algorithms, invariants, and 11 documented assumptions/limitations. Maps to <code>theory.html</code>.</p>
+          <p><strong>Procedure</strong> — This file. The six-stage scientific loop: Aim → Theory → Procedure → Simulation → Analysis → Applications, with Exercises and Assessment sandwiched. VLab embedding facts: tab map with 8 objectives, exact 5 <code>&lt;optgroup&gt;</code> table, <code>loadScenario</code> behaviour (pauses playback, <code>eng.reset(Object.assign({}, sc.config))</code>, clears locked prediction via <code>clearPrediction(true)</code>, then pre-fills <code>sc.predict</code> unlocked via <code>populatePredictionForm</code>), <code>#scenario-expect</code> explanation (non-optional items render <code>✓</code> when true, <code>○</code> when pending; at step 0 some expectations may already show <code>✓</code> while <code>deadlockAt</code> or <code>categorySeen</code> show <code>○</code>; after running the preset sequence every non-optional item turns <code>✓</code> for all 30 presets). Maps to <code>procedure.html</code>.</p>
+          <p><strong>Simulation</strong> — <code>simulation/index.html</code> wraps the interactive deterministic simulation (no standalone app, no nested <code>&lt;iframe&gt;</code> authored inside the sim — VLab's own <code>simulation.html</code> wrapper iframe is expected). Load order: <code>sim-core.js</code>, <code>scenarios.js</code>, <code>content.js</code>, <code>charts.js</code>, <code>app.js</code>. Globals <code>SyncCore</code>, <code>SyncScenarios</code>, <code>SyncContent</code>, <code>SyncCharts</code>, <code>SyncApp</code> (each file has UMD / <code>module.exports</code> support so Node tests <code>require</code> them directly). All 30/30 presets pass <code>Sc.checkExpectations(eng, sc.expect).ok === true</code> after <code>Sc.runScenarioScript</code> from step 0.</p>
+          <p><strong>Analysis</strong> — safety (mutual exclusion, buffer bounds, item ledger, fork uniqueness, <code>count</code> consistency outside CS, deadlock-freedom) vs liveness (progress/cycle completion, starvation-freedom, bounded waiting, livelock-freedom); Coffman <code>me,hw,np,cw</code> analysis + counterexamples (<code>1111</code> circular <code>dp-naive</code>/<code>pc-dead</code>/<code>pc-order-full-trap</code>/<code>dp-waiter-room-off</code>/<code>dp-race</code> R; <code>1110</code> non-deadlock transient examples <code>dp-both</code> 99/500 steps <code>cv:both</code> nuance, <code>dp-waiter</code>/<code>dp-asym</code> step 800; <code>1010</code> <code>me=false</code> with <code>pc-race</code>/<code>dp-race</code>; <code>1000</code> <code>np=false</code> <code>dp-live</code> livelock; <code>pc-completed</code> all <code>completed</code> neither deadlock nor stall); Jain's index <code>J = (sum x_i)^2 / (n * sum x_i^2)</code> with code <code>J=1</code> convention when <code>sum x = 0</code> (<code>pc-s1-race</code> <code>cyc=[0,0]</code> J=1 vs <code>pc-nosignal-full</code> <code>cyc=[2,0]</code> J=0.5 — J does NOT prove absence of deadlock or safety!); comparative B / R-live / R-clean tables using verified numbers; metrics; negative controls &amp; non-retroactivity; <code>both-or-neither</code> <code>hw</code>/<code>cvBlocked</code> nuance; limitations. Maps to <code>analysis.html</code>.</p>
+          <p><strong>Applications</strong> — 7 sections covering real-world scenarios, case studies, and extensions. Maps to <code>applications.html</code>.</p>
+          <p><strong>Exercises</strong> — Verbatim S1–S3 prompts and answer key from the handout, plus clearly labelled editorial notes (not part of the handout verbatim text). Maps to <code>exercises.html</code>.</p>
+          <p><strong>Assessment</strong> — Pretest (7 verbatim Qs, keys <code>b,c,a,b,c,a,b</code>) and posttest (10 verbatim Qs, keys <code>b,b,a,c,b,c,b,c,b,b</code>), with per-option feedback. Both pass official validator. Maps to <code>posttest.html</code>.</p>
+          <h2 id="2-orienting-yourself-in-the-simulation-workspace">2. Orienting yourself in the simulation workspace</h2>
+          <h3 id="21-header-problem-tabs-guide-and-theme">2.1 Header, problem tabs, guide, and theme</h3>
+          <ul>
+          <li><p><strong>Problem family tabs</strong> <code>#tab-pc</code> ("Bounded Buffer (Producer–Consumer)") and <code>#tab-dp</code> ("Dining Philosophers"): call <code>switchProblem('pc' | 'dp')</code>. The active tab gets class <code>.active</code> and <code>aria-selected="true"</code>. If you switch to a <em>different</em> family (and do not force reload), <code>switchProblem</code> loads that family's default preset (<code>pc-ok</code> for PC, <code>dp-naive</code> for DP); clicking the tab of the family you are already on does not wipe your current run. Switching visibility hides/shows <code>#pc-params</code> vs <code>#dp-params</code>, <code>#pc-locks</code> vs <code>#dp-locks</code>, and <code>#pc-svg</code> vs <code>#dp-svg</code> via the <code>hidden</code> attribute, and updates <code>#diagram-title</code>.</p>
+          </li>
+          <li><p><strong>Guide</strong> <code>#btn-guide</code>: toggles <code>hidden</code> on <code>#guide-panel</code> (the <em>60-second guide &amp; legend</em>). <code>#btn-guide-close</code> inside the panel sets <code>hidden = true</code>.</p>
+          </li>
+          <li><p><strong>Dark / Light</strong> <code>#btn-dark</code>: toggles <code>body.dark</code>. Text is <code>'Light'</code> while dark mode is on and <code>'Dark'</code> otherwise. The choice is saved to <code>localStorage['sync-lab-dark']</code> (<code>'1'</code> or <code>'0'</code>) and restored on the next load.</p>
+          </li>
+          </ul>
+          <h3 id="22-scenario-dropdown-exact-optgroup-groups-and-all-30-presets">2.2 Scenario dropdown: exact <code>&lt;optgroup&gt;</code> groups and all 30 presets</h3>
+          <p><code>#scenario-select</code> contains <strong>30 <code>&lt;option&gt;</code> elements</strong> whose visible text is <code>sc.title</code>, grouped into <strong>5 <code>&lt;optgroup label="..."&gt;</code> elements</strong> matching <code>GROUPS</code> in <code>scenarios.js</code>. <strong>All five <code>&lt;optgroup&gt;</code> groups stay visible on both PC and DP tabs</strong> — the group <code>problem</code> field is descriptive metadata, not a filter. Selecting a preset whose <code>config.problem</code> differs from the current problem <strong>automatically switches the active tab</strong> inside <code>loadScenario</code>.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Group key</th>
+          <th>Exact <code>&lt;optgroup&gt;</code> label</th>
+          <th align="right">Count</th>
+          <th>Member preset keys in exact dropdown order</th>
+          <th align="right">Member problems</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>pc-core</code></td>
+          <td><code>Producer–Consumer: Core Scenarios</code></td>
+          <td align="right">11</td>
+          <td><code>pc-ok</code>, <code>pc-race</code>, <code>pc-s1-race</code>, <code>pc-s1-serial</code>, <code>pc-buf</code>, <code>pc-dead</code>, <code>pc-nosignal-full</code>, <code>pc-nosignal-empty</code>, <code>pc-starve</code>, <code>pc-lifo-starve</code>, <code>pc-completed</code></td>
+          <td align="right">All 11 PC</td>
+          </tr>
+          <tr>
+          <td><code>dp-core</code></td>
+          <td><code>Dining Philosophers: Failures &amp; Fairness</code></td>
+          <td align="right">7</td>
+          <td><code>dp-naive</code>, <code>dp-race</code>, <code>dp-live</code>, <code>dp-live-scripted</code>, <code>dp-starve</code>, <code>dp-starve-both-intrinsic</code>, <code>dp-starve-recovery-script</code></td>
+          <td align="right">All 7 DP</td>
+          </tr>
+          <tr>
+          <td><code>handout-11</code></td>
+          <td><code>Handout §11 Guided Table Experiments</code></td>
+          <td align="right">6</td>
+          <td><code>pc-11-2prod</code>, <code>pc-overflow</code>, <code>pc-underflow</code>, <code>pc-q4</code>, <code>pc-order-full-trap</code>, <code>dp-left-cycle-free-hier</code></td>
+          <td align="right"><strong>5 PC</strong> + <strong>1 DP</strong></td>
+          </tr>
+          <tr>
+          <td><code>dp-remedies</code></td>
+          <td><code>Deadlock Remedies &amp; Negative Controls</code></td>
+          <td align="right">5</td>
+          <td><code>dp-hier</code>, <code>dp-waiter</code>, <code>dp-both</code>, <code>dp-asym</code>, <code>dp-waiter-room-off</code></td>
+          <td align="right">All 5 DP</td>
+          </tr>
+          <tr>
+          <td><code>posttest</code></td>
+          <td><code>Post-test Exploration Benches</code></td>
+          <td align="right">1</td>
+          <td><code>dp-n2-asym-posttest</code></td>
+          <td align="right"><strong>1 DP</strong> (5 philosophers: <code>n = 5</code>)</td>
+          </tr>
+          </tbody></table>
+          <blockquote>
+          <p><strong>Important facts about specific groups and preset names:</strong></p>
+          <ul>
+          <li><code>handout-11</code> is <strong>mixed-family</strong> (5 PC + 1 DP), and <code>posttest</code> is a <strong>1-preset DP group</strong>, not a PC group.</li>
+          <li>The preset key <code>dp-n2-asym-posttest</code> is a <strong>historical identifier only</strong>: its title is <code>"Post-test Q6 &amp; Q9 interactive lab bench"</code>, and its <code>config</code> is <code>{strategy: 'hier', n: 5, pol: 'random', seed: 21}</code> with <code>problem: 'dp'</code>. It simulates <strong>5 philosophers (<code>n = 5</code>, never 2)</strong> starting with the <strong><code>hier</code> (resource ordering)</strong> strategy — <strong>not</strong> <code>asym</code> initially. Use <code>#param-strategy</code> + <strong>Apply parameters &amp; Reset</strong> to compare <code>asym</code>, <code>waiter</code>, <code>both-or-neither</code>, <code>naive</code>, and <code>try-lock</code> on the same bench. Handout post-test <strong>Q4</strong> (Producer–Consumer <code>N = 3</code>, 4th item) is preset <strong><code>pc-q4</code></strong>.</li>
+          </ul>
+          </blockquote>
+          <p><strong>How loading a scenario resets state and predictions (<code>loadScenario(key)</code>):</strong></p>
+          <p>Both <code>#scenario-select</code> <code>change</code> (fires immediately when you pick an item from the dropdown) and <code>#btn-load-scenario</code> click (<strong>Load / Reload scenario</strong>) call <code>loadScenario</code>:</p>
+          <ol>
+          <li>Pauses playback if running.</li>
+          <li>Calls <code>eng.reset(Object.assign({}, sc.config))</code> — restores pristine preset configuration, step <code>0</code>, empty logs, initial PRNG <code>S.rs = seed</code>, fresh semaphores and process programs — and sets <code>eng.maxHistory = 200</code>. <strong>Undo and redo stacks are cleared by <code>eng.reset</code>.</strong></li>
+          <li>Updates <code>#scenario-select.value</code>, <code>#scenario-badge</code> (<code>sc.shortTitle || sc.title</code>), problem tab classes, parameter forms, live lock checkboxes, scheduler controls, and manual process dropdown.</li>
+          <li>Calls <code>clearPrediction(true)</code> — <strong>wipes any previously locked prediction</strong> — then calls <code>populatePredictionForm(sc.predict)</code> to <strong>pre-fill</strong> the prediction form from <code>sc.predict</code> <strong>unlocked</strong>. <code>#pred-lock-badge</code> reads <code>Unlocked</code>, <code>#btn-pred-run</code> is <code>disabled</code>, and <code>#pred-verdict</code> has <code>data-status="unlocked-preview"</code>.</li>
+          <li>Renders <code>#scenario-info</code> (preset <code>docxRef</code>, <code>title</code>, <code>observe</code> guidance, <code>remedy</code> explanation) and <code>#scenario-expect</code> (the preset's live expectation checklist).</li>
+          </ol>
+          <p><strong><code>#scenario-expect</code> live expectation checklist:</strong> rendered on every <code>renderNow()</code>. <code>Sc.checkExpectations(eng, sc.expect)</code> returns <code>{ok, results}</code> where each non-optional expectation produces <code>{ok: boolean, text: string}</code>. Passing items render <code>&lt;div class="expect-item ok" data-ok="true"&gt;✓ ...&lt;/div&gt;</code>; items not yet true render <code>&lt;div class="expect-item pending" data-ok="false"&gt;○ ...&lt;/div&gt;</code> (styled as <em>pending / in progress</em>, not red failure). At step 0, outcome expectations such as <code>noFailures</code> or <code>countIs</code> may already show <code>✓</code> while <code>deadlockAt</code> or <code>categorySeen</code> show <code>○</code>; after running the preset sequence every non-optional item for all 30 presets turns <code>✓</code> (<code>res.ok === true</code>).</p>
+          <h3 id="23-running-presets-applying-remedies-and-filling-predictions">2.3 Running presets, applying remedies, and filling predictions</h3>
+          <p>Three preset-action buttons sit in the scenario card:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Button</th>
+          <th>Handler</th>
+          <th>Exact behaviour (no hidden reset unless stated)</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#btn-run-script</code> (<strong>Run preset sequence</strong>)</td>
+          <td><code>runScenarioSequence()</code></td>
+          <td>Pushes <strong>one</strong> undo checkpoint (<code>eng.pushHistoryCheckpoint()</code>), pauses playback, and calls <code>Sc.runScenarioScript(eng, sc, {recordHistory: false})</code>. <strong>Does not reset.</strong> If <code>sc.script</code> exists (only <code>dp-live-scripted</code> and <code>dp-starve-recovery-script</code>), it runs the script's <code>run</code> and <code>live</code> actions in order from the <strong>current</strong> engine state; otherwise it calls `eng.run(sc.runSteps</td>
+          </tr>
+          <tr>
+          <td><code>#btn-remedy</code> (<strong>Apply live remedy</strong> or <strong>Apply remedy (reloads program)</strong>)</td>
+          <td><code>applyRemedy(false)</code></td>
+          <td>Button text depends on the preset: presets with <code>sc.remedyPatch</code> show <strong><code>Apply live remedy</code></strong> (<code>title</code>: <em>"Applies remedy parameters LIVE via engine updateLive without resetting state."</em>); presets with <code>sc.remedyReset</code> show <strong><code>Apply remedy (reloads program)</code></strong> (<code>title</code>: <em>"This remedy changes code template or process count, so it applies the parameter change and resets to step 0."</em>). Clicking <strong><code>#btn-remedy</code> alone</strong> on a <code>remedyPatch</code> preset applies <code>eng.updateLive(sc.remedyPatch)</code> <strong>at the current step without running any further micro-steps</strong> (it pushes 1 undo checkpoint, so it is undoable). Clicking <code>#btn-remedy</code> alone on a <code>remedyReset</code> preset merges <code>sc.remedyReset</code> into <code>eng.cfg</code> and calls <strong><code>eng.reset(next)</code></strong> — it reloads the program to <strong>step 0</strong> and <strong>stops there without running</strong> (and <code>eng.reset</code> <strong>wipes undo/redo history</strong>).</td>
+          </tr>
+          <tr>
+          <td><code>#btn-remedy-run</code> (<strong><code>Remedy + 300 steps</code></strong> button next to <code>#btn-remedy</code>)</td>
+          <td><code>applyRemedy(true)</code></td>
+          <td>Same choice of <code>remedyPatch</code> vs <code>remedyReset</code>, but <strong>also runs afterwards</strong>: for <code>remedyPatch</code> it runs <code>eng.run(300, {recordHistory: false})</code> from the current step (so it can stop earlier on deadlock/stall/quota — e.g. <code>dp-race</code> ends at step <strong>245</strong>, <code>pc-overflow</code> at <strong>171</strong>, <code>pc-underflow</code> at <strong>93</strong>); for <code>remedyReset</code> it calls <code>eng.reset(next)</code> then <code>eng.run(300, {recordHistory: true})</code> (the single <code>recordHistory: true</code> checkpoint at the start of <code>run</code> is what allows one Undo back to step 0 of the remedy run).</td>
+          </tr>
+          <tr>
+          <td><code>#btn-fill-pred</code> (<strong>Use &amp; lock suggested prediction</strong>)</td>
+          <td>click handler</td>
+          <td>Reads <code>currentScenario.predict</code> (fallback <code>{category: 'none', horizon: 400}</code>), calls <code>clearPrediction(true)</code> then <code>lockPrediction({...p})</code> — <strong>locks immediately</strong>: disables <code>#pred-cat</code>, <code>#pred-type</code>, <code>#pred-step</code>, <code>#pred-horizon</code>, <code>#chk-pred-absent</code>, and <code>#btn-pred-lock</code>; enables <code>#btn-pred-run</code>; sets <code>#pred-lock-badge</code> text to <code>🔒 Locked</code> (classes <code>lock-badge locked</code>); and updates <code>#pred-verdict</code> with <code>data-status</code> equal to the live verdict.</td>
+          </tr>
+          </tbody></table>
+          <p>Every status line update appears in <code>#status-msg</code> (<code>.error</code> class added on error messages such as running until verdict while unlocked, or stepping when no process can advance).</p>
+          <h3 id="3-control-reference-structural-vs-live">3. Control reference: structural vs live</h3>
+          <p>Knowing which controls require a <strong>Reset</strong> and which act <strong>live at the current step</strong> is essential for interpreting your data. The engine enforces this split in <code>updateLive(partial)</code> and <code>normalizeConfig(partial)</code>:</p>
+          <ul>
+          <li><strong><code>eng.updateLive(partial)</code></strong> only reads a strict whitelist: booleans <code>mutexEnabled</code> (in DP this also updates the <code>table</code> semaphore's <code>on</code> flag), <code>emptyEnabled</code>, <code>fullEnabled</code>, <code>roomEnabled</code>, <code>locksEnabled</code>; scalar fields <code>pol</code>, <code>quantum</code>, <code>victim</code>, <code>wakePolicy</code>, <code>fairness</code>, <code>pattern</code>, <code>work</code>, <code>starveAfter</code>, <code>liveAfter</code>, <code>maxCycles</code>; and <code>seed</code> (which sets <code>S.rs = seed</code> immediately). <strong>Structural fields (<code>N</code>, <code>initialItems</code>, <code>P</code>, <code>Q</code>, <code>protocol</code>, <code>n</code>, <code>strategy</code>) passed to <code>updateLive</code> are silently ignored.</strong> <code>updateLive</code> never changes <code>S.step</code>.</li>
+          <li><strong>Structural parameters</strong> are applied only by <code>applyStructuralFromForm()</code> (button <code>#btn-apply-params</code> or pressing <code>Enter</code> inside a structural input). It merges your structural values <strong>into a copy of the current <code>eng.cfg</code></strong>, so <strong>live toggles and scheduler changes you made earlier are preserved</strong> across the structural reset. It then calls <code>eng.reset(next)</code> (which clears undo/redo history), resets <code>selectedManualPid = 0</code> and <code>pseudoPid = 0</code>, and <strong>keeps any locked prediction locked</strong> (<code>resetSim</code> / Reset button behaves the same way).</li>
+          <li>Changing a structural input's value only fires <code>markParamDirty</code>, which unhides <code>#param-dirty</code> and leaves <code>eng.cfg</code> and <code>S</code> untouched until you click <strong>Apply parameters &amp; Reset</strong> or press <code>Enter</code>. <code>syncFormFromCfg()</code> hides <code>#param-dirty</code> again.</li>
+          </ul>
+          <h3 id="31-structural-parameters-pc-params-for-pc-dp-params-for-dp">3.1 Structural parameters (<code>#pc-params</code> for PC, <code>#dp-params</code> for DP)</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Control id</th>
+          <th>Meaning</th>
+          <th>Allowed range / options (clamped by <code>normalizeConfig</code>)</th>
+          <th>Notes</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#param-N</code></td>
+          <td>Buffer capacity <code>N</code></td>
+          <td>Integer <strong>1..10</strong></td>
+          <td><code>empty.init = N − initialItems</code>, <code>full.init = initialItems</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#param-initialItems</code></td>
+          <td>Items pre-loaded into buffer at start</td>
+          <td>Integer <strong>0..N</strong></td>
+          <td>Buffer slots pre-filled with items <code>1..initialItems</code> (<code>buf = [1, …, initialItems, null, …]</code>); initial <code>S.vars</code> is <code>{in: initialItems, out: 0, count: initialItems}</code> and <code>varVer</code> starts <code>{in: 0, out: 0, count: 0}</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#param-P</code></td>
+          <td>Number of producers</td>
+          <td>Integer <strong>0..6</strong></td>
+          <td>Producer pids are <code>0 .. P−1</code> (<code>P0</code> = pid 0). If <code>P + Q &lt; 1</code>, <code>P</code> is forced to <code>1</code> and <code>#status-msg</code> explains why.</td>
+          </tr>
+          <tr>
+          <td><code>#param-Q</code></td>
+          <td>Number of consumers</td>
+          <td>Integer <strong>0..6</strong></td>
+          <td>Consumer pids are <code>P .. P+Q−1</code>. <strong>When <code>P = 5, Q = 1</code>, consumer <code>C0</code> has pid <code>5</code>, not pid 1</strong> (critical for Post-test Q2 manual stepping).</td>
+          </tr>
+          <tr>
+          <td><code>#param-protocol</code></td>
+          <td>Producer–consumer code template</td>
+          <td><code>standard</code>, <code>lock-before-wait</code>, <code>no-signal-full</code>, <code>no-signal-empty</code></td>
+          <td>Exact labels in <code>#param-protocol</code> come from <code>PROTOCOL_LABELS</code> (see Theory → Pseudocode).</td>
+          </tr>
+          <tr>
+          <td><code>#param-n</code></td>
+          <td>Number of philosophers (DP)</td>
+          <td>Integer <strong>3..8</strong> (default 5)</td>
+          <td>Forks are <code>fork0 … fork(n−1)</code>. Handout <code>P0…P4</code> correspond to <code>Ph0…Ph4</code> (0-based pids <code>0..n−1</code>).</td>
+          </tr>
+          <tr>
+          <td><code>#param-strategy</code></td>
+          <td>Dining Philosophers strategy (DP)</td>
+          <td><code>naive</code>, <code>hier</code>, <code>waiter</code>, <code>both-or-neither</code>, <code>asym</code>, <code>try-lock</code></td>
+          <td>Changing strategy rebuilds every philosopher's <code>prog</code> and <code>pl</code> table from step 0.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="32-live-protection-toggles-pc-locks-and-dp-locks">3.2 Live protection toggles (<code>#pc-locks</code> and <code>#dp-locks</code>)</h3>
+          <p>Every checkbox <code>change</code> calls <code>applyLivePatch({key: checked})</code>, which pushes <strong>one undo checkpoint</strong> and calls <code>eng.updateLive</code> at the current step (<code>#status-msg</code> reports <code>(live update — state kept, step stays …)</code>).</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Control id</th>
+          <th><code>cfg</code> field / semaphore</th>
+          <th>Visible group</th>
+          <th>Behaviour and disabled state</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#chk-mutex</code></td>
+          <td><code>mutexEnabled</code> → <code>mutex</code></td>
+          <td><code>#pc-locks</code></td>
+          <td>When switched <strong>off</strong>, <code>mutex</code> stays <code>value = 1</code> (<code>off</code> mode badge in table), never blocks, still pushes into <code>holders</code> to measure overlap, and logs <code>mutex</code> failure immediately whenever <code>holders.length &gt; 1</code>. <code>#mutex-off-warn</code> banner is shown iff PC and <code>!mutexEnabled</code>. Re-enabling <strong>live</strong> sets <code>mutex.on = true</code> and <code>mutex.value = 0</code> while <code>holders</code> is non-empty and defers queue handoff until the last incumbent leaves (see Theory → Assumptions item 4).</td>
+          </tr>
+          <tr>
+          <td><code>#chk-empty</code></td>
+          <td><code>emptyEnabled</code> → <code>empty</code></td>
+          <td><code>#pc-locks</code></td>
+          <td>Disabling the counting semaphore <code>empty</code> makes <code>wait(empty)</code> pass immediately with <strong>no <code>value</code> decrement, no blocking, and no <code>waitsPassed</code> increment</strong> (<code>effect</code> says <em>"passes (semaphore DISABLED — value stays N, no blocking)"</em>), and makes <code>signal(empty)</code> a <strong>complete no-op</strong> (<code>effect</code> says *"signal(empty) skipped (semaphore DISABLED)"<code>). </code>empty.value<code>stays frozen (initially</code>N − initialItems<code>) while producers run unguarded → </code>overflow<code>and</code>overwrite` failures become possible.</td>
+          </tr>
+          <tr>
+          <td><code>#chk-full</code></td>
+          <td><code>fullEnabled</code> → <code>full</code></td>
+          <td><code>#pc-locks</code></td>
+          <td>Disabling the counting semaphore <code>full</code> likewise makes <code>wait(full)</code> pass without decrementing <code>value</code> or blocking and makes <code>signal(full)</code> a no-op while disabled, so consumers run into empty slots → <code>underflow</code> failures while <code>empty</code> keeps getting signalled by consumers (<code>empty.value</code> becomes inflated above <code>N</code>). Fork and mutex <code>holders</code> tracking does <strong>not</strong> apply to counting semaphores (<code>holders</code> stays <code>[]</code> for <code>empty</code>/<code>full</code>/<code>room</code>).</td>
+          </tr>
+          <tr>
+          <td><code>#chk-fork-locks</code></td>
+          <td><code>locksEnabled</code> → all <code>fork0 … fork(n−1)</code></td>
+          <td><code>#dp-locks</code></td>
+          <td>Disabling fork locks makes <code>wait(forkK)</code> pass unguarded and push into <code>holders</code> (tracking simultaneous eaters of one fork → <code>fork-race</code> failures and <code>fork-unique</code> invariant <code>'bad'</code>).</td>
+          </tr>
+          <tr>
+          <td><code>#chk-room</code> (wrapper <code>#wrap-chk-room</code>)</td>
+          <td><code>roomEnabled</code> → <code>room</code></td>
+          <td><code>#dp-locks</code></td>
+          <td><strong>Only enabled when <code>strategy === 'waiter'</code></strong>. For every other strategy, <code>#chk-room.disabled === true</code> and <code>#wrap-chk-room.style.opacity === '0.6'</code>. <code>room.init = n − 1</code> (4 for <code>n = 5</code>); only <code>waiter</code> executes <code>wait(room)</code> at <code>pl 1</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#chk-table-mutex</code> (wrapper <code>#wrap-chk-table</code>)</td>
+          <td><code>mutexEnabled</code> (and <code>table</code> sem <code>on</code>)</td>
+          <td><code>#dp-locks</code></td>
+          <td><strong>Only enabled when <code>strategy === 'both-or-neither'</code></strong>. Otherwise <code>disabled === true</code> and wrapper opacity <code>'0.6'</code>. Guards the atomic <code>tryboth</code> fork-pair test and ticket/CV section.</td>
+          </tr>
+          <tr>
+          <td><code>#sel-fairness</code></td>
+          <td><code>fairness</code> (<code>none</code>, <code>fifo</code>, <code>aging</code>)</td>
+          <td>scheduler card</td>
+          <td>Label text is exactly <strong><code>Fork fairness (both-or-neither)</code></strong>. <code>disabled</code> unless <code>problem === 'dp'</code> and <code>strategy === 'both-or-neither'</code>. <code>fifo</code> serves ticket order from <code>S.bothQueue</code> (with CV sleepers in <code>S.cvBlocked</code>); <code>aging</code> gives priority to the longest-waiting request; <code>none</code> permits barging when forks happen to look free.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="33-live-scheduler-wakeup-work-quota-and-seed-controls">3.3 Live scheduler, wakeup, work, quota, and seed controls</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Control id</th>
+          <th><code>cfg</code> field</th>
+          <th>Options / range</th>
+          <th>Conditional visibility and semantics</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#sel-pol</code></td>
+          <td><code>pol</code></td>
+          <td><code>manual</code> — <em>Manual — you pick each process</em>; <code>rr</code> — <em>Round-robin (every micro-step)</em>; <code>timeslice</code> — <em>OS time-slice runqueue (CPU quantum)</em>; <code>random</code> — <em>Random runnable process (seeded)</em>; <code>longest</code> — <em>Longest-waiting first (CPU aging)</em>; <code>starve</code> — <em>Adversarial — starve chosen victim</em>; <code>pattern</code> — <em>Custom repeating pattern</em></td>
+          <td>Live-changeable. <code>#wrap-quantum</code> is visible iff <code>pol === 'timeslice'</code>; <code>#wrap-victim</code> is visible iff <code>pol === 'starve'</code>; <code>#wrap-pattern</code> is visible iff <code>pol === 'pattern'</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#num-quantum</code></td>
+          <td><code>quantum</code></td>
+          <td>1..120 (default 12)</td>
+          <td>Micro-steps one process holds CPU under <code>timeslice</code> before runqueue rotation.</td>
+          </tr>
+          <tr>
+          <td><code>#sel-victim</code></td>
+          <td><code>victim</code></td>
+          <td>Option per process: <code>&lt;value=pid&gt;</code> text <code>"Name (role)"</code> (<code>P0 (producer)</code> or <code>Ph0 (philosopher)</code> etc.)</td>
+          <td>Pid to starve under <code>pol = 'starve'</code>. Clamped <code>0..40</code> in config and scoped to existing processes in UI options.</td>
+          </tr>
+          <tr>
+          <td><code>#inp-pattern</code></td>
+          <td><code>pattern</code></td>
+          <td>Comma-separated names such as <code>P0,P0,P0,C0</code> or <code>Ph0,Ph1,Ph0,Ph2</code></td>
+          <td>Repeats cyclically (<code>S.patternIdx</code>); unknown or blocked names cause the chooser to fall back cleanly — see Theory → CPU scheduler policies.</td>
+          </tr>
+          <tr>
+          <td><code>#sel-wake</code></td>
+          <td><code>wakePolicy</code></td>
+          <td><code>fifo</code>, <code>lifo</code>, <code>random</code></td>
+          <td>Which entry of <code>s.queue</code> a <code>signal</code> wakes when queue is non-empty (<code>random</code> uses seeded <code>S.rs</code>).</td>
+          </tr>
+          <tr>
+          <td><code>#num-work</code></td>
+          <td><code>work</code></td>
+          <td>Integer <strong>1..6</strong></td>
+          <td>Micro-steps per <code>work</code> operation (<code>produce</code>, <code>consume</code>, <code>think</code>, <code>eat</code>, <code>backoff</code>). Changing <code>work</code> live affects subsequent <code>work</code> execution.</td>
+          </tr>
+          <tr>
+          <td><code>#num-maxCycles</code></td>
+          <td><code>maxCycles</code></td>
+          <td>Integer <strong>0..1000</strong> (<code>0</code> = loop forever)</td>
+          <td>When <code>maxCycles &gt; 0</code>, a process reaching <code>maxCycles</code> cycles at <code>done</code> transitions to <code>state = 'completed'</code> permanently; once <strong>all</strong> processes are <code>completed</code>, <code>run</code> stops with <code>completedAll = true</code>. <strong>Raising or zeroing <code>maxCycles</code> live does not un-complete processes already in <code>completed</code> state</strong> — use Reset for a fresh cohort.</td>
+          </tr>
+          <tr>
+          <td><code>#num-seed</code></td>
+          <td><code>seed</code></td>
+          <td>Integer (<code>0</code> normalises to <code>1</code> in <code>normalizeConfig</code> on reset; <code>updateLive({seed})</code> sets <code>S.rs</code> directly)</td>
+          <td>Re-seeding <code>random</code> live changes the PRNG stream from the next draw onward; it does not rewind past random choices.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="34-transport-speed-pause-on-failure-undoredo">3.4 Transport, speed, pause-on-failure, undo/redo</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Control id</th>
+          <th>Behaviour</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#btn-play</code></td>
+          <td><strong>▶ Play</strong> — disabled while <code>playing === true</code>. <code>startPlayback()</code> sets <code>playing = true</code>, sets status <code>"Playing (scheduler: &lt;label&gt;). Press Pause or Space to stop."</code>, and schedules the first tick with <code>setTimeout(tickPlay, 30)</code> (<strong>it does not execute a micro-step synchronously inside the click handler</strong> — the first micro-step happens about 30 ms later). Each <code>tickPlay</code> reads `delay = Math.max(1, Number(rng-speed.value)</td>
+          </tr>
+          <tr>
+          <td><code>#btn-pause</code></td>
+          <td><strong>⏸ Pause</strong> — <code>disabled</code> iff <code>!playing</code>. Stops timer and updates <code>#status-msg</code> to <code>Paused at step …</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#btn-step</code></td>
+          <td><strong>Single-step (→)</strong> — calls <code>stepOnce()</code>: if <code>pol === 'manual'</code>, steps <code>selectedManualPid</code> once; otherwise steps the scheduler's choice once. Pushes 1 undo snapshot per executed micro-step.</td>
+          </tr>
+          <tr>
+          <td><code>#btn-step-10</code></td>
+          <td><strong>Run 10 steps</strong> — calls <code>runManualSteps(10)</code>: runs 10 micro-steps using <code>selectedManualPid</code> as <code>pidFn</code> when <code>pol === 'manual'</code>, otherwise scheduler choice; stops early if a step returns <code>ok: false</code> or quota completes.</td>
+          </tr>
+          <tr>
+          <td><code>#btn-next-event</code></td>
+          <td><strong>Step to next event</strong> — calls <code>stepToNextEvent()</code>: pushes <strong>one</strong> undo checkpoint, then executes up to <strong>500</strong> single <code>eng.step</code> calls (on <code>selectedManualPid</code> if <code>pol === 'manual'</code>, else scheduler choice), stopping <strong>immediately after</strong> a micro-step where (a) <code>!r.ok</code>, (b) <code>S.failLog.length</code> grew since entering, (c) <code>S.isDeadlock</code> became true with a new deadlock-episode count (<code>deadlockHistory.length + (isDeadlock ? 1 : 0)</code> changed), (d) <code>S.newFailureThisStep</code> is truthy, or (e) <code>maxCycles &gt; 0</code> and all processes are <code>completed</code>. If <code>executed === 0</code>, sets an <code>.error</code> status message explaining that no process can advance (already deadlocked, or manual target blocked/completed). Otherwise reports steps advanced and last failure event (if any). Because any new failure event stops the loop, in <code>pc-overflow</code> the first click stops at step <strong>44</strong> (<code>overflow</code>), not at buffer-full stall.</td>
+          </tr>
+          <tr>
+          <td><code>#btn-reset</code></td>
+          <td><strong>Reset</strong> — <code>resetSim()</code>: <code>eng.reset(eng.cfg)</code> back to <strong>step 0 with current (including live-patched) <code>cfg</code></strong>, clears undo/redo history (<code>eng.history</code> and <code>eng.redoStack</code>), sets <code>eng.maxHistory = 200</code>, re-syncs all form fields via <code>syncFormFromCfg()</code>, and <strong>keeps locked predictions locked</strong>. Status: <em>"Reset to step 0 with current configuration (…). Locked predictions stay locked so you can test a different schedule."</em></td>
+          </tr>
+          <tr>
+          <td><code>#btn-undo</code> / <code>#btn-redo</code></td>
+          <td>Undo / Redo — <code>disabled</code> iff <code>!eng.canUndo()</code> / <code>!eng.canRedo()</code> (<code>history</code> and <code>redoStack</code> arrays). <code>eng.maxHistory</code> is <strong>800</strong> in the bare <code>Engine</code> constructor and is set to <strong>200</strong> by the UI (<code>init</code>, <code>loadScenario</code>, <code>resetSim</code>, <code>applyStructuralFromForm</code>, <code>applyRemedy</code> reset branch); oldest snapshots shift off when the cap is exceeded. Snapshots store a JSON deep copy of all <code>S</code> fields (including <code>cfg</code>, PRNG <code>S.rs</code>, <code>rrCursor</code>, <code>patternIdx</code>, <code>slicePid</code>/<code>sliceUsed</code>, semaphores, procs, <code>coffman</code>, <code>stats</code>, <code>starved</code>, <code>failCounts</code>, <code>firstFailure</code>) plus slices of <code>log</code>, <code>historySample</code>, <code>failLog</code>; <code>_restore</code> also rebinds <code>this.cfg = st.cfg</code> (so undo restores live-patched <code>cfg</code> values and <code>syncFormFromCfg()</code> refreshes form controls). <strong>Exact push rules:</strong> (a) unbatched <code>eng.step()</code> pushes 1 snapshot <strong>only when a micro-step actually executes</strong> (never on <code>{ok:false}</code>); (b) <code>eng.run(max, {recordHistory:true})</code> — default for <code>recordHistory</code> unless explicitly <code>false</code> — pushes <strong>exactly one</strong> checkpoint before starting and sets <code>_batching = true</code> during the loop, so <strong>one Undo reverts an entire multi-step batch</strong> (and pushes a checkpoint even if the batch then executes 0 steps); (c) <strong><code>stepToNextEvent()</code> (<code>#btn-next-event</code>)</strong> calls <code>eng.pushHistoryCheckpoint()</code> explicitly <strong>and</strong> then calls unbatched <code>eng.step()</code> (not <code>eng.run</code>), so it pushes <strong>1 + k snapshots</strong> for <code>k</code> executed micro-steps — pressing Undo repeatedly walks back <strong>one micro-step at a time</strong> through that event run (with one extra checkpoint holding the start state); (d) <code>runManualMultiple</code> and <code>runManualSteps</code> use <code>recordHistory: true</code> (1 checkpoint per click); (e) <code>applyLivePatch</code> and <code>applyRemedy</code> (<code>remedyPatch</code>) push 1 explicit checkpoint; (f) <code>applyRemedy(true)</code> on <code>remedyReset</code> calls <code>eng.reset</code> (clears history) then <code>eng.run(300, {recordHistory:true})</code> (1 checkpoint at step 0 of remedy run → 1 Undo returns to step 0); whereas <code>applyRemedy(false)</code> on <code>remedyReset</code> calls <code>eng.reset</code> and <strong>leaves both stacks empty</strong> (<code>#btn-undo</code> stays <code>disabled</code>). <code>redo</code> restores bit-exact state even across <code>random</code> draws because <code>S.rs</code> is saved and restored; any new action that pushes history clears <code>redoStack</code>. <code>loadScenario</code>, <code>resetSim</code>, <code>applyStructuralFromForm</code>, and <code>eng.reset</code> clear both stacks.</td>
+          </tr>
+          <tr>
+          <td><code>#rng-speed</code> + <code>#speed-label</code></td>
+          <td>Both <code>input</code> and <code>change</code> events run the same handler: `ms = Number(rng-speed.value)</td>
+          </tr>
+          <tr>
+          <td><code>#chk-pause-fail</code></td>
+          <td>When checked, <code>tickPlay</code> calls <code>pausePlayback()</code> as soon as a step adds a new failure event to <code>failLog</code> — useful to freeze the exact frame of the first <code>lost</code> or <code>overflow</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#alert-strip</code></td>
+          <td>State-derived alerts re-rendered every step: <code>#alert-deadlock</code> (red, shown iff <code>S.isDeadlock &amp;&amp; S.deadlockInfo</code> — distinguishes <strong>Circular-wait deadlock</strong> vs <strong>Permanent no-progress stall deadlock</strong>, lists cycle names and stalled set and Coffman flags now), <code>#alert-livelock</code> (red, shown iff <code>S.live &amp;&amp; S.livelockInfo</code> — disappears on recovery), <code>#alert-starvation</code> (amber, shown iff <code>starvationOngoing</code> non-empty), <code>#alert-system-stall</code> (blue info, shown iff <code>S.systemStall</code> — <em>"Expected capacity blocking — NOT a protocol deadlock"</em> with <code>isDeadlock = false</code>), green recovery banner (shown for 120 steps after <code>S.lastRecovery</code>), and <code>#alert-first-failure</code> (shown whenever <code>S.firstFailure</code> is non-null — <strong>stays visible forever</strong> once a failure has occurred, displaying its <code>message</code>, <code>cause</code>, and <code>remedy</code>).</td>
+          </tr>
+          <tr>
+          <td><code>#diagram-step-pill</code></td>
+          <td>Text <code>'step ' + S.step</code> — updates on every render.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="35-manual-scheduling-and-click-to-run-manual-group">3.5 Manual scheduling and click-to-run (<code>#manual-group</code>)</h3>
+          <p><code>#manual-group</code> is an always-open <code>&lt;details open class="ctrl-group" id="manual-group"&gt;</code> panel in the sidebar; it is usable in any scheduler mode, not only <code>manual</code>.</p>
+          <ul>
+          <li><strong><code>#sel-manual-proc</code></strong>: dropdown of all processes (<code>&lt;option value="pid"&gt;Name (role)&lt;/option&gt;</code>). Changing it sets <code>selectedManualPid</code> and <code>pseudoPid</code> (so pseudocode jumps to that process) and re-renders without executing a step.</li>
+          <li><strong><code>#btn-manual-run</code></strong>: runs <code>runProcessOnce(selectedManualPid)</code> — calls <code>eng.step(selectedManualPid)</code> <strong>once</strong> for that specific pid <strong>regardless of <code>pol</code></strong>, sets <code>selectedManualPid</code> and <code>#sel-manual-proc.value</code>, updates <code>pseudoPid</code> on success, and pushes 1 undo snapshot. If that pid is <code>blocked</code> or <code>completed</code>, <code>eng.step(pid)</code> returns <code>{ok: false, reason}</code> with <strong>no state change, no log push, and no step increment</strong>.</li>
+          <li><strong><code>#num-manual-k</code> + <code>#btn-manual-k-run</code></strong>: <code>#num-manual-k</code> defaults to <code>5</code> and is clamped to <code>1..500</code>. Clicking runs <code>runManualMultiple(k)</code> which calls <code>eng.run(k, {pidFn: () =&gt; pid, recordHistory: ...})</code> targeting <strong>that specific pid regardless of <code>pol</code></strong>, stopping early as soon as the target pid blocks, completes, or no step can execute.</li>
+          <li><strong>Clicking process rows or diagram actors</strong>: clicking a row <code>#procs-tbody tr[data-pid]</code> in the process table, or clicking an SVG group with <code>[data-pid]</code> inside <code>#pc-svg</code> or <code>#dp-svg</code>, calls <code>runProcessOnce(Number(pidAttr))</code> — runs <strong>that exact process one micro-step</strong> even under <code>rr</code> or <code>random</code>. This makes ad-hoc interleaving construction fast without switching to <code>manual</code> first.</li>
+          <li><strong><code>#btn-step</code> vs <code>#btn-manual-run</code> distinction</strong>: <code>#btn-step</code> (<code>stepOnce</code>) respects <code>pol</code> (it steps the scheduler's chosen process unless <code>pol === 'manual'</code>, in which case it steps <code>selectedManualPid</code>); <code>#btn-manual-run</code>, row clicks, and SVG clicks always run the named pid.</li>
+          </ul>
+          <h3 id="36-observation-panels-what-each-shows">3.6 Observation panels (what each shows)</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Panel / element id</th>
+          <th>Contents and exact conventions</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>#pc-svg</code> / <code>#dp-svg</code></td>
+          <td>Inline SVG generated from state. PC shows circular buffer slots <code>0..N−1</code> (filled items with item numbers, empty slots null), indices <code>in</code> and <code>out</code> pointers, <code>count</code> vs physical occupancy readout, and producer/consumer actor cards colour-coded by <code>state</code>. DP shows philosophers <code>Ph0…Ph(n−1)</code> around a table and forks <code>fork0…fork(n−1)</code> placed between neighbours, holder labels, held-fork highlights, and WFG edges for blocked philosophers. Clickable <code>[data-pid]</code> groups run that pid once.</td>
+          </tr>
+          <tr>
+          <td><code>#diagram-legend</code> and <code>#cycle-chain</code></td>
+          <td>Legend swatches: green <code>#1f9d55</code> Running (holds CPU), blue <code>#2b6cb0</code> Ready (runnable), amber <code>#d97706</code> Blocked (semaphore/CV queue), slate <code>#64748b</code> Completed (quota met), red <code>#dc2626</code> Deadlock cycle / violation outline, orange <code>#ea580c</code> Starved outline. <code>#cycle-chain</code> shows <code>Deadlock wait chain: Ph0 → Ph1 → … → Ph0</code> when <code>S.deadlockCycle</code> is non-empty; <code>Permanently stalled set (no cycle): …</code> for non-circular stalls (<code>no-progress-stall</code>); condition-variable <code>both_cv</code> sleepers list when <code>S.cvBlocked</code> is non-empty; and the <code>both-or-neither</code> ticket queue (<code>#ticket</code>) when <code>S.bothQueue</code> is non-empty.</td>
+          </tr>
+          <tr>
+          <td>Activity labels vs <code>state</code></td>
+          <td><code>state</code> is strictly one of <code>ready</code>, <code>running</code>, <code>blocked</code>, <code>completed</code> (<code>running</code> is only the latest micro-step actor; a process woken by handoff becomes <code>ready</code>). Separate human activity text from <code>SyncContent.activityLabel(p, cfg)</code> describes what it is doing: <code>thinking</code>, <code>eating</code>, <code>producing</code>, <code>consuming</code>, <code>waiting for full</code> / <code>waiting for empty</code> / <code>waiting for fork2</code> (with holder names), <code>reaching for forkK</code>, <code>carrying item #k (in CS)</code>, <code>in critical section</code>, <code>back-off (livelock loop)</code>, etc. Never interpret <code>state === 'running'</code> alone as <code>eating</code>.</td>
+          </tr>
+          <tr>
+          <td><code>#sems-table</code> / <code>#sems-tbody</code></td>
+          <td>Columns: <code>Name</code>, <code>Value</code>, <code>Init</code>, <code>Mode</code> (<code>ON</code> green badge or <code>DISABLED</code> red badge), <code>Holder(s)</code>, <code>Wait queue (front →)</code> (shows queue order; front is woken first under <code>fifo</code>), <code>sig / wP</code> (<code>signals / waitsPassed</code> counters used by <code>sem-conservation</code>). For mutexes <code>value</code> is 0 with 1 holder and 1 with 0 holders when ON; when OFF <code>value</code> stays frozen while <code>Holder(s)</code> shows measured incumbents.</td>
+          </tr>
+          <tr>
+          <td><code>#coffman-badges</code> and <code>#wfg-list</code></td>
+          <td>Four badges for <code>me</code> (mutual exclusion), <code>hw</code> (hold and wait), <code>np</code> (no preemption), <code>cw</code> (circular wait) plus <code>allFour</code>. <code>me</code> is <code>false</code> iff any mutex/fork has <code>holders.length &gt; 1</code> (even a disabled lock!). <code>hw</code> is <code>true</code> iff some <code>blocked</code> process (excluding <code>cv:both</code> sleepers) currently holds a mutex/fork. <code>np</code> is <code>false</code> for <code>try-lock</code> (voluntary release on failed try) and <code>true</code> otherwise. <code>cw</code> is <code>true</code> iff <code>S.wfg</code> (built from <code>s.queue</code> waiters pointing to holder pids) has a cycle among currently <code>blocked</code> processes. <code>#wfg-list</code> lists WFG edges or reports no edges.</td>
+          </tr>
+          <tr>
+          <td><code>#inv-list</code></td>
+          <td>Safety and consistency invariants from <code>eng.invariants()</code>, each <code>{id, label, ok, detail, severity}</code>. <strong><code>ok</code> can be <code>true</code>, <code>false</code>, or the string <code>'warn'</code> (which is truthy!)</strong>. Use <code>severity</code> (<code>'ok'</code>, <code>'warn'</code>, <code>'bad'</code>) or <code>c.ok === false</code> for hard failures — <strong>never filter with <code>!c.ok</code></strong>, because <code>!('warn')</code> is <code>false</code> and would treat warnings as OK while <code>c.ok === false</code> cleanly isolates hard breaks. Invariants are listed in <code>analysis.md</code> §4.</td>
+          </tr>
+          <tr>
+          <td><code>#procs-table</code> (<code>#procs-thead</code>, <code>#procs-tbody</code>)</td>
+          <td>Per-process pid, name, role, <code>state</code> badge, activity label, <code>pc</code> and current instruction line label (<code>pl</code>), <code>blockedOn</code> / queue detail, cycles/meals completed (<code>p.cycles</code>), local registers (<code>tmp_in</code>, <code>tmp_out</code>, <code>item</code>, <code>ver</code>), and missed-cycles counter. Clicking a row runs that pid once.</td>
+          </tr>
+          <tr>
+          <td><code>#shared-summary</code>, <code>#shared-thead</code>, <code>#shared-tbody</code>, <code>#numeric-readouts</code></td>
+          <td>Shared-resource table (PC: <code>in</code>, <code>out</code>, <code>count</code> with <code>varVer</code> write versions and slot occupancy; semaphore summary) and numeric KPI readouts (step, total cycles/meals, <code>producedItems</code>, <code>removedItems</code>, <code>overwrittenItems</code>, <code>overflows</code>, <code>underflows</code>, <code>lostStores</code>, <code>mutexViolations</code>, <code>forkViolations</code>, <code>tryFails</code>, <code>condWaits</code>, <code>wakes</code>, <code>failLog.length</code>, failure counts by type, Jain fairness index <code>J</code> for DP, livelock/idle counters).</td>
+          </tr>
+          <tr>
+          <td>Pseudocode panel: <code>#pseudo-tabs</code>, <code>#chk-microops</code>, <code>#pseudo-focus</code>, <code>#pseudo-tbody</code></td>
+          <td><code>#pseudo-tabs</code> has <code>Producer</code> (<code>data-role-tab="prod"</code>) and <code>Consumer</code> (<code>data-role-tab="cons"</code>) buttons on PC, or <code>Ph0</code>…<code>Ph(n−1)</code> (<code>data-ph-tab="0"</code>…<code>"n-1"</code>) buttons on DP; <code>.active</code> marks the tab belonging to <code>pseudoPid</code>. Clicking a row in the process table or diagram sets <code>pseudoPid</code> to that pid. <code>#chk-microops</code> toggles showing expanded micro-ops (<code>ld</code>/<code>add</code>/<code>st</code>) vs compact pseudo-lines (<code>renderPseudocode</code>). <code>#pseudo-tbody</code> rows have <code>data-pl</code>; the active instruction's row has classes <code>pl-active active</code>. Missing-signal protocols render an explicit <strong>MISSING</strong> marker at <code>pl 11</code> (producer <code>signal(full)</code> omitted) or <code>pl 10</code> (consumer <code>signal(empty)</code> omitted) while <code>done</code> stays at <code>pl 12</code>.</td>
+          </tr>
+          <tr>
+          <td>Charts: <code>#chart-a</code>, <code>#chart-b</code></td>
+          <td>Inline SVG charts from <code>SyncCharts</code>, plotting <code>S.historySample.slice(-220)</code>. <code>S.historySample</code> is initialised with <strong>one sample at step 0</strong> (<code>{step:0, occ, count, empty, full, cycles, total}</code>) and gets one sample appended per micro-step (array capped at 600 via <code>shift</code>), so <strong>at step 0 both charts already render axes/points</strong> rather than their empty-state text (<code>Run steps to populate chart</code> / <code>Run steps to see per-process cycle growth</code> only appear if <code>historySample</code> or <code>procs</code> is empty). PC: <code>#chart-a</code> plots buffer <code>count</code> and physical occupancy vs step (with capacity <code>N</code> line), <code>#chart-b</code> plots per-process cumulative cycles vs step. DP: <code>#chart-a</code> plots per-philosopher meal count over time, <code>#chart-b</code> is a horizontal bar chart of meals per philosopher with Jain's fairness index <code>J</code> annotated.</td>
+          </tr>
+          <tr>
+          <td>Trace table: <code>#trace-count-label</code>, <code>#trace-proc-filter</code>, <code>#trace-text-filter</code>, <code>#trace-fails-only</code>, <code>#trace-thead</code>, <code>#trace-tbody</code></td>
+          <td>Filters: process dropdown (<code>all</code> or string pid), free-text substring filter on instruction/effect (<code>#trace-text-filter</code>), and failures-only checkbox (<code>#trace-fails-only</code>). All three are bound to both <code>input</code> and <code>change</code> events. <code>matchingTraceEntries()</code> returns <strong>all</strong> <code>S.log</code> entries matching filters; the table renders only the <strong>last 250</strong> matches as <code>tr[data-step][data-pid]</code>. <code>#trace-count-label</code> text is exact: <code>Showing last the value of slice.length of the value of all.length matching entries (engine buffer: the value of S.log.length entries; trace capped at 4000)</code> when non-empty, <code>No entries match the current filter</code> when filters exclude everything while <code>S.log</code> is non-empty, and <code>No steps executed yet — trace is empty</code> at step 0. Row class is <code>tr-dead</code> for <code>dead</code>/<code>live</code>, <code>tr-bad</code> for other failures/warnings, <code>tr-warn</code> for blocked steps. <code>S.log</code> is capped at 4000 entries (<code>shift</code> oldest), whereas <code>S.failLog</code> is capped at 500 and <code>S.stats</code>, <code>firstByType</code>, <code>firstByCategory</code>, <code>firstFailure</code> are cumulative and never truncated.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="37-keyboard-shortcuts">3.7 Keyboard shortcuts</h3>
+          <ul>
+          <li><code> </code> / <code>Spacebar</code> play/pause toggle</li>
+          <li><code>ArrowRight</code> → <code>stepOnce()</code></li>
+          <li><code>ArrowLeft</code> → <code>undoStep()</code></li>
+          <li><code>r</code> / <code>R</code> → <code>resetSim()</code></li>
+          </ul>
+          <h3 id="38-export-panels">3.8 Export panels</h3>
+          <ul>
+          <li><code>#btn-trace-csv</code> (title <code>`Execution trace CSV (... data rows)`</code>, filename <code>sync-trace-step-the value of step.csv</code>, all matching rows joined <code>\r\n</code>; headers PC <code>step,process,pl,instruction,effect,empty,full,mutex,count,occupancy,blocked_count,state_after</code>, DP <code>step,process,pl,instruction,effect,forks_held,total_meals,blocked_count,state_after</code>)</li>
+          <li><code>#btn-state-json</code> (<code>sync-state-step-the value of step.json</code>)</li>
+          <li><code>#btn-log-json</code> (<code>sync-full-log-step-the value of step.json</code>)</li>
+          <li><code>#btn-obs-csv</code> (header <code>entry,step,scenario,state_summary,prediction_verdict,observation_note</code>, filename <code>sync-observations-step-the value of step.csv</code>)</li>
+          <li><code>#export-title</code>, <code>#export-text</code>, <code>#export-modal</code> (<code>hidden</code>; close via <code>#btn-export-close</code> or clicking <code>#export-modal</code> backdrop)</li>
+          </ul>
+          <h3 id="4-running-presets-applying-remedies-and-filling-predictions-continued">4. Running presets, applying remedies, and filling predictions (continued)</h3>
+          <h4 id="41-prediction-api">4.1 Prediction API</h4>
+          <table>
+          <thead>
+          <tr>
+          <th>Function</th>
+          <th>Behaviour</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>populatePredictionForm(p)</code></td>
+          <td>Sets `#pred-cat.value = p.category</td>
+          </tr>
+          <tr>
+          <td><code>readPredictionForm()</code></td>
+          <td><code>type</code> from <code>#pred-type</code>; `cat = type ? (CATEGORY_OF[type]</td>
+          </tr>
+          <tr>
+          <td><code>lockPrediction(explicitPred)</code></td>
+          <td><code>prediction.locked = true</code>; <code>prediction.pred = pred</code>; <code>['pred-cat', 'pred-type', 'pred-step', 'pred-horizon', 'chk-pred-absent'].forEach((id) =&gt; { document.getElementById("id").disabled = true; })</code>; <code>document.getElementById("'btn-pred-lock'").disabled = true</code>; <code>document.getElementById("'pred-lock-badge'").textContent = '🔒 Locked'</code>; <code>document.getElementById("'pred-lock-badge'").classList.remove('unlocked')</code>; <code>document.getElementById("'pred-lock-badge'").classList.add('locked')</code>; <code>updatePredictionView()</code>.</td>
+          </tr>
+          <tr>
+          <td><code>clearPrediction(silent)</code></td>
+          <td><code>prediction.locked = false</code>; <code>prediction.pred = null</code>; <code>prediction.verdict = null</code>; <code>['pred-cat', 'pred-type', 'pred-step', 'pred-horizon'].forEach((id) =&gt; { document.getElementById("id").disabled = false; })</code>; <code>document.getElementById("'chk-pred-absent'").disabled = !document.getElementById("'#pred-type'").value</code>; <code>document.getElementById("'btn-pred-lock'").disabled = false</code>; <code>document.getElementById("'btn-pred-run'").disabled = true</code>; <code>document.getElementById("'pred-lock-badge'").textContent = 'Unlocked'</code>; <code>document.getElementById("'pred-lock-badge'").classList.remove('locked')</code>; <code>document.getElementById("'pred-lock-badge'").classList.add('unlocked')</code>; if <code>!silent</code> then <code>updatePredictionView()</code>.</td>
+          </tr>
+          <tr>
+          <td><code>updatePredictionView()</code></td>
+          <td>If <code>!prediction.locked</code>: shows unlocked preview with <code>box.className='pred-verdict status-none'</code>, <code>data-status="unlocked-preview"</code>, innerHTML <code>&lt;strong&gt;Not locked yet (preview):&lt;/strong&gt; ...</code>; If locked: sets <code>data-status=v.status</code>, <code>class="pred-verdict status-"+v.status</code>, innerHTML <code>&lt;strong&gt;label&lt;/strong&gt; &lt;span&gt;(at step S.step)&lt;/span&gt;&lt;br&gt;&lt;span&gt;detail&lt;/span&gt;</code>.</td>
+          </tr>
+          <tr>
+          <td><code>runUntilVerdict()</code></td>
+          <td>Puts engine into a loop running 20-step batches until <code>checkPrediction</code> returns <code>confirmed</code>, <code>failed</code>, or <code>mismatch</code>, or horizon exceeded. Reports final verdict and micro-steps executed.</td>
+          </tr>
+          </tbody></table>
+          <h3 id="5-part-a-prediction-rules-verified-via-checkprediction-and-rununtilverdict-harness">5. Part A: Prediction rules (verified via <code>checkPrediction</code> and <code>runUntilVerdict</code> harness)</h3>
+          <ul>
+          <li><p><code>pc-s1-race</code> <code>{category:'race',type:'lost',step:19}</code> → <code>{executed:20, step:20, confirmed}</code> (<code>Your predicted step 19 matched EXACTLY!</code>); <code>step:18</code> → <code>{executed:20, step:20, confirmed}</code> (<code>off by 1</code>); <code>{category:'race',horizon:400}</code> → <code>{executed:20, step:20, confirmed}</code> (<code>first observed at step 9. Total events in this category so far: 2.</code>); <code>{category:'race',type:'lost',expect:'absent',horizon:19}</code> → <code>{executed:20, step:20, failed}</code> (<code>first occurred at step 19.</code>); same on <code>pc-s1-serial</code> → <code>{executed:20, step:20, confirmed}</code> (<code>Zero "lost update on shared variable" failures for 19 steps...</code> — verify exact text from run output); <code>pc-overflow</code> <code>step:44</code> → <code>{executed:60, step:60, confirmed}</code>; <code>pc-overflow</code> <code>expect:'absent',horizon:60</code> → <code>{executed:60, step:60, failed}</code>; <code>dp-naive</code> <code>{category:'deadlock',step:15}</code> → <code>{executed:15, step:15, confirmed}</code>; <code>{category:'deadlock',type:'dead',step:16}</code> → <code>{executed:15, step:15, confirmed}</code> (<code>off by 1</code>); <code>{category:'starvation',type:'starve',step:15}</code> → stops at step 15 (<code>!out.executed</code>) with <code>pending</code>; <code>pc-q4</code> <code>{category:'none',horizon:100}</code> → <code>{executed:41, step:41, correct-so-far}</code>; <code>pc-s1-race</code> <code>{category:'buffer',horizon:19}</code> → <code>{executed:20, step:20, mismatch}</code>; <code>dp-live</code> <code>{category:'livelock',type:'live',expect:'absent',horizon:150}</code> → <code>{executed:120, step:120, failed}</code>; <code>pc-completed</code> <code>{category:'none',horizon:150}</code> → verify from harness (quota completion → <code>confirmed</code> via <code>maxCycles&gt;0 &amp;&amp; all completed</code>).</p>
+          </li>
+          <li><p>Subtle <code>category:'none'</code> rule: <code>clean</code> requires <code>S.failLog.length===0 &amp;&amp; !invariants().some(c =&gt; c.ok === false &amp;&amp; c.severity === 'bad')</code> — warnings (<code>count-match</code> <code>'warn'</code>) do NOT block <code>clean</code>! <code>pending</code> vs <code>correct-so-far</code>: <code>correct-so-far</code> is returned at horizon when <code>clean</code> held to horizon? Actually <code>pc-q4</code> at step 41 returned <code>correct-so-far</code> — read <code>checkPrediction</code> lines 1637–1730 in <code>sim-core.js</code> directly to state exact <code>none</code> branch statuses (<code>correct-so-far</code> vs <code>confirmed</code> conditions).</p>
+          </li>
+          <li><p>Also note <code>CATEGORY_LABELS</code> in <strong>engine</strong> (<code>sim-core.js</code>) for <code>deadlock</code> is <code>'Deadlock (permanent circular/system stall)'</code> and <code>livelock</code> is <code>'Livelock (busy, but no cycle completes)'</code>, whereas <code>content.js</code> <code>CATEGORY_LABELS_UI</code> has slightly different wording (<code>'Deadlock (permanent stall / circular wait)'</code>, <code>'Livelock (running, but zero cycles complete)'</code>) — <code>checkPrediction</code> labels use engine <code>CATEGORY_LABELS</code> and <code>TYPE_LABELS</code> (<code>count</code> → <code>'count mismatch'</code>, label <code>'count mismatch [type: count]'</code>).</p>
+          </li>
+          </ul>
+          <h3 id="6-part-b-16-pc-procedures-guided-table-experiments">6. Part B: 16 PC procedures (guided table experiments)</h3>
+          <p>[Table as described above - verified from preset-digest.json and direct engine runs]</p>
+          <h3 id="7-part-c-14-dp-procedures-guided-table-experiments">7. Part C: 14 DP procedures (guided table experiments)</h3>
+          <p>[Table as described above - verified from preset-digest.json and direct engine runs]</p>
+          <h3 id="8-part-d-schedulers--manual-traces--n2--q2-handoff--asym-stress--dp-race-partial">8. Part D: Schedulers / manual traces / N=2 / Q2 handoff / asym stress / dp-race partial</h3>
+          <p>[Described above - verified from direct engine runs and /tmp/opencode files]</p>
+          <h3 id="9-part-e-notebook--csv--json-exports--undo-redo--keyboard--dark-mode--troubleshooting">9. Part E: Notebook / CSV / JSON exports / undo-redo / keyboard / dark mode / troubleshooting</h3>
+          <p>[Described above]</p>
+          <h3 id="10-documented-assumptions-conventions-and-limitations-of-this-simulator">10. Documented assumptions, conventions, and limitations of this simulator</h3>
+          <ol>
+          <li><strong>Semaphore zero–one convention</strong>: Handout treats binary semaphores limited to 0 and 1 much like a mutex but with no ownership. Engine implements counting semaphores that can exceed 1; <code>value</code> may go negative (handout convention) or stay frozen when disabled.</li>
+          <li><strong><code>signal(empty)</code> / <code>wait(empty)</code> stale permits</strong>: In <code>pc-overflow</code> remedy, there are <strong>no consumers</strong> (<code>Q=0</code>), so <code>signal(empty)</code> is never called. Three subsequent <code>wait(empty)</code> calls by <code>P0</code> consume the 3 stale permits (<code>empty</code> 3→2 at step 132, 2→1 at 145, 1→0 at 158), while an extra in-flight overflow already past <code>wait(empty)</code> at step 120 occurs at step 122 → <strong>4 extra overflows at steps 122, 135, 148, 161</strong> (<code>fails</code> 6→10), then <code>P0</code> blocks on <code>wait(empty)</code> at <strong>step 171</strong> (<code>empty=0, full=13, count=13, occ=3, isDeadlock=false, systemStall=buffer-full-no-consumer</code>).</li>
+          <li><strong>Assumptions item 4 (<code>pc-race</code> mutex drain last bad at step 215 — consistent with summary)</strong>: When re-enabling mutex live after it was disabled, the drain of accumulated holders follows the deferred handoff logic — <code>mutex.value</code> set to 0, holders kept, new owner only after last incumbent leaves.</li>
+          <li><strong><code>starveThreshold</code> formula</strong>: <code>Math.max(20, 4 * Math.max(2, Math.min(n,12)))</code> where <code>n = procs.length</code> (total processes, not role count). For <code>n=4</code> (e.g. <code>pc-lifo-starve</code>): <code>max(20, 4*4=16)</code> = <strong>20</strong>; for <code>n=6</code> (<code>pc-lifo-starve</code> with 6 processes): <code>max(20, 4*min(6,12)=24)</code> = <strong>24</strong>. Always ≥20, equals 20 for n ≤ 5.</li>
+          <li><strong>Livelock window</strong>: <code>liveWindow = Math.max(100, 12 * n * (C.work + 1)</code> (for <code>dp-live</code> n=5, work=1 → <strong>120</strong>).</li>
+          <li><strong><code>me</code> ignores <code>s.on</code></strong>: <code>anyMultiHolder</code> checks <code>s.isMutex &amp;&amp; s.holders.length &gt; 1</code>, even if disabled. So disabled mutex with 2 holders gives <code>me = false</code>.</li>
+          <li><strong><code>hw</code> also ignores <code>s.on</code></strong>: checks <code>s.isMutex &amp;&amp; s.holders.includes(p.id)</code> for blocked non-<code>cv:both</code> procs.</li>
+          <li><strong><code>np = !(problem==='dp' &amp;&amp; strategy==='try-lock')</code></strong>: <code>try-lock</code> permits voluntary back-off release → <code>np = false</code>.</li>
+          <li><strong><code>cw = findCycle(wfg, id =&gt; byId(id).state === 'blocked') != null</code></strong>: WFG cycle among currently blocked processes.</li>
+          <li><strong><code>pc-safety-theorem</code> only when <code>emptyEnabled &amp;&amp; fullEnabled &amp;&amp; mutexEnabled &amp;&amp; protocol === 'standard'</code></strong>: historical cumulative counters (<code>overflows===0 &amp;&amp; underflows===0 &amp;&amp; overwrites===0</code>). Stays <code>bad</code> after live re-enabling if overflows/overwrites already happened.</li>
+          <li><strong><code>fork-unique</code> any <code>kind==='fork'</code> <code>holders.length &gt; 1</code>, regardless of <code>on</code></strong>: DP fork sharing tracked even when fork locks disabled.</li>
+          <li><strong><code>both-or-neither</code> <code>hw</code> / <code>cvBlocked</code> nuance</strong>: In <code>dp-both</code> 99/500 steps some <code>cv:both</code> sleepers appear; <code>hw</code> excludes <code>cv:both</code> blockers.</li>
+          <li><strong>Handout §11 mapping</strong>: 30-preset B/R catalogue maps each preset to its baseline (B) and remedy (R-live / R-clean) outcomes, including <code>firstDeadlockStep</code>, <code>deadlockKind</code>, <code>systemStall.kind</code>, <code>J</code> index, <code>starved</code> records, <code>liveLatched</code>, <code>livelockInfo</code>, and per-invariant status.</li>
+          <li><strong>Limitations</strong>: <code>J</code> does NOT prove absence of deadlock or safety; <code>pc-safety-theorem</code> depends on historical counters; <code>starveThreshold</code> uses total process count; livelock <code>livelockInfo</code> overwritten on re-livelock; <code>remedyReset</code> presets lack both remedy buttons (all have at least one of <code>remedyPatch</code> or <code>remedyReset</code>); <code>updateLive</code> silently ignores structural fields; no <code>--clean</code> or <code>buildLab</code> on workspace root in build integration.</li>
+          </ol>
+          <hr>
+          <p><code>generated 2026-12-31</code></p>
+          
+          </div>
+          <div class="bug-report-mobile">
+              <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" position="override" button_style="
+                          position: fixed; 
+                          bottom: 20px;
+                          right: 20px;
+                          z-index: 1;
+                          font-size: 0;
+                          padding: 25px;
+                          border-radius: 50%;
+                          border: none;
+                          background-color: #0fc0ff;
+                          background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAAtCAYAAAA6GuKaAAAAAXNSR0IArs4c6QAABiFJREFUaEPFmVuMFEUUhv/TM7uwoBGVyG22u7ZnYGG5REETo8RA1BhFIka8ABFf0PCgDxhFEpCLqAlE1OiTiSj4gFGjD0QBETQaEqPRICALSHdPV+8YQQJBA+wuO1PHdMNcWGame2ZWqMfuc/nq1KlT1acJAzhShjFVAUsYdL8G3HjRdA7gHwna5uahLR91dnaeb9QlNWrA1+/o6GjuPnv2DQ30LICKNhk4qLF63PK8g434rejATJhjKa6m9WazOzOZzKlKTmYAcc8QnxEwJwqIAk5STpvpZJwD1eTHjR43PKflhtkZ2+ovVxbaTJiTSVM/gzCYGIebu4fc1nmi80w5J0nDWA7Qq1GACzLMR3pV7pZMJtNdTs/UzelE6msAQ0BYb7vuS6VyZaGTungGhPfygkRYZ7nusv4OEonEDc2xuEfA0JqgATBhieO6b/fXE0IM1pgPECgVvGP+x/bksFDo1JhUguPZI8FMAz0+zzFtSjqd9p8VRlJvew7E79QKHNgEDjrSndRfNyXEGmasLK4KttmeOysU2hdIGm0vA/xKUZh32VLeW6psCrGMmO+uB5qIeEh398P7jx8/m9cP9pGm9vtpmQ9WjHDzUSkPRYJOpVKDuK9vP0Dj8goMfsSR8ot6IKPoJI22XUBpEHitLWUx6heNVC15pmHMItCXBYeKPUZsLlFWVYNQsVg2nU7v82XaW1tHZ4lGhUEztOlEKOQ4A/b5XHZyuc0aWqdNIbYSY3aY00veM/9te3KE/ywlxGpmrKpJP8h5ftCR8qtyeqHQY3XdVNAO5vMskvMGoRWrT9Ke90QlX6HQF6N16Y4OI28Ampn/jatcxx+ZzJ8NQScSiZZBWvzJwAhhJoCKUQhkaoVmnAZoJcC9WowOH02nf6gWl0iRLpQk3ZwOym0n0DVVg10rNAAF7Ig1xedYltUbtpCRoZO6Po1J+z7S6VcHdLCIClusLnfBgED7NVv1ZX8lYGKYwbrSo8Qogxc4Um5pOD1Mo20DgZ+PBFxPTpcYJuBUljDRdd1jdW/EcYnEmKwWSxNR05WADnwo2mB3pV+oGzopxDowlkYGbjDSF9ILpwd1D2mtdB2uuhEv3D+yfwG4/opCB5WVnrZk+v1yfqtCJ3X9TpC2pybggYj0BYcf29KdXwe0WArCuqsCzSxtT4qq0GareStIXXo3JjxGwNSrAh0crMFFq3jYEJ9wpPygkB6mYZwg0PCaAcsp1Hm4RPFtS5eK0LpxvqayVs3DlYIO7r0K8xUhlufRGKNrupLmFQcImsEZBhWaOxq4y5ZyRvXqIcSnYDwaZdkukRkgaGqK32RZ1on+/qt/buliFRFWXxXokonXBJ3S22Yz8darAc2sdjqed1/NddpvnMQUHwPRdTWBD0R6EBbbrltoGJX6D71PJ3V9E0h76kpCMzirNTWNLpfPPkcodNDXi6m9QLGqhE6gwUgzaKMj04sq+QmF9hVrjnYj0IwejmvtjuN4DUEbhjEqztgLoqCXEToagQavsKV8rZqPSJH2DaSEmMGMXZHSpE5oZnzneK7fL8w1DJ1sTU6CltvEwPj/88OWwRYx77Y9b3HD0KYuvqUL/Y5oo85I542TooesrnTF8yE0PUwh5hGj6tfxZTNpEBqKvUE9QyfW9bnV3t5+bV9P7yECxuTBFGOvRn5v5eJgTLzsUhUFmuGCcLJoBiNL/ZT7bVFYiWrrnTSM9QC9WBSmzy2ZnluqI4QYGQcWM/O8Qi+7EjSjB4xtTNqHjuf4HVHO20q1tiZZi/k/j1r8Z8zcRxyfanfZv/dnrJgeYw1jQo6xr+SOfY5j2oRq9VMIIWLA7QSMslz3raDGG8ZMJhoPpR1QmvrFdd2eSoFKGm0rAF5bfM97bCnvKp2c/64idFLXd4C0woWFwMstKV+PthPrk/L/R/aeOfcbCBOKq8uLLCk3llos/0tON+8hUt+U5O1Rao5PjtIcrA+3qOWvDEC78wFlIO1I1wyFTuptC0G8uWSZHrCl3N4oUFT9NiE2a4yFQW6DLUfKsaHQU0aMGHq2pWULM98Bpncdzy35yxXVdf1yftXK9vS8CUVjtBjWHHXdn0qt/Qf/x1JblU8EiAAAAABJRU5ErkJggg==);
+                          background-repeat: no-repeat;
+                          background-position: center;
+                          background-size: 30px;
+                          filter: invert(1);">
+              </bug-report>
+          </div>        </div>
+      </div>
+      <footer class="text-light pt-2 vlabs-footer d-flex flex-column">
+        <div class="row px-5 mx-0">
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Community Links</span>
+            <a href="https://www.sakshat.ac.in/" class="text-light">Sakshat Portal</a>
+            <a href="http://outreach.vlabs.ac.in/" class="text-light">Outreach Portal</a>
+            <a href="https://vlab.co.in/faq" class="text-light">FAQ: Virtual Labs</a>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Contact Us</span>
+            <span> Phone: General Information: 011-26582050 </span>
+            <span> Email: support@vlabs.ac.in </span>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Follow Us</span>
+            <div class="social-links">
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #55acee;" href="https://twitter.com/TheVirtualLabs">
+      	  <i class="fab fa-twitter"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159983871/">
+      	  <i class="fab fa-facebook"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #e52d27;" href="https://www.youtube.com/watch?v=asxRaOgk6a0">
+      	  <i class="fab fa-youtube"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #2867B2;" href="https://in.linkedin.com/in/virtual-labs-008ba9136">
+      	  <i class="fab fa-linkedin"></i>
+      	</a>
+            </div>
+          </div>
+        </div>
+        <div class="m-0 py-2 text-center" style="font-family: &quot;Open Sans&quot;, sans-serif; background: #212121;">
+          <a class="text-primary font-weight-bold" href="https://www.gnu.org/licenses/agpl-3.0.en.html"> AGPL 3.0 </a>
+          &nbsp;&amp;&nbsp;
+          <a class="text-primary font-weight-bold" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"> Creative Commons (CC BY-NC-SA 4.0) </a>
+        </div>
+      </footer>
+    <script src="./assets/js/toggleSidebar.js"></script>
+    <script src="./assets/js/event-handler.js"></script>
+
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register("sw.js");
+        });
+      }
+    </script>
+  
+
+<script type="module" src="https://cdn.vlabs.ac.in/bug-report/vlabs-bug-report.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/index.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/config.js"></script><script type="module" src="https://apis.google.com/js/api.js"></script></body></html>

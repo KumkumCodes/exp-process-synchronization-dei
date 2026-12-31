@@ -1,0 +1,1034 @@
+<!DOCTYPE html><html lang="en"><head>
+      <!--Google Tag Manager-->
+      <script class="gtm">
+        var dataLayer = [{
+        'labName': 'Virtual Lab',
+        'discipline': 'Test',
+        'college': 'DLBG',
+        'phase': 'Testing',
+        'expName': 'PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS',
+        'expShortName': 'process-synchronization'
+        }];
+    
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&amp;l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-5NMQ9NQ');
+      </script>
+      <!--End Google Tag Manager-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    
+    	<meta name="experiment-short-name" content="process-synchronization">
+    	<meta name="developer-institute" content="DLBG">
+    	<meta name="learning-unit" content="Process Synchronization">
+    	<meta name="task-name" content="Analysis">
+    
+    <!-- For iPhone -->
+    <meta name="msapplication-TileColor" content="#4076e0">
+    <!-- Chrome, Firefox OS and Opera -->
+    <meta name="theme-color" content="#4076e0">
+    <!-- Windows Phone -->
+    <meta name="msapplication-navbutton-color" content="#4076e0">
+    <title>Virtual Labs</title>
+    <link rel="shortcut icon" href="./assets/images/favicon.ico">
+    <link rel="stylesheet" href="./assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/4.0.0/github-markdown.min.css" integrity="sha512-Oy18vBnbSJkXTndr2n6lDMO5NN31UljR8e/ICzVPrGpSud4Gkckb8yUpqhKuUNoE+o9gAb4O/rAxxw1ojyUVzg==" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&amp;family=Raleway&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="./assets/css/github-markdown.min.css">
+    <link rel="stylesheet" href="./assets/css/vlabs-style.css">
+    <link rel="stylesheet" href="./assets/css/toast.css">
+    <link rel="stylesheet" href="./assets/katex_assets/katex.min.css">
+    
+    <script src="./assets/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js" integrity="sha384-q2kxQ16AaE6UbzuKqyBE9/u/KzioAlnx2maXQHiDX9d4/zp8Ok3f+M7DPm+Ib6IU" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.min.js" integrity="sha384-pQQkAEnwaBkjpqZ8RU1fF1AKtTcHJwFl3pblpTlHXybJjHpMYo79HY3hIi4NKxyj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      h1 {
+      font-size: 1.8rem;
+      }
+      h2 {
+      font-size: 1.4rem;
+      }
+      h3 {
+      font-size: 1.2rem;
+      }
+
+      h2, h3 {
+      font-weight: 800;
+      }
+    </style>
+    
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"></head>
+  <body class="p-0 container-fluid vlabs-page d-flex flex-column justify-content-between">
+      <!--Google Tag Manager (noscript)-->
+      <noscript class="gtm">
+        <iframe height="0" src="https://www.googletagmanager.com/ns.html?id=GTM-5NMQ9NQ" style="display:none;visibility:hidden" width="0">
+        </iframe>
+      </noscript>
+      <!--End Google Tag Manager (noscript)-->
+  
+      <header class="vlabs-header sticky-top bg-white">
+        <nav class="p-0 navbar navbar-light d-flex align-items-stretch">
+          
+          <button class="navbar-toggler px-4" type="button" onclick="toggle()">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+      
+          <div class="d-flex justify-content-center">        
+            <a href="https://vlab.co.in" class="navbar-brand">
+              <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+            </a>
+          </div>
+          
+          <div id="headerNavbar" class="d-none border-top flex-grow-1 d-lg-flex align-items-center justify-content-end">
+            <div class="svc-rating-display">
+                <rating-display spreadsheetid="1x12nhpp0QvnsA6x-O1sV4IA9SAbfVsq_wiexWkutOmU" sheetname="Experiment-Database" columnname="Experiment Short Name" columnvalue="process-synchronization" imagesdirectory="/plugins/svc-rating/images/">
+                </rating-display>
+            </div>      <div class="svc-rating-submit">
+                <rating-submit title="Rate" this="" experiment="">
+                </rating-submit>
+            </div>      <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" button_style="border: none; color: #fff; background-color: #288ec8; text-align: center; font-size: 1.05rem; border-radius: 1em;padding: 0.6em 1.2em; margin: 0 10px" position="override" custom_button_class="v-button"></bug-report>
+          </div>
+        </nav>
+      </header>
+      <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main">
+        <div class="row d-flex justify-content-between">
+          <div class="flex-column">
+          <div class="row py-4 px-4 breadcrumbs">
+          	<div class="title is-4 tools">Tools</div>
+          	<span class="mx-2">
+          		<i aria-hidden="true" class="fa fa-angle-right"></i>
+          	</span>
+          </div>
+          </div>
+        </div>
+        <div class="row flex-grow-1 d-flex flex-nowrap flex-column flex-lg-row">
+          <div class="modal fade popupmenu" id="popupMenu" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="exampleModalLabel">
+                              <a href="https://vlab.co.in" class="navbar-brand">
+                                  <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+                              </a>
+                          </h5>
+                          <button type="button" class="btn-close align-self-center" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body nav-menu">
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="index.html" class="p-2 ">
+                                      Aim
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="theory.html" class="p-2 ">
+                                      Theory
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="pretest.html" class="p-2 ">
+                                      Pretest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="procedure.html" class="p-2 ">
+                                      Procedure
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="simulation.html" class="p-2 ">
+                                      Simulation
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="analysis.html" class="p-2  current-item ">
+                                      Analysis
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="applications.html" class="p-2 ">
+                                      Applications
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="exercises.html" class="p-2 ">
+                                      Exercises
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Assessment
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="references.html" class="p-2 ">
+                                      References
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="contributors.html" class="p-2 ">
+                                      Contributors
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="feedback.html" class="p-2 ">
+                                      Feedback
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="nav flex-column sidebar nav-menu flex-shrink-0 px-lg-4 align-items-center align-items-lg-start hidden d-none d-lg-flex" id="menu">
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="index.html" class="p-2 ">
+                        Aim
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="theory.html" class="p-2 ">
+                        Theory
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="pretest.html" class="p-2 ">
+                        Pretest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="procedure.html" class="p-2 ">
+                        Procedure
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="simulation.html" class="p-2 ">
+                        Simulation
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="analysis.html" class="p-2  current-item ">
+                        Analysis
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="applications.html" class="p-2 ">
+                        Applications
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="exercises.html" class="p-2 ">
+                        Exercises
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Assessment
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="references.html" class="p-2 ">
+                        References
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="contributors.html" class="p-2 ">
+                        Contributors
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="feedback.html" class="p-2 ">
+                        Feedback
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+          </div>          <div class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+            <div class="text-center fix-spacing">
+              <h2 id="process-synchronization-bounded-buffer-and-dining-philosophers">Process Synchronization: Bounded Buffer and Dining Philosophers</h2>
+          
+            </div>
+              <h1 id="analysis">Analysis</h1>
+          <h2 id="safety-vs-liveness">Safety vs Liveness</h2>
+          <p><strong>Safety</strong> is the property that "nothing bad ever happens" during execution. In the VLab simulator, safety is checked via a suite of invariants that must hold in every reachable state. These invariants cover:</p>
+          <ul>
+          <li><strong>Mutual exclusion</strong>: no two processes may hold the critical section simultaneously (checked via <code>mutex-owner</code> invariant for enabled mutexes/fork locks, and <code>fork-unique</code> for DP fork sharing).</li>
+          <li><strong>Buffer bounds</strong>: physical occupancy must always stay in <code>[0, N]</code> (checked via <code>buf-bounds</code> invariant for PC).</li>
+          <li><strong>Item ledger conservation</strong>: <code>initialItems + producedItems − removedItems − overwrittenItems = occupancy</code> (checked via <code>item-ledger</code> invariant for PC).</li>
+          <li><strong>Count consistency</strong>: <code>count = physical occupancy</code> outside a protected critical section (checked via <code>count-match</code> invariant for PC; returns <code>'warn'</code> iff a process is mid-update inside the mutex CS, else <code>false</code> for a genuine mismatch).</li>
+          <li><strong>Fork neighbourhood</strong>: held forks must be a subset of <code>{L, R}</code> for each philosopher (checked via <code>fork-neighbour</code> invariant for DP).</li>
+          <li><strong>Fork uniqueness</strong>: each fork has at most 1 holder, regardless of whether fork locks are enabled (checked via <code>fork-unique</code> invariant for DP; <code>holders.length &gt; 1</code> regardless of <code>on</code> state).</li>
+          </ul>
+          <p><strong>Liveness</strong> is the property that "something good eventually happens" — i.e., some process completes a cycle/meal, and the system makes progress. Liveness properties checked in the VLab include:</p>
+          <ul>
+          <li><strong>Deadlock-freedom</strong>: no circular wait cycle exists among permanently blocked processes, and the maximal permanently-blocked set <code>D</code> has no member that can never escape (checked via <code>S.isDeadlock</code> and <code>S.deadlockKind</code> — <code>'circular'</code> for WFG cycles, <code>'no-progress-stall'</code> for maximal-blocked-set stalls).</li>
+          <li><strong>Livelock detection</strong>: if runnable processes keep executing but no cycle completes for a sustained window, <code>S.livelockInfo</code> is set and a <code>live</code> failure is logged (checked via <code>S.live</code> and <code>S.livelockInfo</code>).</li>
+          <li><strong>Starvation detection</strong>: if a process completes fewer cycles than <code>starveThreshold = Math.max(20, 4 * Math.max(2, Math.min(n,12)))</code> while other processes make progress within the window <code>Math.max(60, 8 * work * n)</code>, <code>S.starvationOngoing</code> is set and a <code>starve</code> failure is logged (checked via <code>S.starvationOngoing</code> and <code>S.starved</code> records with <code>firstStep</code> and <code>recoveredStep</code>).</li>
+          <li><strong>System stall</strong>: if all producers block on <code>empty</code> after filling the buffer with no active consumer (<code>systemStall.kind = 'buffer-full-no-consumer'</code>) or all consumers block on <code>full</code> after producers finished with no active producer (<code>systemStall.kind = 'buffer-empty-no-producer'</code>), the system is in expected capacity blocking — <code>isDeadlock = false</code> but progress is impossible without a role change (checked via <code>S.systemStall</code>).</li>
+          </ul>
+          <p>The distinguishing feature: <strong>safety invariants are state checks that must hold at every step</strong>; <strong>liveness properties are event patterns that may be detected and logged but do not necessarily prevent the system from continuing</strong>. A system can be in <code>isDeadlock = true</code> (no progress possible) or <code>isDeadlock = false, systemStall.kind ≠ null</code> (expected blocking) or <code>isDeadlock = false, live = true</code> (livelock, system makes some progress but no cycle completes).</p>
+          <h3 id="safety-vs-liveness-key-distinctions">Safety vs Liveness: Key Distinctions</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Property</th>
+          <th>When True</th>
+          <th>Counterexample</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>isDeadlock = true</code></td>
+          <td><code>S.deadlockInfo</code> non-null, <code>S.stalledIds</code> all permanently blocked</td>
+          <td><code>pc-dead</code> at step 6: <code>circular</code> deadlock, <code>deadlockKind = 'circular'</code></td>
+          </tr>
+          <tr>
+          <td><code>isDeadlock = false, systemStall.kind ≠ null</code></td>
+          <td>Expected capacity blocking, NOT a protocol bug</td>
+          <td><code>pc-underflow</code> at step 93: <code>systemStall.kind = 'buffer-empty-no-producer'</code>, <code>isDeadlock = false</code></td>
+          </tr>
+          <tr>
+          <td><code>isDeadlock = false, live = true</code></td>
+          <td>Livelock: processes run but no cycle completes</td>
+          <td><code>dp-live</code> at step 120: <code>live = true</code>, <code>liveLatched = true</code>, <code>isDeadlock = false</code></td>
+          </tr>
+          <tr>
+          <td><code>invariants().some(c =&gt; c.ok === false &amp;&amp; c.severity === 'bad')</code></td>
+          <td>Hard safety violation</td>
+          <td><code>pc-race</code> with <code>mutexEnabled: false</code>: <code>mutex-owner</code> invariant <code>ok = false</code>, <code>severity = 'bad'</code></td>
+          </tr>
+          </tbody></table>
+          <h2 id="coffman-invariant-analysis-me-hw-np-cw">Coffman Invariant Analysis (<code>me</code>, <code>hw</code>, <code>np</code>, <code>cw</code>)</h2>
+          <p>The engine computes four Coffman conditions after every micro-step via <code>_updateAnalysis()</code>:</p>
+          <ul>
+          <li><strong><code>me</code></strong> (mutual exclusion): <code>false</code> iff any <code>isMutex</code> semaphore/fork has <code>holders.length &gt; 1</code> — <strong>ignores <code>s.on</code></strong>, so a disabled lock with 2 holders still gives <code>me = false</code>.</li>
+          <li><strong><code>hw</code></strong> (hold and wait): <code>true</code> iff some <code>blocked</code> process (<code>blockedOn !== 'cv:both'</code>) currently holds a mutex/fork.</li>
+          <li><strong><code>np</code></strong> (no preemption): <code>false</code> iff DP <code>strategy === 'try-lock'</code> (voluntary back-off release); <code>true</code> otherwise.</li>
+          <li><strong><code>cw</code></strong> (circular wait): <code>true</code> iff <code>S.wfg</code> (wait-for graph) has a directed cycle whose vertices all have <code>state === 'blocked'</code>.</li>
+          </ul>
+          <p>The exact <code>S.wfg</code> edge rules (<code>_updateAnalysis</code>, ~1238–1268) are:</p>
+          <ol>
+          <li>For each <code>blocked</code> process <code>p</code>, if <code>p.blockedOn === 'cv:both'</code>, add edges to every other non-completed process currently holding any fork (<code>kind === 'fork'</code> in <code>holders</code>).</li>
+          <li>Else let <code>s = S.sems[p.blockedOn]</code> — if <code>s.isMutex &amp;&amp; s.holders.length &gt; 0</code>, add edges to all holders <code>h</code> with <code>h !== p.id</code>.</li>
+          <li>Otherwise (counting semaphore or holderless mutex), add edges to <strong>every non-completed process <code>q</code> (<code>q.id !== p.id</code>) that is not itself blocked on the same semaphore <code>s.name</code> and whose <code>prog</code> contains a <code>signal</code> instruction for <code>s.name</code></strong>.</li>
+          </ol>
+          <p><strong>Coffman bit patterns and their meanings</strong>:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Pattern</th>
+          <th>me</th>
+          <th>hw</th>
+          <th>np</th>
+          <th>cw</th>
+          <th>Interpretation</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>1111</code></td>
+          <td>false/true</td>
+          <td>true/false</td>
+          <td>true/false</td>
+          <td>true</td>
+          <td>All four hold → circular deadlock (e.g. <code>dp-naive</code>, <code>pc-dead</code>, <code>pc-order-full-trap</code>, <code>dp-waiter-room-off</code>)</td>
+          </tr>
+          <tr>
+          <td><code>1110</code></td>
+          <td>true</td>
+          <td>true</td>
+          <td>true</td>
+          <td>false</td>
+          <td>Three hold, no cycle — transient non-deadlock states (e.g. <code>dp-both</code> 99/500 steps, <code>dp-waiter</code>/<code>dp-asym</code> step 800)</td>
+          </tr>
+          <tr>
+          <td><code>1010</code></td>
+          <td>false</td>
+          <td>false</td>
+          <td>true</td>
+          <td>false</td>
+          <td><code>me = false</code> (some lock shared), <code>hw = false</code> (no holder blocks on CV), <code>np = true</code> (not try-lock), <code>cw = false</code> — no-progress stall without circular wait (e.g. <code>pc-nosignal-full</code>, <code>pc-nosignal-empty</code>; <code>dp-race</code> before deadlock at step 25)</td>
+          </tr>
+          <tr>
+          <td><code>1000</code></td>
+          <td>true</td>
+          <td>false</td>
+          <td>false</td>
+          <td>false</td>
+          <td><code>me = true</code> (all locks exclusive), <code>hw = false</code>, <code>np = false</code> (try-lock), <code>cw = false</code> — livelock domain (e.g. <code>dp-live</code>)</td>
+          </tr>
+          </tbody></table>
+          <h3 id="counterexamples-by-coffman-pattern">Counterexamples by Coffman Pattern</h3>
+          <ul>
+          <li><strong><code>1111</code></strong> (circular deadlock): <code>dp-naive</code> from step 0, <code>pc-dead</code> from step 0, <code>pc-order-full-trap</code> from step 0, <code>dp-waiter-room-off</code> from step 0. All have a circular wait cycle among all 5 philosophers/producers-consumers.</li>
+          <li><strong><code>1110</code></strong> (three-of-four Coffman, no cycle): <code>dp-both</code> runs 99 out of 500 steps with <code>me=true, hw=true, np=true, cw=false</code> — three conditions hold but no circular wait because the WFG is acyclic. <code>dp-waiter</code> and <code>dp-asym</code> similarly show transient patterns at early steps where three Coffman conditions are met but a cycle has not yet formed.</li>
+          <li><strong><code>1010</code></strong> (no mutual exclusion via shared lock, no hold-and-wait cycle): <code>pc-nosignal-full</code> — <code>P0</code> waits on <code>empty</code>, <code>C0</code> waits on <code>full</code>, <code>me = false</code> (both hold mutex-like state but it's disabled), <code>hw = false</code> (no blocked process holds a lock), <code>cw = false</code> (WFG is <code>P0 → C0</code>, acyclic since <code>C0</code> can signal <code>full</code> but <code>P0</code> cannot signal <code>full</code> in this protocol). <code>pc-nosignal-empty</code> — only <code>C0 → P0</code> edge, <code>cw = false</code>.</li>
+          <li><strong><code>1000</code></strong> (only mutual exclusion present): <code>dp-live</code> — livelock where philosophers repeatedly try-lock and back off; <code>me = true</code> (each fork has ≤1 holder at any moment), <code>hw = false</code> (no blocked philosopher holds a fork while waiting on another in the <code>try-lock</code> sense), <code>np = false</code> (try-lock strategy), <code>cw = false</code> (no WFG cycle since <code>try-lock</code> never sleeps while holding nothing).</li>
+          </ul>
+          <h2 id="jains-fairness-index">Jain's Fairness Index</h2>
+          <p>Jain's index is computed as:</p>
+          <pre><code>J = (Σᵢ xᵢ)² / (n · Σᵢ xᵢ²)
+          </code></pre>
+          <p>where <code>xᵢ</code> are per-process cycle counts and <code>n</code> is the number of processes. Engine code:</p>
+          <pre><code class="language-js">fairnessIndex() {
+            const xs = this.state.procs.map((p) =&gt; p.cycles);
+            const sum = xs.reduce((a, b) =&gt; a + b, 0);
+            if (sum === 0) return 1;
+            const sq = xs.reduce((a, b) =&gt; a + b * b, 0);
+            return sq === 0 ? 0 : (sum * sum) / (xs.length * sq);
+          }
+          </code></pre>
+          <p><strong>Convention</strong>: <code>J = 1</code> when <code>Σx = 0</code> (no process has completed any cycle). <code>J = 1</code> also when all processes have equal cycles. <code>J &lt; 1</code> when cycles are unevenly distributed.</p>
+          <p><strong>Important</strong>: <code>J</code> does <strong>not</strong> prove absence of deadlock or safety. <code>pc-s1-race</code> with <code>cyc=[0,0]</code> has <code>J=1</code> but is far from safe/deadlock-free. <code>pc-nosignal-full</code> with <code>cyc=[2,0]</code> has <code>J=0.5</code> but is deadlocked (<code>isDeadlock = true</code>). Fairness and safety are orthogonal properties.</p>
+          <h3 id="comparative-b--r-live--r-clean-tables">Comparative B / R-live / R-clean Tables</h3>
+          <p>The following tables use verified numbers from <code>preset-digest.json</code> and direct engine runs. <strong>B</strong> = baseline run from step 0 via <code>Sc.runScenarioScript(eng, sc)</code>. <strong>R-live</strong> = live remedy patch applied at baseline end step, then <code>eng.run(300, {recordHistory: false})</code> from that step. <strong>R-clean</strong> = <code>remedyReset</code> clean reset from step 0, then <code>eng.run(300, {recordHistory: true})</code>.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Preset</th>
+          <th>B step</th>
+          <th>B fails</th>
+          <th>B cyc</th>
+          <th>R-live step</th>
+          <th>R-live fails</th>
+          <th>R-live cyc</th>
+          <th>R-clean step</th>
+          <th>R-clean fails</th>
+          <th>R-clean cyc</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>pc-ok</code></td>
+          <td>400</td>
+          <td>0</td>
+          <td>[7,7,7,6]</td>
+          <td>700</td>
+          <td>0</td>
+          <td>[13,12,12,12]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[4,4,4,10]</td>
+          </tr>
+          <tr>
+          <td><code>pc-race</code></td>
+          <td>200</td>
+          <td>21</td>
+          <td>[9,9,9,9]</td>
+          <td>500</td>
+          <td>21</td>
+          <td>[10,9,9,9]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-11-2prod</code></td>
+          <td>56</td>
+          <td>8</td>
+          <td>[2,2]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>56</td>
+          <td>0</td>
+          <td>[2,2]</td>
+          </tr>
+          <tr>
+          <td><code>pc-s1-race</code></td>
+          <td>19</td>
+          <td>2</td>
+          <td>[4,5]</td>
+          <td>319</td>
+          <td>2</td>
+          <td>[12,11]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-s1-serial</code></td>
+          <td>19</td>
+          <td>1</td>
+          <td>[5,5]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-buf</code></td>
+          <td>300</td>
+          <td>11</td>
+          <td>[6,5,5,6]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[4,4,4,10]</td>
+          </tr>
+          <tr>
+          <td><code>pc-overflow</code></td>
+          <td>120</td>
+          <td>6</td>
+          <td>[9]</td>
+          <td>171</td>
+          <td>10</td>
+          <td>[3 at steps 122,135,148,161]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[4,4,4,10]</td>
+          </tr>
+          <tr>
+          <td><code>pc-underflow</code></td>
+          <td>80</td>
+          <td>7</td>
+          <td>[-6]</td>
+          <td>93</td>
+          <td>7</td>
+          <td>[-7]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[4,4,4,10]</td>
+          </tr>
+          <tr>
+          <td><code>pc-q4</code></td>
+          <td>41</td>
+          <td>0</td>
+          <td>[3]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-dead</code></td>
+          <td>6</td>
+          <td>0</td>
+          <td>[0,2,6]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[6,6,10]</td>
+          </tr>
+          <tr>
+          <td><code>pc-order-full-trap</code></td>
+          <td>4</td>
+          <td>0</td>
+          <td>[2,2]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-nosignal-full</code></td>
+          <td>27</td>
+          <td>0</td>
+          <td>[2,0]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-nosignal-empty</code></td>
+          <td>53</td>
+          <td>0</td>
+          <td>[2,2]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>pc-starve</code></td>
+          <td>300</td>
+          <td>1</td>
+          <td>[6,6,0,10]</td>
+          <td>600</td>
+          <td>1</td>
+          <td>[12,11,6,16]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>pc-lifo-starve</code></td>
+          <td>500</td>
+          <td>3</td>
+          <td>[0,8,11,0,0,18]</td>
+          <td>800</td>
+          <td>4 (P1 extra starve at 516)</td>
+          <td>[3,10,13,2,2,30]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>pc-completed</code></td>
+          <td>78</td>
+          <td>0</td>
+          <td>[3,3]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[11,11]</td>
+          </tr>
+          <tr>
+          <td><code>dp-naive</code></td>
+          <td>15</td>
+          <td>0</td>
+          <td>[0,0,0,0,0]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[8,8,9,9,7]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[8,8,9,9,7]</td>
+          </tr>
+          <tr>
+          <td><code>dp-race</code></td>
+          <td>200</td>
+          <td>20</td>
+          <td>[3,3,3,3,3]</td>
+          <td>245 (first deadlock)</td>
+          <td>21 (1 dead after 200)</td>
+          <td>[4,3,3,3,3]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[8,8,9,9,7]</td>
+          </tr>
+          <tr>
+          <td><code>dp-live</code></td>
+          <td>200</td>
+          <td>1 (live)</td>
+          <td>[0,0,0,0,0]</td>
+          <td>500</td>
+          <td>1 (live latched)</td>
+          <td>[5,4,4,3,2]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-live-scripted</code></td>
+          <td>script end 780</td>
+          <td>1</td>
+          <td>[7,8,6,9,7]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-starve</code></td>
+          <td>300</td>
+          <td>1 (starve@154)</td>
+          <td>[10,11,0,10,10]</td>
+          <td>600</td>
+          <td>1 (starve recovered at 326)</td>
+          <td>[19,19,8,19,18]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-starve-both-intrinsic</code></td>
+          <td>350</td>
+          <td>2 (starve@249)</td>
+          <td>[15,0,7,6,0]</td>
+          <td>650</td>
+          <td>2 (recovered at 369,377)</td>
+          <td>[19,5,12,11,5]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-starve-recovery-script</code></td>
+          <td>script end 950</td>
+          <td>2</td>
+          <td>[24,10,16,16,9]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-left-cycle-free-hier</code></td>
+          <td>120</td>
+          <td>0</td>
+          <td>[3,3,3,4,2]</td>
+          <td>420</td>
+          <td>0</td>
+          <td>[11,12,12,12,11]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-hier</code></td>
+          <td>500</td>
+          <td>0</td>
+          <td>[11,12,14,19,13]</td>
+          <td>800</td>
+          <td>0</td>
+          <td>[20,21,22,28,21]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-waiter</code></td>
+          <td>500</td>
+          <td>0</td>
+          <td>[9,11,13,10,10]</td>
+          <td>800</td>
+          <td>0</td>
+          <td>[15,17,20,16,18]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-both</code></td>
+          <td>500</td>
+          <td>0</td>
+          <td>[7,7,7,7,7]</td>
+          <td>800</td>
+          <td>0</td>
+          <td>[11,11,11,11,10]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-asym</code></td>
+          <td>500</td>
+          <td>0</td>
+          <td>[11,13,14,15,16]</td>
+          <td>800</td>
+          <td>0</td>
+          <td>[20,22,23,23,24]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          <tr>
+          <td><code>dp-waiter-room-off</code></td>
+          <td>20</td>
+          <td>0 (deadlock at 20)</td>
+          <td>[0,0,0,0,0]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[6,6,6,7,6]</td>
+          <td>300</td>
+          <td>0</td>
+          <td>[6,6,6,7,6]</td>
+          </tr>
+          <tr>
+          <td><code>dp-n2-asym-posttest</code></td>
+          <td>400</td>
+          <td>0</td>
+          <td>[8,10,13,14,9]</td>
+          <td>700 (live +300)</td>
+          <td>0</td>
+          <td>[17,19,22,23,17]</td>
+          <td>N/A</td>
+          <td>—</td>
+          <td>—</td>
+          </tr>
+          </tbody></table>
+          <p><strong>Key observations from the comparative tables</strong>:</p>
+          <ul>
+          <li><code>R-clean</code> almost always achieves 0 failures in 300 steps from a fresh reset, confirming that the baseline <code>fails</code> count is driven by the initial protocol configuration, not by any transient state.</li>
+          <li><code>R-live</code> preserves the baseline failure count in <code>pc-race</code> (21 stays 21) and <code>pc-s1-race</code> (2 stays 2) because the live mutex re-enable happens after the initial bad interleaving has already occurred — <strong>non-retroactive</strong>: the remedy applies at the current step and does not undo past steps.</li>
+          <li><code>pc-overflow</code> R-live: 6 baseline failures + 4 extra overflows at steps 122, 135, 148, 161 (total 10 at step 171) because <code>P0</code> had already overflowed past <code>wait(empty)</code> at step 120 before the live <code>emptyEnabled: true</code> remedy takes effect.</li>
+          <li><code>pc-underflow</code> R-live: baseline 7 failures unchanged because <code>fullEnabled: true</code> at step 80 does not retroactively fix underflows that already occurred at steps ≤ 80; the run stops at step 93 with <code>count</code> going from −6 to −7 (one extra in-flight <code>st(count)</code> completes without a new <code>get</code>).</li>
+          <li><code>dp-waiter-room-off</code> negative control: <code>eng.run(200, {recordHistory: false})</code> with <code>roomEnabled: true</code> at step 20 executes <strong>0 further micro-steps</strong> (<code>executed === 0</code>, <code>S.step</code> stays 20) because all philosophers are already permanently blocked in a circular wait — the live toggle has no runnable effect.</li>
+          <li><code>dp-race</code> locks-on-at-21: after live <code>locksEnabled: true</code> at step 21, <code>fork-unique</code> invariant turns green from step 210 onward and no new <code>fork-race</code> failures occur, but the naive hold-and-wait deadlock at step 245 (one <code>dead</code> event, <code>fails</code> 20→21) is unavoidable without also changing strategy.</li>
+          <li><code>dp-hier</code> / <code>dp-both</code> R-live: 800-step runs with <code>J</code> index confirmed consistent across baselines and remedies.</li>
+          <li><code>dp-naive</code> R-clean: meals <code>[8,8,9,9,7]</code> (41 total) with <code>J=0.9917</code>, confirming that the hierarchical strategy distributes meals more evenly than naive.</li>
+          </ul>
+          <h3 id="both-or-neither-hw--cvblocked-nuance"><code>both-or-neither</code> <code>hw</code> / <code>cvBlocked</code> Nuance</h3>
+          <p>In <code>dp-both</code> (strategy <code>both-or-neither</code>, <code>fairness: fifo</code>), after ~99 steps out of 500, <code>cvBlocked</code> (condition variable sleepers in <code>both_cv</code> queue) may become non-empty. The <code>hw</code> (hold-and-wait) invariant <strong>excludes</strong> <code>cv:both</code> sleepers — <code>hw</code> only considers <code>blocked</code> processes with <code>blockedOn !== 'cv:both'</code> that hold a mutex/fork. This nuance means:</p>
+          <ul>
+          <li><code>dp-both</code> can show <code>me=true, hw=false, cw=false</code> even when <code>cvBlocked</code> is non-empty, because the CV sleepers are not counted in <code>hw</code>.</li>
+          <li>The <code>1110</code> Coffman pattern observed in <code>dp-both</code> 99/500 steps reflects <code>me=true</code> (some fork shared), <code>hw=false</code> (no blocked non-CV-process holds a lock), <code>np=true</code> (not try-lock), <code>cw=false</code> (no WFG cycle among blocked processes — CV sleepers are excluded from <code>hw</code>, so they don't create false cycle edges).</li>
+          </ul>
+          <h3 id="limitations-of-the-simulator">Limitations of the Simulator</h3>
+          <ol>
+          <li><strong><code>J</code> does NOT prove absence of deadlock or safety</strong>. <code>J=1</code> can occur in deadlocked systems (<code>pc-s1-race</code> <code>cyc=[0,0]</code>); <code>J&lt;1</code> can occur in safe systems with uneven but valid scheduling.</li>
+          <li><strong><code>pc-safety-theorem</code> depends on historical counters</strong>. Once <code>overflows &gt; 0</code> or <code>overwrites &gt; 0</code> or <code>underflows &gt; 0</code> have been logged, the invariant stays <code>bad</code> even if live re-enabling of mutexes later prevents new occurrences. The counters are cumulative.</li>
+          <li><strong><code>starveThreshold</code> uses total process count <code>procs.length</code></strong>, not role count. For <code>n=5</code> DP: <code>max(20, 4*min(5,12)) = 20</code>; for <code>n=6</code> (e.g. <code>pc-lifo-starve</code> with 6 processes): <code>max(20, 4*min(6,12)) = 24</code>.</li>
+          <li><strong>Livelock <code>livelockInfo</code> overwritten on re-livelock</strong>. If the system recovers from livelock and later enters another livelock phase, <code>S.livelockInfo</code> is replaced (the <code>firstStep</code>, <code>window</code>, and <code>tryFails</code> reflect the most recent livelock episode, not a cumulative history).</li>
+          <li><strong><code>remedyReset</code> presets lack both remedy buttons</strong>. Every preset has at least one of <code>remedyPatch</code> or <code>remedyReset</code>; none lack both. Presets without <code>remedyReset</code> (<code>pc-race</code>, <code>pc-buf</code>, <code>pc-overflow</code>, <code>pc-underflow</code>, <code>pc-q4</code>, <code>dp-naive</code>, <code>dp-race</code>, <code>dp-live</code>, <code>dp-live-scripted</code>, <code>dp-starve</code>, <code>dp-starve-both-intrinsic</code>, <code>dp-hier</code>, <code>dp-waiter</code>, <code>dp-both</code>, <code>dp-asym</code>) have <code>remedyPatch</code> only. Presets without <code>remedyPatch</code> (<code>pc-11-2prod</code>, <code>pc-s1-serial</code>, <code>pc-dead</code>, <code>pc-order-full-trap</code>, <code>pc-nosignal-full</code>, <code>pc-nosignal-empty</code>, <code>dp-waiter-room-off</code>, <code>dp-n2-asym-posttest</code>) have <code>remedyReset</code> only.</li>
+          <li><strong><code>updateLive</code> silently ignores structural fields</strong>. Passing <code>N</code>, <code>initialItems</code>, <code>P</code>, <code>Q</code>, <code>protocol</code>, <code>n</code>, or <code>strategy</code> to <code>eng.updateLive()</code> has no effect — these parameters are only applied by <code>applyStructuralFromForm()</code>.</li>
+          <li><strong>No <code>--clean</code> or <code>buildLab</code> on workspace root</strong>. The build integration (<code>ph3-lab-mgmt</code>) uses a fresh child process with <code>main.js build --validateEslint --validateExpdesc --disablePlugin --env=testing --src=...</code>; never <code>--clean</code> or <code>buildLab</code> which would delete existing built output.</li>
+          <li><strong>Handout §11 mapping is exhaustive but not universally applicable</strong>. The 30-preset B/R catalogue covers all groups and presets, but some edge cases (e.g. custom <code>pol=pattern</code> with arbitrary patterns, <code>both-or-neither</code> with <code>fairness=aging</code>) are not individually modelled; the general invariants still apply.</li>
+          <li><strong>Race conditions between <code>signal</code> and <code>wait</code> on counting semaphores</strong>: the engine implements FIFO queue ordering for <code>s.queue</code> under <code>fifo</code> wakePolicy, but <code>random</code> wake uses seeded <code>S.rs</code> without guaranteed fairness — this can lead to starvation patterns that differ from the handout's assumptions about ideal FIFO service.</li>
+          <li><strong><code>both-or-neither</code> <code>tryboth</code> / <code>cond_wait</code> interaction</strong>: the atomic <code>tryboth</code> + <code>cond_wait</code> pattern in <code>dp-both</code> correctly models POSIX pthread_cond_wait semantics, but the engine's simplified CV wake-up (only one waiter woken per <code>signal(full)</code> / <code>signal(empty)</code>) does not fully reproduce broadcast/condvar-thrashing scenarios.</li>
+          </ol>
+          <hr>
+          <p><code>generated 2026-12-31</code></p>
+          
+          </div>
+          <div class="bug-report-mobile">
+              <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" position="override" button_style="
+                          position: fixed; 
+                          bottom: 20px;
+                          right: 20px;
+                          z-index: 1;
+                          font-size: 0;
+                          padding: 25px;
+                          border-radius: 50%;
+                          border: none;
+                          background-color: #0fc0ff;
+                          background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAAtCAYAAAA6GuKaAAAAAXNSR0IArs4c6QAABiFJREFUaEPFmVuMFEUUhv/TM7uwoBGVyG22u7ZnYGG5REETo8RA1BhFIka8ABFf0PCgDxhFEpCLqAlE1OiTiSj4gFGjD0QBETQaEqPRICALSHdPV+8YQQJBA+wuO1PHdMNcWGame2ZWqMfuc/nq1KlT1acJAzhShjFVAUsYdL8G3HjRdA7gHwna5uahLR91dnaeb9QlNWrA1+/o6GjuPnv2DQ30LICKNhk4qLF63PK8g434rejATJhjKa6m9WazOzOZzKlKTmYAcc8QnxEwJwqIAk5STpvpZJwD1eTHjR43PKflhtkZ2+ovVxbaTJiTSVM/gzCYGIebu4fc1nmi80w5J0nDWA7Qq1GACzLMR3pV7pZMJtNdTs/UzelE6msAQ0BYb7vuS6VyZaGTungGhPfygkRYZ7nusv4OEonEDc2xuEfA0JqgATBhieO6b/fXE0IM1pgPECgVvGP+x/bksFDo1JhUguPZI8FMAz0+zzFtSjqd9p8VRlJvew7E79QKHNgEDjrSndRfNyXEGmasLK4KttmeOysU2hdIGm0vA/xKUZh32VLeW6psCrGMmO+uB5qIeEh398P7jx8/m9cP9pGm9vtpmQ9WjHDzUSkPRYJOpVKDuK9vP0Dj8goMfsSR8ot6IKPoJI22XUBpEHitLWUx6heNVC15pmHMItCXBYeKPUZsLlFWVYNQsVg2nU7v82XaW1tHZ4lGhUEztOlEKOQ4A/b5XHZyuc0aWqdNIbYSY3aY00veM/9te3KE/ywlxGpmrKpJP8h5ftCR8qtyeqHQY3XdVNAO5vMskvMGoRWrT9Ke90QlX6HQF6N16Y4OI28Ampn/jatcxx+ZzJ8NQScSiZZBWvzJwAhhJoCKUQhkaoVmnAZoJcC9WowOH02nf6gWl0iRLpQk3ZwOym0n0DVVg10rNAAF7Ig1xedYltUbtpCRoZO6Po1J+z7S6VcHdLCIClusLnfBgED7NVv1ZX8lYGKYwbrSo8Qogxc4Um5pOD1Mo20DgZ+PBFxPTpcYJuBUljDRdd1jdW/EcYnEmKwWSxNR05WADnwo2mB3pV+oGzopxDowlkYGbjDSF9ILpwd1D2mtdB2uuhEv3D+yfwG4/opCB5WVnrZk+v1yfqtCJ3X9TpC2pybggYj0BYcf29KdXwe0WArCuqsCzSxtT4qq0GareStIXXo3JjxGwNSrAh0crMFFq3jYEJ9wpPygkB6mYZwg0PCaAcsp1Hm4RPFtS5eK0LpxvqayVs3DlYIO7r0K8xUhlufRGKNrupLmFQcImsEZBhWaOxq4y5ZyRvXqIcSnYDwaZdkukRkgaGqK32RZ1on+/qt/buliFRFWXxXokonXBJ3S22Yz8darAc2sdjqed1/NddpvnMQUHwPRdTWBD0R6EBbbrltoGJX6D71PJ3V9E0h76kpCMzirNTWNLpfPPkcodNDXi6m9QLGqhE6gwUgzaKMj04sq+QmF9hVrjnYj0IwejmvtjuN4DUEbhjEqztgLoqCXEToagQavsKV8rZqPSJH2DaSEmMGMXZHSpE5oZnzneK7fL8w1DJ1sTU6CltvEwPj/88OWwRYx77Y9b3HD0KYuvqUL/Y5oo85I542TooesrnTF8yE0PUwh5hGj6tfxZTNpEBqKvUE9QyfW9bnV3t5+bV9P7yECxuTBFGOvRn5v5eJgTLzsUhUFmuGCcLJoBiNL/ZT7bVFYiWrrnTSM9QC9WBSmzy2ZnluqI4QYGQcWM/O8Qi+7EjSjB4xtTNqHjuf4HVHO20q1tiZZi/k/j1r8Z8zcRxyfanfZv/dnrJgeYw1jQo6xr+SOfY5j2oRq9VMIIWLA7QSMslz3raDGG8ZMJhoPpR1QmvrFdd2eSoFKGm0rAF5bfM97bCnvKp2c/64idFLXd4C0woWFwMstKV+PthPrk/L/R/aeOfcbCBOKq8uLLCk3llos/0tON+8hUt+U5O1Rao5PjtIcrA+3qOWvDEC78wFlIO1I1wyFTuptC0G8uWSZHrCl3N4oUFT9NiE2a4yFQW6DLUfKsaHQU0aMGHq2pWULM98Bpncdzy35yxXVdf1yftXK9vS8CUVjtBjWHHXdn0qt/Qf/x1JblU8EiAAAAABJRU5ErkJggg==);
+                          background-repeat: no-repeat;
+                          background-position: center;
+                          background-size: 30px;
+                          filter: invert(1);">
+              </bug-report>
+          </div>        </div>
+      </div>
+      <footer class="text-light pt-2 vlabs-footer d-flex flex-column">
+        <div class="row px-5 mx-0">
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Community Links</span>
+            <a href="https://www.sakshat.ac.in/" class="text-light">Sakshat Portal</a>
+            <a href="http://outreach.vlabs.ac.in/" class="text-light">Outreach Portal</a>
+            <a href="https://vlab.co.in/faq" class="text-light">FAQ: Virtual Labs</a>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Contact Us</span>
+            <span> Phone: General Information: 011-26582050 </span>
+            <span> Email: support@vlabs.ac.in </span>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Follow Us</span>
+            <div class="social-links">
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #55acee;" href="https://twitter.com/TheVirtualLabs">
+      	  <i class="fab fa-twitter"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159983871/">
+      	  <i class="fab fa-facebook"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #e52d27;" href="https://www.youtube.com/watch?v=asxRaOgk6a0">
+      	  <i class="fab fa-youtube"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #2867B2;" href="https://in.linkedin.com/in/virtual-labs-008ba9136">
+      	  <i class="fab fa-linkedin"></i>
+      	</a>
+            </div>
+          </div>
+        </div>
+        <div class="m-0 py-2 text-center" style="font-family: &quot;Open Sans&quot;, sans-serif; background: #212121;">
+          <a class="text-primary font-weight-bold" href="https://www.gnu.org/licenses/agpl-3.0.en.html"> AGPL 3.0 </a>
+          &nbsp;&amp;&nbsp;
+          <a class="text-primary font-weight-bold" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"> Creative Commons (CC BY-NC-SA 4.0) </a>
+        </div>
+      </footer>
+    <script src="./assets/js/toggleSidebar.js"></script>
+    <script src="./assets/js/event-handler.js"></script>
+
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register("sw.js");
+        });
+      }
+    </script>
+  
+
+<script type="module" src="https://cdn.vlabs.ac.in/bug-report/vlabs-bug-report.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/index.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/config.js"></script><script type="module" src="https://apis.google.com/js/api.js"></script></body></html>

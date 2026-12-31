@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+package.json
+package-lock.json
+
+# VLab build output
+lab-dist/
+*.log
+
+# OS-specific
+.DS_Store
