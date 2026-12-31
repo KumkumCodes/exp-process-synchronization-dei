@@ -441,7 +441,7 @@
           <li><strong>Liveness</strong>: "Something good eventually happens" — deadlock freedom, starvation freedom (bounded waiting), no livelock</li>
           <li>Both are required for a correct solution</li>
           </ul>
-          <h3 id="4-synchronization-tools-and-trade-offs">4. Synchronization Tools and Trade-offs</h3>
+          <h3 id="5-synchronization-tools-and-trade-offs">5. Synchronization Tools and Trade-offs</h3>
           <table>
           <thead>
           <tr>
@@ -488,7 +488,7 @@
           <td><code>dp-live</code></td>
           </tr>
           </tbody></table>
-          <h3 id="4-key-invariants-what-the-engine-checks">4. Key Invariants (what the engine checks)</h3>
+          <h3 id="5-key-invariants-what-the-engine-checks">5. Key Invariants (what the engine checks)</h3>
           <ul>
           <li><code>buf-bounds</code>: physical occupancy <code>0 ≤ occ ≤ N</code> — always true by slot accounting</li>
           <li><code>count-match</code>: <code>count === occ</code> → ok; unequal → warn if inside CS and mutex enabled, else bad</li>
@@ -496,7 +496,7 @@
           <li><code>fork-unique</code>: <code>holders.length &gt; 1</code> for any fork — bad regardless of <code>on</code> state</li>
           <li><code>pc-safety-theorem</code>: cumulative <code>overflows = underflows = overwrites = 0</code> — historical, stays bad after live patch</li>
           </ul>
-          <h3 id="5-real-world-analogues">5. Real-World Analogues</h3>
+          <h3 id="6-real-world-analogues">6. Real-World Analogues</h3>
           <ul>
           <li>Pipes, terminal queues, kernel ring buffers → <code>empty</code>/<code>full</code>/<code>mutex</code></li>
           <li>TCP send/receive buffers → sliding window as distributed counting semaphore</li>
@@ -506,7 +506,7 @@
           <li>Distributed mutex → Lamport logical clocks, Ricart–Agrawala permission exchange</li>
           <li>Language runtimes (Java synchronized, Go channels, C11 atomics, Rust ownership) → concrete API mappings and pitfalls</li>
           </ul>
-          <h3 id="6-practical-design-checklist-12-rules">6. Practical Design Checklist (12 Rules)</h3>
+          <h3 id="7-practical-design-checklist-12-rules">7. Practical Design Checklist (12 Rules)</h3>
           <ol>
           <li>Publish a lock-order hierarchy; enforce with static analysis or runtime validators</li>
           <li>Never hold a lock across blocking I/O, user callbacks, or another lock's slow wait</li>

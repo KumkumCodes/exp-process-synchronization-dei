@@ -18,7 +18,7 @@
 - **Liveness**: "Something good eventually happens" — deadlock freedom, starvation freedom (bounded waiting), no livelock
 - Both are required for a correct solution
 
-### 4. Synchronization Tools and Trade-offs
+### 5. Synchronization Tools and Trade-offs
 | Strategy | Breaks | Strength | Residual Risk | Preset |
 |---|---|---|---|---|
 | `hier` | CW | No extra semaphore; static checkable | Still starves under unfair CPU | `dp-hier` |
@@ -27,14 +27,14 @@
 | `asym` | CW (parity) | Distributed decision, no central semaphore | Parity seam on odd `n`; unfair CPU can still starve | `dp-asym` |
 | `try-lock` | NP and HW | Never sleeps holding a resource; ideal for real-time | Deterministic lockstep livelock without randomized backoff | `dp-live` |
 
-### 4. Key Invariants (what the engine checks)
+### 5. Key Invariants (what the engine checks)
 - `buf-bounds`: physical occupancy `0 ≤ occ ≤ N` — always true by slot accounting
 - `count-match`: `count === occ` → ok; unequal → warn if inside CS and mutex enabled, else bad
 - `item-ledger`: `initialItems + produced − removed − overwritten = occ` — always exact even when count is wrong
 - `fork-unique`: `holders.length > 1` for any fork — bad regardless of `on` state
 - `pc-safety-theorem`: cumulative `overflows = underflows = overwrites = 0` — historical, stays bad after live patch
 
-### 5. Real-World Analogues
+### 6. Real-World Analogues
 - Pipes, terminal queues, kernel ring buffers → `empty`/`full`/`mutex`
 - TCP send/receive buffers → sliding window as distributed counting semaphore
 - Thread pools + work queues → bounded producer–consumer with rejection policies
@@ -43,7 +43,7 @@
 - Distributed mutex → Lamport logical clocks, Ricart–Agrawala permission exchange
 - Language runtimes (Java synchronized, Go channels, C11 atomics, Rust ownership) → concrete API mappings and pitfalls
 
-### 6. Practical Design Checklist (12 Rules)
+### 7. Practical Design Checklist (12 Rules)
 1. Publish a lock-order hierarchy; enforce with static analysis or runtime validators
 2. Never hold a lock across blocking I/O, user callbacks, or another lock's slow wait
 3. Keep critical sections short and of bounded duration

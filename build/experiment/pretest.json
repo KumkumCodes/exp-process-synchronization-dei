@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "questions": [
+    {
+      "question": "Q1. Two people share a bank account with \u20b91,000. Both check the balance at the same moment, then each withdraws \u20b9800 at different ATMs. If the bank does not coordinate them, what can go wrong?",
+      "answers": {
+        "a": "Nothing, because each checked first",
+        "b": "Both withdrawals may succeed although there is not enough money",
+        "c": "The balance doubles",
+        "d": "Both ATMs must break"
+      },
+      "explanations": {
+        "a": "Incorrect. Both acted on the same old balance: a race condition.",
+        "b": "Correct. Both acted on the same old balance: a race condition. Both ATMs read \u20b91,000 before either wrote the new balance, so each computed \u20b9200 independently (read \u2192 compute \u2192 write overlap). In the Bounded Buffer simulation, disable mutex and run preset \"\u00a711.1 Two producers switching between them (mutex off)\" or \"Handout \u00a72 six-step race: count = 5 becomes 4\" to see the same lost-update pattern on count.",
+        "c": "Incorrect. Both acted on the same old balance: a race condition.",
+        "d": "Incorrect. Both acted on the same old balance: a race condition."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Q2. A changing room has one lock. What is the main job of the lock?",
+      "answers": {
+        "a": "To make changing faster",
+        "b": "To decide who is the most important",
+        "c": "To let only one person use the room at a time",
+        "d": "To count the visitors"
+      },
+      "explanations": {
+        "a": "Incorrect. This is mutual exclusion.",
+        "b": "Incorrect. This is mutual exclusion.",
+        "c": "Correct. This is mutual exclusion. A mutex gives the critical-section guarantee of mutual exclusion: at most one process inside at a time (Handout \u00a73\u20134). It does not make the code faster and does not count items (that is a counting semaphore's job).",
+        "d": "Incorrect. This is mutual exclusion."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Q3. A parking lot has 3 spaces and all are full. A fourth car arrives. What should happen?",
+      "answers": {
+        "a": "It waits until a car leaves",
+        "b": "It parks on top of another car",
+        "c": "A new space appears",
+        "d": "All cars must leave"
+      },
+      "explanations": {
+        "a": "Correct. A counting semaphore works this way. The parking lot's empty semaphore starts at N = 3. Three cars pass wait(S) (S drops 3 \u2192 0); the fourth blocks on S = 0 until a leaving car calls signal(S). In the simulation load \"Post-test Q4: N = 3, producer adds 4 items, no consumer\" to watch P0 block on empty after 3 items.",
+        "b": "Incorrect. A counting semaphore works this way.",
+        "c": "Incorrect. A counting semaphore works this way.",
+        "d": "Incorrect. A counting semaphore works this way."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Q4. A shopkeeper puts bread on a shelf and customers take it. When must a customer wait?",
+      "answers": {
+        "a": "When the shelf is full",
+        "b": "When the shelf is empty",
+        "c": "When the shopkeeper is present",
+        "d": "Never"
+      },
+      "explanations": {
+        "a": "Incorrect. The consumer needs an available item.",
+        "b": "Correct. The consumer needs an available item. A consumer first executes wait(full), where full counts items currently in the buffer. When the shelf (buffer) is empty, full = 0 and the customer blocks until a producer signals full. See the Worked trace (N = 2, coarse handout steps) in Handout \u00a76: C blocks on full at handout step 1 until P's signal(full) wakes it at handout step 6 (in this simulator's micro-step N = 2 trace including count bookkeeping, C0 blocks at micro-step 1 and is woken by direct handoff at micro-step 13).",
+        "c": "Incorrect. The consumer needs an available item.",
+        "d": "Incorrect. The consumer needs an available item."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Q5. Two cars meet on a one-lane bridge from opposite sides. Neither will reverse. This is an example of:",
+      "answers": {
+        "a": "Speed",
+        "b": "Sharing",
+        "c": "Everyone being stuck waiting for each other",
+        "d": "Taking turns"
+      },
+      "explanations": {
+        "a": "Incorrect. This is deadlock.",
+        "b": "Incorrect. This is deadlock.",
+        "c": "Correct. This is deadlock. Each car holds its side of the bridge (hold and wait), will not back up (no preemption), excludes the other (mutual exclusion), and waits in a circle (circular wait). Run preset \"Deadlock: everyone takes left fork first (naive)\" to see the same pattern around the table.",
+        "d": "Incorrect. This is deadlock."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    }
+  ]
+}

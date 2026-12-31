@@ -420,370 +420,326 @@
               <h2 id="process-synchronization-bounded-buffer-and-dining-philosophers">Process Synchronization: Bounded Buffer and Dining Philosophers</h2>
           
             </div>
-              <h1 id="theory-process-synchronization">Theory: Process Synchronization</h1>
-          <h2 id="intuition-why-correct-solo-code-fails-together">Intuition: why correct solo code fails together</h2>
-          <p>Imagine one person counting coins into a box and another taking coins out. If each person finishes everything they started before the other touches the box, nothing goes wrong: <strong>100 runs out of 100 succeed</strong>. Now imagine they work at different speeds and an invisible referee can freeze either person <em>between any two tiny actions</em> — right after reading a number, right before writing the answer back. Suddenly "add 1" and "subtract 1" can both start from 5 and leave 4 (or 6) in the box, even though one item was added and one removed.</p>
-          <p>Three mental models make every failure in this lab predictable:</p>
+              <h1 id="theory-process-synchronization">THEORY: PROCESS SYNCHRONIZATION</h1>
+          <h2 id="bounded-buffer-producerconsumer-and-dining-philosophers-problem">Bounded Buffer (Producer–Consumer) and Dining Philosophers Problem</h2>
+          <h1 id="1-introduction-to-process-synchronization">1. Introduction to Process Synchronization</h1>
+          <h3 id="11-what-is-a-process">1.1 What is a Process?</h3>
+          <p>A process is a program that is currently being executed by the operating system.</p>
+          <p>For example, when you open a browser, play music, or run a program, the operating system manages these activities as processes or related execution units.</p>
+          <p>A computer can execute multiple processes seemingly at the same time. These processes may need to access the same resources, such as memory, files, or shared variables.</p>
+          <h3 id="12-what-is-concurrency">1.2 What is Concurrency?</h3>
+          <p>Concurrency occurs when multiple processes make progress during overlapping periods of time.</p>
+          <p>Imagine two students working on the same document. One student adds information while the other edits existing content. If they do not coordinate their actions, the document may become incorrect.</p>
+          <p>Similarly, concurrent processes may interfere with one another when they access shared resources.</p>
+          <h3 id="13-what-is-process-synchronization">1.3 What is Process Synchronization?</h3>
+          <p>Process Synchronization is the technique of coordinating multiple processes so that they access shared resources in a safe and orderly manner.</p>
+          <p>Its main purpose is to prevent processes from interfering with one another and to ensure that the final result remains correct regardless of the execution order.</p>
+          <h3 id="real-life-example-a-shared-bank-account">Real-Life Example: A Shared Bank Account</h3>
+          <p>Suppose a bank account contains ₹1,000.</p>
+          <ul>
+          <li>Process P1 deposits ₹500.</li>
+          <li>Process P2 withdraws ₹200.</li>
+          </ul>
+          <p>The correct final balance is:</p>
+          <p>₹1,000 + ₹500 − ₹200 = ₹1,300.</p>
+          <p>However, if both processes read the original balance before updating it, one update may overwrite the other. The final balance could become incorrect.</p>
+          <p>Synchronization ensures that the account balance is updated safely.</p>
+          <h3 id="why-is-synchronization-required">Why is Synchronization Required?</h3>
+          <p>Synchronization is necessary to:</p>
+          <ul>
+          <li>Prevent race conditions.</li>
+          <li>Protect shared data.</li>
+          <li>Maintain data consistency.</li>
+          <li>Avoid incorrect resource allocation.</li>
+          <li>Coordinate the execution of concurrent processes.</li>
+          <li>Prevent problems such as deadlock and starvation.</li>
+          </ul>
+          <p><strong>Key Takeaway</strong>: Process synchronization ensures that concurrent processes cooperate correctly while sharing resources.</p>
+          <p><img src="images/fig-process-states.png" alt="Process States">
+          <em>Illustration of process states (ready, running, blocked, completed) in the simulator</em></p>
+          <hr>
+          <h1 id="2-race-condition">2. Race Condition</h1>
+          <h2 id="21-what-is-a-race-condition">2.1 What is a Race Condition?</h2>
+          <p>A race condition occurs when multiple processes access and modify shared data concurrently, and the final result depends on the order in which their operations execute.</p>
+          <p>In simple terms, processes are competing to update the same data, and the result may become incorrect.</p>
+          <h2 id="22-understanding-a-race-condition">2.2 Understanding a Race Condition</h2>
+          <p>Consider a shared variable:</p>
+          <p><code>count = 5</code></p>
+          <p>A producer wants to increase the count by 1, while a consumer wants to decrease it by 1.</p>
+          <p>The correct final value should remain 5.</p>
+          <p>However, the statement:</p>
+          <p><code>count = count + 1</code></p>
+          <p>is not necessarily a single indivisible operation. It involves three steps:</p>
           <ol>
-          <li><p><strong>Interleaving is the hidden input.</strong> A sequential program has one input. A concurrent program has <em>two</em> inputs: its data and the <strong>interleaving order</strong> chosen by the scheduler. Code that is correct for one order is only correct for concurrent use if it is correct for <strong>every</strong> interleaving order.</p>
-          </li>
-          <li><p><strong>Locks protect invariants, not lines of code.</strong> A critical-section invariant is a promise like "number of items in the buffer equals <code>count</code>" or "a fork is held by at most one philosopher". The invariant is allowed to be temporarily false <em>inside</em> the critical section (for example, between removing a loaf and decrementing <code>count</code>) <strong>only if nobody else can look inside until you finish</strong>.</p>
-          </li>
-          <li><p><strong>Who wakes whom, and in what order?</strong> Safety bugs happen when two processes enter together. Liveness bugs happen when nobody wakes a sleeper (<strong>deadlock</strong>), when the same process keeps getting skipped (<strong>starvation</strong>), or when everyone keeps waking, colliding, and backing off together (<strong>livelock</strong>).</p>
-          </li>
+          <li>Read the current value.</li>
+          <li>Perform the calculation.</li>
+          <li>Write the updated value.</li>
           </ol>
-          <p>Throughout the text, handout philosopher <code>P0 … P4</code> corresponds to simulator philosopher <code>Ph0 … Ph4</code> (process id <code>i</code>); handout <code>count</code> is <code>S.vars.count</code>, and the buffer slots <code>buf[0 … N−1]</code> are shown on the circular buffer diagram.</p>
-          <h2 id="equations-and-formal-model-at-a-glance">Equations and formal model at a glance</h2>
-          <p>Here <code>value(S)</code> is the non-negative integer stored in semaphore <code>S</code>, and <code>Q(S)</code> is its explicit FIFO wait queue (length <code>|Q(S)|</code>). The simulator follows the handout convention: <strong><code>value(S) ≥ 0</code> always</strong> (never negative).</p>
-          <p><strong>Counting semaphore operations (enabled semaphore):</strong></p>
-          <p><code>text wait(S):                         signal(S):   if value(S) &gt; 0:                 if Q(S) is not empty:     value(S) ← value(S) − 1          q ← dequeue(Q(S))   (FIFO, LIFO, or fair policy)     pass immediately                 wake q; pc(q) ← pc(q) + 1   else:                              value(S) UNCHANGED (direct handoff!)     Q(S) ← Q(S) ∪ {p}              else:     state(p) ← blocked                 value(S) ← min(S_max, value(S) + 1)   [no upper cap for plain counting sems]     pc(p) UNCHANGED (stay at wait)   pass immediately </code></p>
-          <p>For a <strong>mutex</strong> (binary, owned lock), <code>value ∈ {0, 1}</code> and <code>holders</code> is a set of process ids:</p>
-          <ul>
-          <li><code>lock(mutex)</code> (implemented as <code>wait(mutex)</code>): passes iff <code>value = 1</code> <strong>and</strong> <code>holders = ∅</code>; sets <code>value ← 0</code>, <code>holders ← {p}</code>. Otherwise <code>p</code> is appended to <code>Q(mutex)</code> and blocked with <code>pc</code> unchanged.</li>
-          <li><code>unlock(mutex)</code> (implemented as <code>signal(mutex)</code>): removes <code>p</code> from <code>holders</code>. If other incumbents are still listed in <code>holders</code> (possible only after a live re-enablement from a disabled-lock overlap), <code>value</code> stays <code>0</code> and handoff to <code>Q</code> is deferred until the <strong>last</strong> incumbent leaves. Otherwise, if <code>Q</code> is non-empty, one waiter <code>q</code> is woken by <strong>direct handoff</strong>: <code>value</code> stays <code>0</code>, <code>holders ← {q}</code>, and <code>pc(q)</code> advances past <code>wait</code>. If <code>Q</code> is empty, <code>value ← 1</code>.</li>
-          </ul>
-          <p><strong>Counting invariant of the correct bounded buffer</strong> (when <code>empty</code>, <code>full</code>, <code>mutex</code> are all enabled and protocol is <code>standard</code>):</p>
-          <p><code>empty + full = N</code>, &nbsp; <code>count = occupancy(buf)</code>, &nbsp; <code>0 ≤ count ≤ N</code>, &nbsp; <code>initial + produced = occupancy + removed + overwritten</code> (ledger).</p>
-          <p>Specifically, the engine's exact <code>sem-conservation</code> invariant (applied to every <strong>enabled non-mutex</strong> semaphore <code>s</code>) is the algebraic token-balance identity:</p>
-          <p><code>value(s) = init(s) + signals(s) − waitsPassed(s)</code></p>
-          <p>where <code>signals</code> counts <code>signal</code> calls made while <code>s.on</code> is true and <code>waitsPassed</code> counts <strong>both</strong> immediate passes of <code>wait</code> <strong>and</strong> completed handoff wakeups (in the handoff branch of <code>signal</code>, the engine increments both <code>s.signals</code> and <code>s.waitsPassed</code> by 1, so <code>signals − waitsPassed</code> cancels the pair and <code>value</code> stays unchanged!). When <code>s</code> is disabled, <code>waitsPassed</code> does not increase and <code>signals</code> does not increase, so <code>value</code> stays frozen and <code>sem-conservation</code> is only checked while <code>s.on</code> is true. For the correct buffer while nobody is inside the CS, <code>empty + full = N</code>; with handoffs in flight, <code>empty + full</code> can be <code>&lt; N</code> by the number of tokens currently held by woken processes before they complete their cycle's <code>signal</code>.</p>
-          <p><strong>Critical-section requirements</strong> (Dijkstra / Hoare / Brinch Hansen):</p>
-          <ol>
-          <li><strong>Mutual exclusion:</strong> at most one process inside the critical section at any time: <code>|CS| ≤ 1</code>.</li>
-          <li><strong>Progress:</strong> if <code>|CS| = 0</code> and some process wants to enter, some contender enters in bounded delay (no unnecessary blocking of all contenders).</li>
-          <li><strong>Bounded waiting:</strong> if process <code>p</code> starts waiting to enter, the number of times other processes enter before <code>p</code> is bounded by a finite constant.</li>
-          </ol>
-          <p><strong>The four Coffman conditions</strong> for circular-wait deadlock:</p>
-          <ul>
-          <li><strong>Mutual exclusion (ME):</strong> resources are non-shareable (<code>holders</code> of a lock/fork has size at most 1; in the simulator's live Coffman badge <code>me = ¬anyMultiHolder</code>, so simultaneous ownership of one mutex is shown as mutual exclusion already broken).</li>
-          <li><strong>Hold and wait (HW):</strong> a blocked process currently holds at least one lock/fork (<code>∃ p: state(p) = blocked ∧ holds(p) ≠ ∅</code>, excluding processes sleeping on <code>cv:both</code> which hold no forks).</li>
-          <li><strong>No preemption (NP):</strong> resources cannot be forcibly taken from a holder (<code>strategy ≠ try-lock</code>, since <code>try-lock</code> voluntarily releases held forks on failure).</li>
-          <li><strong>Circular wait (CW):</strong> the wait-for graph <code>WFG</code> (directed edge <code>p → q</code> when <code>p</code> is blocked waiting for a resource held by <code>q</code>, or waiting on a semaphore that <code>q</code> can signal) contains a directed cycle <code>p₀ → p₁ → … → pₖ → p₀</code>.</li>
-          </ul>
-          <p><strong>Theorem (Coffman et al., 1971):</strong> <code>ME ∧ HW ∧ NP ∧ CW</code> is <strong>sufficient</strong> for deadlock in a system of reusable serially reusable resources acquired via blocking locks. Conversely, breaking <strong>any one</strong> of <code>ME, HW, NP, CW</code> prevents <em>circular-wait</em> deadlock.</p>
-          <blockquote>
-          <p><strong>Important nuance — circular deadlock vs. resource-exhaustion stall:</strong> <code>CW</code> is necessary for <em>circular</em> deadlock, not for <em>every</em> permanent stall. If <code>P = 0</code> consumers/producers and a process sleeps on a semaphore that <strong>nobody alive can ever signal</strong> (missing <code>signal(full)</code>, missing <code>signal(empty)</code>, or buffer full with <code>Q = 0</code> consumers), every process left unfinished can be permanently blocked with <code>CW = false</code> and <code>deadlockCycle = null</code>. The engine labels circular cycles <code>deadlockKind: 'circular'</code> (<code>isDeadlock = true</code>, non-null <code>deadlockCycle</code>), non-circular permanent resource stalls <code>deadlockKind: 'no-progress-stall'</code> (<code>isDeadlock = true</code>, <code>deadlockCycle = null</code>, <code>coffman.cw = false</code>), and the special <em>unfilled-system configuration</em> "buffer full, zero consumers exist (<code>Q = 0</code>), producer asleep on <code>empty</code>" as <code>systemStall</code> (<code>kind = 'buffer-full-no-consumer'</code>, <strong><code>isDeadlock = false</code></strong>), because no consumer exists to be deadlocked with — the producer is simply waiting for a customer role that was never created. Handout Post-test Q4 asks for this exact state (<code>C</code>: producer blocks on <code>empty</code> after adding 3).</p>
-          </blockquote>
-          <p><strong>Safety vs. liveness (Lamport):</strong></p>
-          <table>
-          <thead>
-          <tr>
-          <th>Property class</th>
-          <th>Question it answers</th>
-          <th>Formal shape</th>
-          <th>Examples in this lab</th>
-          <th>Can a finite run <em>prove</em> it?</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><strong>Safety</strong></td>
-          <td>"Nothing bad ever happens."</td>
-          <td><code>□ ¬Bad</code> (always not-Bad)</td>
-          <td>Mutual exclusion, <code>fork-unique</code>, no overflow, no underflow, <code>count = occupancy</code>, item conservation</td>
-          <td>No finite run proves it for all futures, but <strong>one finite violation falsifies it forever</strong> (and pinpoints exact step).</td>
-          </tr>
-          <tr>
-          <td><strong>Liveness</strong></td>
-          <td>"Something good eventually happens."</td>
-          <td><code>◇ Good</code> (eventually Good)</td>
-          <td>Every request enters CS, deadlock freedom, starvation freedom (bounded waiting), no livelock</td>
-          <td><strong>Never provable by any finite prefix alone</strong> (the process might starve at step 10¹²); only falsified or checked relative to an explicit fairness/window assumption.</td>
-          </tr>
-          </tbody></table>
-          <p>A correct concurrent solution must be <strong>both</strong> safe <strong>and</strong> live: "A correct solution must be safe and must also let waiting processes make progress" (Handout Summary).</p>
-          <p><strong>Jain's fairness index</strong> (shown in numeric readouts, where <code>xᵢ</code> is completed meals/cycles of process <code>i</code>):</p>
-          <p><code>J(x₁, …, xₖ) = ( ∑ᵢ₌₁ᵏ xᵢ )² / ( k · ∑ᵢ₌₁ᵏ xᵢ² )</code>, &nbsp; <code>1/k ≤ J ≤ 1</code> (and <code>J = 1</code> by convention when <code>∑ xᵢ = 0</code>).</p>
-          <p><code>J = 1</code> means perfectly equal service; smaller <code>J</code> means more unequal outcomes. Note <code>J</code> is a <em>descriptive statistic</em> of completed cycles so far, not a liveness proof.</p>
-          <h2 id="simulator-scheduling-wakeup-fairness-and-detection-algorithms">Simulator scheduling, wakeup, fairness, and detection algorithms</h2>
-          <h3 id="cpu-scheduler-policies-pol">CPU scheduler policies (<code>pol</code>)</h3>
-          <p>At each micro-step, <code>step(pid?)</code> selects one runnable process (<code>state ∈ {ready, running}</code>, i.e., not <code>blocked</code> and not <code>completed</code>):</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Policy <code>pol</code></th>
-          <th>Selection rule</th>
-          <th>Live-changeable?</th>
-          <th>Typical use</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>manual</code></td>
-          <td>Runs <strong>exactly the <code>pid</code> you pass</strong> (or <code>#sel-manual-proc</code> in UI). If <code>step()</code> is called with no <code>pid</code> in manual mode without <code>pidFn</code>, <code>run()</code> stops and returns <code>ok: false</code> rather than guessing an order</td>
-          <td>Yes (selector applies immediately)</td>
-          <td>Deterministic proof by construction: handout worked trace, S1/S2 custom orders</td>
-          </tr>
-          <tr>
-          <td><code>rr</code></td>
-          <td>Strict round-robin among runnable processes in cyclic id order (<code>0, 1, …, n−1, 0, …</code>), skipping blocked/completed</td>
-          <td>Yes</td>
-          <td>Shows deterministic lockstep (<code>dp-naive</code> step 15, <code>dp-live</code> step 120)</td>
-          </tr>
-          <tr>
-          <td><code>timeslice</code></td>
-          <td>OS runqueue with CPU <strong>quantum</strong>: current process keeps CPU for up to <code>quantum</code> micro-steps unless it blocks/yields; then next runqueue entry is dispatched (<code>enqueueSeq</code> FIFO order of becoming runnable)</td>
-          <td>Yes (<code>quantum</code> editable 1–120)</td>
-          <td>Realistic OS slice behaviour; with <code>fairness: 'none'</code> + <code>both-or-neither</code>, barge-in causes starvation</td>
-          </tr>
-          <tr>
-          <td><code>random</code></td>
-          <td>Uniformly random runnable process using <strong>seeded</strong> PRNG (mulberry32: on each draw <code>S.rs ← (S.rs + 0x6D2B79F5) mod 2³²</code>, then two <code>imul</code> mixing rounds, returning a float in <code>[0, 1)</code>; state lives in <code>S.rs</code>)</td>
-          <td>Yes (<code>seed</code> editable; changing <code>seed</code> live sets <code>S.rs = seed</code> immediately)</td>
-          <td>Breaks lockstep livelock; explores many interleavings reproducibly for a fixed seed</td>
-          </tr>
-          <tr>
-          <td><code>longest</code></td>
-          <td>Longest-waiting runnable process first (CPU aging by time since <code>lastRunStep</code>, ties by id)</td>
-          <td>Yes</td>
-          <td>Fair CPU scheduling remedy</td>
-          </tr>
-          <tr>
-          <td><code>starve</code></td>
-          <td>Adversarial CPU scheduler: always runs non-victim runnable processes first and schedules <code>victim</code> (process id, default <code>2</code>) only when <strong>every</strong> other process is blocked or completed</td>
-          <td>Yes (<code>victim</code> editable)</td>
-          <td>Isolates pure CPU starvation from semaphore bugs (<code>pc-starve</code>, <code>dp-starve</code>)</td>
-          </tr>
-          <tr>
-          <td><code>pattern</code></td>
-          <td>Repeats a user string <code>pattern</code> of process names (<code>P0,C0,P1</code>) or numeric indices (<code>0,1</code>); entries naming blocked/completed processes are skipped so pattern position advances to the next runnable entry</td>
-          <td>Yes (editable text box)</td>
-          <td>Handout §2 6-step race and S1/S2 exact interleavings (<code>S1_RACE_PAT</code>, <code>S1_SERIAL_PAT</code>)</td>
-          </tr>
-          </tbody></table>
-          <h3 id="semaphore-wakeup-order-wakepolicy-and-forkcv-fairness-fairness">Semaphore wakeup order (<code>wakePolicy</code>) and fork/CV fairness (<code>fairness</code>)</h3>
-          <ul>
-          <li><strong><code>wakePolicy</code></strong> (<code>'fifo'</code> default, <code>'lifo'</code>, <code>'random'</code>): chooses <strong>which waiter</strong> in <code>s.queue</code> a <code>signal(S)</code> wakes. <code>fifo</code> picks <code>queue[0]</code> (oldest arrival); <code>lifo</code> picks the <strong>most recently arrived</strong> waiter (<code>queue[queue.length − 1]</code>); <code>random</code> draws an index from the seeded PRNG. Under <code>lifo</code>, a continuously arriving stream of producers/consumers can repeatedly overtake an old waiter on <code>N = 1</code> (<code>pc-lifo-starve</code>: first <code>starve</code> at <strong>step 322</strong>, cured live by switching <code>wakePolicy</code> to <code>'fifo'</code>).</li>
-          <li><strong><code>fairness</code></strong> (<code>'none'</code> default, <code>'fifo'</code>, <code>'aging'</code>): controls contention resolution in <code>both-or-neither</code> (<code>table_mutex</code> acquisition and <code>cv:both</code> wakeup via tickets in <code>bothQueue</code>) and priority treatment of aged waiters. <code>fairness: 'none'</code> lets whichever runnable philosopher grabs <code>table_mutex</code> on its next slice barge in ahead of CV sleepers who were merely woken to <code>ready</code> (woken CV waiters re-check predicates and re-compete, so fast neighbours can re-grab <code>table_mutex</code> and re-take forks before the woken philosopher runs — <strong>barging</strong>, the classic Mesa-style condition-variable subtlety!). Setting <code>fairness: 'fifo'</code> (strict ticket order on CV wakeup / <code>table_mutex</code> re-entry) or <code>'aging'</code> (wait-age priority) gives the woken process bounded priority to re-check and acquire its fork pair before neighbours overtake. This is why <strong>Mesa-style <code>signal</code> (non-binding wakeup) requires <code>while</code> predicate re-checking AND anti-barging fairness to prevent starvation</strong>.</li>
-          </ul>
-          <h3 id="exact-failure-and-liveness-detection-rules-state-derived-with-exact-step-and-cause">Exact failure and liveness detection rules (state-derived, with exact step and cause)</h3>
-          <p>Every micro-step appends one entry to <code>S.log</code> (<code>s</code> = step number, <code>pid</code>, <code>proc</code>, <code>pl</code>, <code>op</code>, <code>effect</code>, <code>state</code>, <code>warn</code>, <code>failType</code>, <code>snap</code>), and failure events are also appended to <code>S.failLog</code> and indexed by first occurrence in <code>S.firstByType</code> and <code>S.firstByCategory</code>:</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Failure type <code>type</code></th>
-          <th>Category (<code>CATEGORY_OF</code>)</th>
-          <th>Exact trigger condition in engine state</th>
-          </tr>
-          </thead>
-          <tbody><tr>
-          <td><code>mutex</code></td>
-          <td><code>race</code></td>
-          <td>Disabled mutex (<code>s.on = false</code>) <code>lock</code>/<code>wait</code> pushes caller into <code>holders</code> and immediately logs <code>mutex</code> when <code>holders.length &gt; 1</code> (simultaneous CS holders measured from lock-holder state). Also, non-owner or redundant <code>unlock</code> while enabled flags <code>warn</code> in trace (and redundant <code>unlock</code> on free lock clamps <code>value</code> to 1). In S1 pattern at step 9, <code>C0</code> executes <code>lock(mutex)</code> while <code>P0</code> still holds <code>holders = [P0]</code> and <code>mutex.on = false</code> → <code>holders</code> becomes <code>[P0, C0]</code>, <code>mutex</code> failure logged at <strong>step 9</strong></td>
-          </tr>
-          <tr>
-          <td><code>lost</code></td>
-          <td><code>race</code></td>
-          <td>On <code>st</code> to shared variable <code>k</code> (<code>count</code>, <code>in</code>, or <code>out</code>): store checks version tag <code>p.ver[k] !== S.varVer[k]</code> — i.e. another process wrote <code>k</code> after this process read it with <code>ld</code> into <code>tmp_k</code>, so this write overwrites an intervening update; <code>S.stats.lostStores += 1</code> (note: <code>count</code> is updated by <code>ld count</code> → <code>add/sub tmp_count</code> → <code>st count</code>, so a lost update is detected exactly at <code>st count</code>, NOT at <code>put</code>/<code>get</code>)</td>
-          </tr>
-          <tr>
-          <td><code>overwrite</code></td>
-          <td><code>race</code></td>
-          <td>Producer <code>put</code> writes into a slot whose <code>buf[idx] !== null</code> (an unconsumed item is still there) while physical <code>occBefore &lt; N</code> (non-full buffer collision from a raced index) → <code>S.stats.overwrites += 1</code> and <code>overwrittenItems += 1</code></td>
-          </tr>
-          <tr>
-          <td><code>overflow</code></td>
-          <td><code>buffer</code></td>
-          <td>Producer <code>put</code> writes into a slot whose <code>buf[idx] !== null</code> <strong>and</strong> physical <code>occBefore ≥ N</code> (buffer already physically full) → <code>S.stats.overflows += 1</code>, <code>overwrittenItems += 1</code>, <strong>and</strong> <code>S.stats.overflows += 1</code>; the unread item previously in slot <code>idx</code> is destroyed (physical occupancy stays <code>N</code>, so <code>buf-bounds</code> remains green!)</td>
-          </tr>
-          <tr>
-          <td><code>underflow</code></td>
-          <td><code>buffer</code></td>
-          <td>Consumer <code>get</code> executes on an empty slot (<code>buf[idx] === null</code>) → <code>S.stats.underflows += 1</code>, <code>removedItems</code> is <strong>not</strong> incremented, <code>p.item</code> becomes <code>null</code>, and the consumer's later <code>count</code> update still subtracts 1 (<code>count</code> drops below 0 on <code>pc-underflow</code> to <code>−6</code> at step 80!)</td>
-          </tr>
-          <tr>
-          <td><code>fork-race</code></td>
-          <td><code>race</code></td>
-          <td>Two or more philosophers simultaneously appear in <code>fork</code> semaphore <code>holders</code> (fork locks disabled and both execute <code>lock</code>/<code>trylock</code> on same fork) → <code>S.stats.forkViolations += 1</code>, <code>S.stats.sharedForkEats</code> counts meals eaten while sharing a fork</td>
-          </tr>
-          <tr>
-          <td><code>dead</code></td>
-          <td><code>deadlock</code></td>
-          <td>Either (a) non-empty directed cycle in <code>WFG</code> among <code>blocked</code> processes (Kahn's topological elimination / DFS cycle extraction → <code>deadlockCycle</code> pid list), or (b) no runnable process remains while at least one non-completed process is <code>blocked</code> and <code>completedAll</code> is false → <code>no-progress-stall</code> (or circular if cycle found). Latched in <code>deadlockInfo</code> until resolved by live change (e.g. enabling a semaphore + wake) → moved to <code>deadlockHistory</code> with <code>resolvedStep</code> and <code>S.lastRecovery</code></td>
-          </tr>
-          <tr>
-          <td><code>starve</code></td>
-          <td><code>starvation</code></td>
-          <td>For a non-completed process <code>p</code> not currently inside deadlock cycle <code>D</code>: other processes completed <code>missed = S.totalCycles − p.cyclesAtLastDone ≥ starveThreshold</code> cycles <strong>while system made recent progress</strong> (<code>S.step − S.lastCycleStep ≤ max(60, 8·work·n)</code>) and <code>missed</code> threshold <code>= starveAfter &gt; 0 ? starveAfter : max(20, 4·max(2, min(n, 12)))</code>. <code>starvationOngoing</code> is live (clears on recovery); <code>S.starved</code> retains historical <code>firstStep</code> and <code>recoveredStep</code></td>
-          </tr>
-          <tr>
-          <td><code>live</code></td>
-          <td><code>livelock</code></td>
-          <td>Not deadlocked, at least one runnable process exists, and no cycle has completed for <code>stepsSinceCycle ≥ liveWindow</code> where <code>liveWindow = liveAfter &gt; 0 ? liveAfter : max(100, 12·n·(work+1))</code>. <code>S.live</code> is ongoing (clears as soon as any cycle completes); <code>S.liveLatched</code> latches <code>true</code> permanently once livelock is first detected; <code>S.livelockInfo</code> is <code>{firstStep, window, tryFails}</code> recorded at first detection and <strong>retained</strong> after recovery (it is <code>null</code> only before livelock has ever occurred), so <code>S.livelockInfo.firstStep</code> is the historical first-detection step</td>
-          </tr>
-          </tbody></table>
-          <p>The complete set of emitted failure <code>type</code> strings is exactly <code>{mutex, lost, overwrite, overflow, underflow, fork-race, dead, starve, live}</code> — these 9 values (plus <code>''</code> = any event in category) are the exact options in the <code>#pred-type</code> "Specific failure subtype" dropdown. Note that a mismatch <code>count ≠ occupancy</code> is deliberately <strong>not</strong> a 10th <code>failLog</code> event type: it is a <em>state predicate</em> monitored continuously by the <code>count-match</code> invariant (and the <code>count</code> vs <code>occupancy</code> readouts), already caused by an underlying <code>lost</code> / <code>overflow</code> / <code>underflow</code> / slot-collision event; logging it again as a separate failure would double-count one root cause.</p>
-          <p><strong>Why detection is honest (not scripted):</strong> every failure above is computed from register/memory snapshots (<code>tmp_count</code> vs <code>count</code> at <code>st</code>), physical slot occupancy (<code>buf</code> array), lock holder arrays (<code>holders</code>), wait queues (<code>queue</code>), and cycle completion counters (<code>p.cycles</code>, <code>S.totalCycles</code>, <code>S.lastCycleStep</code>). Even with <code>recordHistory: false</code> (fast batch runs), failure detection and <code>S.log</code> entries are still produced identically. Process <code>state</code> is <code>running</code> for the process that executed the most recent micro-step (previous <code>running</code> returns to <code>ready</code> if still runnable), <code>ready</code> for runnable non-running processes, <code>blocked</code> for sleeping processes (<code>blockedOn</code> names the semaphore or <code>cv:both</code>), and <code>completed</code> once <code>maxCycles &gt; 0</code> cycles are finished.</p>
-          <h3 id="invariant-checker-enginvariants">Invariant checker (<code>eng.invariants()</code>)</h3>
-          <p>Each check returns <code>{ id, label, ok, detail, severity }</code> where <code>severity</code> is <code>'ok'</code>, <code>'warn'</code> (amber caution), or <code>'bad'</code> (hard violation). Implementation detail: <code>add(id, label, ok, detail)</code> sets <code>severity</code> from <code>ok</code> (<code>'warn'</code> if <code>ok === 'warn'</code>, else <code>'ok'</code> if truthy, else <code>'bad'</code>), and stores <code>check.ok = (ok === 'warn' ? 'warn' : !!ok)</code> — so always test <strong><code>c.severity === 'bad'</code></strong> (or <code>c.ok === false</code>) for hard safety failures, never <code>!c.ok</code> (which would also catch amber <code>'warn'</code> items)!</p>
-          <ul>
-          <li><strong>Common invariants:</strong><ul>
-          <li><code>sem-nonneg</code>: <code>s.value ≥ 0</code> for every <strong>enabled</strong> semaphore (<code>s.on</code>). (Disabled semaphores do not decrement anyway — their <code>value</code> stays frozen.)</li>
-          <li><code>sem-conservation</code>: <code>value = init + signals − waitsPassed</code> for every <strong>enabled non-mutex</strong> semaphore (<code>s.on &amp;&amp; !s.isMutex</code>), because disabled semaphores skip decrement/increment and mutex tokens transfer via <code>holders</code>.</li>
-          <li><code>queue-match</code>: <code>Σ_s |s.queue| + |cvBlocked| === count(p.state === 'blocked')</code> (aggregate 1-to-1 count between semaphore/CV wait queues and Blocked processes).</li>
-          <li><code>mutex-owner</code>: for every <strong>enabled</strong> mutex/fork lock (<code>s.isMutex &amp;&amp; s.on</code>): <code>holders.length ≤ 1</code> <strong>and</strong> <code>value === (holders.length === 0 ? 1 : 0)</code>. Important consequence: when <code>mutex</code> is <strong>disabled</strong> (<code>mutexEnabled: false</code>), the filter is empty so <code>mutex-owner</code> is <strong>vacuously <code>'ok'</code></strong> — simultaneous CS overlap under a disabled lock is reported by the <strong><code>mutex</code> failure events in <code>failLog</code></strong> (step 9 on S1, step 8 on <code>pc-race</code>, step 6 on <code>pc-11-2prod</code>) and by red holder lists in the UI, not by <code>mutex-owner</code> invariant! That is why <code>pc-s1-serial</code> has <strong>all <code>invariants()</code> items <code>'ok'</code></strong> while <code>failLog.length = 1</code>.</li>
-          <li><strong>Bounded buffer adds:</strong><ul>
-          <li><code>buf-bounds</code>: <strong>physical occupancy</strong> <code>occ</code> (non-null entries of <code>buf</code>) satisfies <code>0 ≤ occ ≤ N</code> — always true by physical slot accounting, because an overflow <code>put</code> into a full buffer <em>overwrites an existing slot</em> (occupancy stays N, <code>overwrittenItems</code> increases) rather than allocating an <code>(N+1)</code>th slot! The shared variable <code>count</code>, by contrast, CAN go <code>&lt; 0</code> or <code>&gt; N</code> (e.g. <code>count = −6</code> on <code>pc-underflow</code>, <code>count = 9</code> on <code>pc-overflow</code>).</li>
-          <li><code>count-match</code>: <code>count === occ</code> → <code>'ok'</code>; if unequal, <code>'warn'</code> iff <code>insideCS &amp;&amp; C.mutexEnabled</code>, else <code>'bad'</code>. <code>insideCS</code> means some non-completed process's <code>p.pc</code> lies after a <code>wait(mutex)</code> and before its matching <code>signal(mutex)</code>. Note <code>insideCS</code> is a purely positional <code>pc</code>-interval test: <code>count-match</code> also shows <code>'warn'</code> at snapshots where a past overflow left <code>count ≠ occ</code> while a process happens to be mid-CS (<code>pc-overflow</code> at step 120 has <code>count = 9, occ = 3</code> and <code>count-match</code> <code>'warn'</code> because <code>P0</code> is inside its mutex CS at that instant; after <code>empty</code> is re-enabled and everyone exits CS, at step 171 <code>count = 13, occ = 3</code> and <code>count-match</code> becomes <code>'bad'</code>).</li>
-          <li><code>item-ledger</code>: <code>initialItems + producedItems − removedItems − overwrittenItems === occ</code>, where <code>producedItems</code> counts <strong>slot placements (<code>put</code> executed)</strong>, <code>removedItems</code> counts <strong>items actually taken from non-empty slots</strong>, and <code>overwrittenItems</code> counts items destroyed by a <code>put</code> into an occupied slot. This physical ledger is <strong>always exact</strong> (<code>0 + 9 − 0 − 6 = 3</code> on <code>pc-overflow</code>; <code>0 + 17 − 5 − 10 = 2</code> on <code>pc-buf</code>; <code>0 + 0 − 0 − 0 = 0</code> on <code>pc-underflow</code>), even when the <code>count</code> register is badly wrong!</li>
-          <li><code>pc-safety-theorem</code> (present <strong>only</strong> when <code>emptyEnabled &amp;&amp; fullEnabled &amp;&amp; mutexEnabled &amp;&amp; protocol === 'standard'</code>): cumulative <code>overflows = 0</code>, <code>underflows = 0</code>, <code>overwrites = 0</code> — historical, so it stays <code>'bad'</code> after past violations even when live-patched (e.g. <code>pc-race</code> live remedy at step 500 still has <code>pc-safety-theorem</code> <code>'bad'</code> with <code>overflows=0, underflows=1, slot collisions=1</code>). When the theorem's premise is not met (e.g. <code>pc-buf</code>, <code>pc-overflow</code>, <code>pc-s1-race</code>), <code>pc-safety-theorem</code> is <strong>not added</strong> to the list; violations are caught directly by <code>overflow</code>/<code>underflow</code>/<code>overwrite</code>/<code>mutex</code>/<code>lost</code> events in <code>failLog</code> and <code>S.stats</code> counters.</li>
-          </ul>
-          </li>
-          <li><strong>Dining adds:</strong> <code>fork-unique</code> (<code>holders.length ≤ 1</code> for every <code>s</code> with <code>s.kind === 'fork'</code> — <strong>regardless of <code>s.on</code></strong>, so <code>dp-race</code> with fork locks off is <code>'bad'</code> whenever two philosophers share a fork, and after live <code>{locksEnabled: true}</code> at step 200 stays <code>'bad'</code> through step 209 until double-held forks drain — <code>'ok'</code> from <strong>step 210</strong>) and <code>fork-neighbour</code> (any fork a philosopher holds is one of its two neighbours <code>{Lᵢ, Rᵢ}</code>).</li>
-          </ul>
-          </li>
-          </ul>
-          <h2 id="part-b-handout-theory-verbatim-§1§11-and-summary">Part B: Handout theory (verbatim §1–§11 and Summary)</h2>
-          <p>The following sections reproduce the handout's Part B word for word, with every original table, pseudocode block, and "Key idea" preserved. Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
-          <h3 id="1-the-big-picture-sharing-causes-trouble">1. The big picture: sharing causes trouble</h3>
-          <p>Think of a family with one bathroom and one kitchen. Each person has their own plans, but they share things. Without some rules, two people grab the same pan, or everyone waits for someone else to move.</p>
-          <p>A process is a program that is running. A thread is a smaller path of execution inside a process. In this handout, "process" means any of these active workers. Processes that run at overlapping times are called concurrent.</p>
-          <p>The operating system's scheduler decides who runs next, and it can pause a process between any two instructions. The order in which the steps of different processes get mixed is called interleaving. You normally cannot predict it, so correct code must work for every possible order.</p>
-          <blockquote>
-          <p><strong>Key idea:</strong> Synchronization means coordinating processes so that shared things are used safely, in every possible order.</p>
-          </blockquote>
-          <blockquote>
-          <p><strong>Simulator mapping:</strong> Each OS scheduling decision in our simulator is one <strong>micro-step</strong> (<code>eng.step()</code>). You are the scheduler when <code>pol</code> is <code>Manual</code>, when you pick a process in the Manual Scheduling box, or when you enter a custom <code>Pattern</code> like <code>P0,P0,P0,C0</code>. Because the PRNG is seeded (<code>num-seed</code>), a <code>Random</code> run with seed 7 produces the exact same sequence every time you press Reset and Run.</p>
-          </blockquote>
-          <h3 id="2-race-condition">2. Race condition</h3>
-          <p>A race condition happens when the result depends on who happens to run first. The line <code>count = count + 1</code> looks like one step, but the computer does three: read the value, change it, write it back.</p>
-          <p>Suppose <code>count = 5</code>. A producer adds one item while a consumer removes one. The correct final value is 5.</p>
+          <p>The same applies to decrementing the count.</p>
+          <h3 id="example-of-a-lost-update">Example of a Lost Update</h3>
           <table>
           <thead>
           <tr>
           <th>Step</th>
-          <th>Producer (count++)</th>
-          <th>Consumer (count--)</th>
-          <th>count in memory</th>
+          <th>Producer</th>
+          <th>Consumer</th>
+          <th align="right">Shared Count</th>
           </tr>
           </thead>
           <tbody><tr>
           <td>1</td>
-          <td>Reads 5</td>
+          <td>Reads count = 5</td>
           <td></td>
-          <td>5</td>
+          <td align="right">5</td>
           </tr>
           <tr>
           <td>2</td>
-          <td>Calculates 6</td>
+          <td>Calculates 5 + 1 = 6</td>
           <td></td>
-          <td>5</td>
+          <td align="right">5</td>
           </tr>
           <tr>
           <td>3</td>
           <td></td>
-          <td>Reads 5</td>
-          <td>5</td>
+          <td>Reads count = 5</td>
+          <td align="right">5</td>
           </tr>
           <tr>
           <td>4</td>
           <td></td>
-          <td>Calculates 4</td>
-          <td>5</td>
+          <td>Calculates 5 − 1 = 4</td>
+          <td align="right">5</td>
           </tr>
           <tr>
           <td>5</td>
           <td>Writes 6</td>
           <td></td>
-          <td>6</td>
+          <td align="right">6</td>
           </tr>
           <tr>
           <td>6</td>
           <td></td>
           <td>Writes 4</td>
-          <td>4 (wrong)</td>
+          <td align="right">4</td>
           </tr>
           </tbody></table>
-          <p>The producer's update is lost. If steps 5 and 6 are swapped, the answer is 6, also wrong. A race may appear only once in thousands of runs, which makes it hard to find. That is why a simulator that lets you control the order is so useful.</p>
-          <blockquote>
-          <p><strong>Engine micro-op mapping of the 6-step handout table (S1):</strong>
-          In the engine, producer <code>count++</code> is <code>ld count</code> (<code>tmp_count = count</code>, pl 7) → <code>add</code> (<code>tmp_count = tmp_count + 1</code>, pl 8) → <code>st count</code> (<code>count = tmp_count</code>, pl 9), and consumer <code>count--</code> is <code>ld count</code> (pl 6) → <code>add</code> (<code>tmp_count − 1</code>, pl 7) → <code>st count</code> (pl 8). Notice the handout's 6-step trace isolates just the <code>count</code> variable while a real critical section also updates <code>buf</code>, <code>in</code>, and <code>out</code>.</p>
-          </blockquote>
-          <blockquote>
+          <p>The final value becomes 4 instead of 5.</p>
+          <p>The producer's update is lost because the consumer overwrites the value calculated by the producer.</p>
+          <p>This is called a <strong>Lost Update Problem</strong>.</p>
+          <h2 id="23-why-does-this-happen">2.3 Why Does This Happen?</h2>
+          <p>The operating system scheduler can pause a process between its instructions and allow another process to execute.</p>
+          <p>This mixing of instructions is called <strong>Interleaving</strong>.</p>
+          <p>A race condition occurs when a particular interleaving causes an incorrect result.</p>
+          <h2 id="23-how-can-a-race-condition-be-prevented">2.3 How Can a Race Condition Be Prevented?</h2>
+          <p>A race condition can be prevented by protecting the shared data using synchronization mechanisms such as:</p>
           <ul>
-          <li>The preset <strong><code>pc-s1-race</code></strong> (<code>"Handout §2 six-step race: count = 5 becomes 4"</code>, <code>N = 8</code>, <code>initialItems = 5</code>, mutex <strong>off</strong>, <code>pol = pattern</code>, pattern = <code>P0</code>×7, <code>C0</code>×6, <code>P0</code>×2, <code>C0</code>×2, <code>P0</code>, <code>C0</code>) places those 6 <code>count</code> micro-ops at <strong>engine steps 14, 15 (P0 <code>ld</code>, <code>add</code> of 5→6), 16, 17 (C0 <code>ld</code> of 5, <code>sub</code> to 4), 18 (P0 <code>st</code> 6), 19 (C0 <code>st</code> 4)</strong>. Result at step 19: <code>count = 4</code>, physical <code>occupancy = 5</code>, <code>lost</code> failure first recorded at <strong>step 19</strong> (<code>S.firstByType.lost = 19</code>; note <code>S.firstFailure</code> is the <strong>earlier</strong> <code>mutex</code> overlap at step <strong>9</strong>, so <code>S.failLog.length = 2</code> at step 19), and <code>count-match</code> invariant is <code>'bad'</code> (<code>count 4 ≠ occupancy 5</code> outside CS).</li>
+          <li>Mutex locks.</li>
+          <li>Semaphores.</li>
+          <li>Other atomic synchronization techniques.</li>
           </ul>
-          </blockquote>
-          <blockquote>
+          <p><strong>Key Takeaway</strong>: A race condition occurs when the correctness of a program depends on the execution order of concurrent processes.</p>
+          <p><img src="images/fig-wfg-example.png" alt="Wait-For Graph Example">
+          <em>Example wait-for graph showing circular wait conditions</em></p>
+          <hr>
+          <h1 id="3-critical-section">3. Critical Section</h1>
+          <h2 id="31-what-is-a-critical-section">3.1 What is a Critical Section?</h2>
+          <p>A Critical Section is the part of a program where a process accesses or modifies shared resources.</p>
+          <p>For example, updating a shared variable, inserting an item into a shared buffer, or modifying a bank balance can be a critical-section operation.</p>
+          <p>If multiple processes enter the same critical section simultaneously, a race condition may occur.</p>
+          <h2 id="32-structure-of-a-process">3.2 Structure of a Process</h2>
+          <p>A process can be divided into four parts:</p>
+          <ol>
+          <li>Entry Section: The process requests permission to enter the critical section.</li>
+          <li>Critical Section: The process accesses shared resources.</li>
+          <li>Exit Section: The process releases the resources.</li>
+          <li>Remainder Section: The process performs other operations that do not require the shared resource.</li>
+          </ol>
+          <p>Conceptually:</p>
+          <p>Entry Section → Critical Section → Exit Section → Remainder Section</p>
+          <h2 id="33-requirements-of-a-correct-critical-section-solution">3.3 Requirements of a Correct Critical-Section Solution</h2>
+          <p>A correct synchronization solution should satisfy three requirements.</p>
+          <h3 id="a-mutual-exclusion">A. Mutual Exclusion</h3>
+          <p>Only one process can execute inside the critical section at a time.</p>
+          <p>Example: Only one person can use a room if it has a single key.</p>
+          <h3 id="b-progress">B. Progress</h3>
+          <p>If the critical section is free and some processes want to enter, the selection of the next process should not be delayed unnecessarily.</p>
+          <p>Processes that are not interested in entering the critical section should not interfere with this decision.</p>
+          <h3 id="c-bounded-waiting">C. Bounded Waiting</h3>
+          <p>A process waiting to enter the critical section should not be postponed indefinitely.</p>
+          <p>There must be a limit on how many times other processes can enter before the waiting process gets its turn.</p>
+          <p><strong>Key Takeaway</strong>: A correct critical-section solution must provide mutual exclusion, progress, and bounded waiting.</p>
+          <p><img src="images/fig-coffman-example.png" alt="Coffman Conditions">
+          <em>The four Coffman conditions that can lead to deadlock</em></p>
+          <hr>
+          <h1 id="4-mutex-lock">4. Mutex Lock</h1>
+          <h2 id="41-what-is-a-mutex">4.1 What is a Mutex?</h2>
+          <p>A Mutex (Mutual Exclusion Lock) is a synchronization mechanism used to ensure that only one process accesses a shared resource at a time.</p>
+          <p>Think of a mutex as a key to a room.</p>
           <ul>
-          <li><strong>S1 step-9 mutex nuance (important for reading the trace honestly):</strong> in <code>pc-s1-race</code> there are <strong>two</strong> failure timestamps: step 9 logs a <strong><code>mutex</code></strong> event (<code>failType: 'mutex'</code>), and step 19 logs the first <strong><code>lost</code></strong> update. Why step 9? Because at step 9 consumer <code>C0</code> executes <code>lock(mutex)</code> (<code>pl 1</code>) while producer <code>P0</code> is still inside its critical section (P0 locked <code>mutex</code> at step 3 and will not reach <code>unlock</code> until step 20 in that pattern). With <code>mutex</code> <strong>disabled</strong>, our engine still appends <code>C0</code> to <code>mutex.holders</code> so <code>holders = [P0, C0]</code> and records a mutual-exclusion violation <strong>from lock-holder state</strong> at step 9. So:<ul>
-          <li><code>S.firstFailure</code> (the earliest failure of <strong>any</strong> type in that run) is <code>{type: 'mutex', step: 9}</code>; <code>S.firstByCategory.race</code> is <strong>9</strong> (because <code>mutex</code> belongs to category <code>race</code>), and <code>S.firstByType.lost</code> is <strong>19</strong>.</li>
-          <li><code>checkPrediction</code> resolution (exact rules):<ul>
-          <li><code>pred = {category: 'race', type: 'lost', step: 19}</code> (the preset's suggested prediction): uses <code>S.firstByType.lost = 19</code> → status <strong><code>confirmed</code></strong> with message <code>"Your predicted step 19 matched EXACTLY!"</code> (step mismatch without exact match still gives <code>confirmed</code> with <code>"off by …"</code> in the detail; <code>pred.type</code> bypasses the <code>partial</code> downgrade).</li>
-          <li><code>pred = {category: 'race'}</code> (category only, no <code>type</code>): uses <code>S.firstByCategory.race = 9</code> → status <strong><code>confirmed</code></strong> reporting first category observation at <strong>step 9</strong> and <code>"Total events in this category so far: 2"</code> (once both events occur).</li>
-          <li><code>pred = {category: 'race', type: 'lost', expect: 'absent', horizon: 19}</code> (predicting <code>lost</code> <strong>absent</strong> for 19 steps): <code>firstByType.lost</code> is 19 (not null) → status <strong><code>failed</code></strong> at step 19. On <code>pc-s1-serial</code> (<code>firstByType.lost</code> is <code>null</code> and <code>S.step</code> reaches 19) the exact same prediction returns <strong><code>confirmed</code></strong> with detail <code>"Zero \"lost update on shared variable\" failures for 19 steps (horizon 19). Note: other events may still have occurred — inspect the trace."</code> (Indeed: <code>mutex</code> overlap at step 9 DID occur — absence of <code>lost</code> does not prove mutual exclusion!).</li>
-          <li><code>pred = {category: 'buffer'}</code> on <code>pc-s1-race</code>: <code>firstByCategory.buffer</code> is undefined while <code>S.firstFailure</code> exists (<code>race</code> at step 9) → status <strong><code>mismatch</code></strong> (<code>"Predicted Buffer overflow or underflow, but first observed Race condition..."</code>).</li>
-          <li><code>pred = {category: 'deadlock'}</code> (category only, no <code>type</code>) on <code>dp-race</code> via a <strong>two-stage experiment</strong> (advance with <code>Run 10 steps</code> / <code>Step to next event</code>, <strong>not</strong> <code>Run until verdict</code>): lock <code>{category: 'deadlock'}</code> at step 0 → click <code>Run 10 steps</code> 5 times to <strong>step 50</strong> (<code>fork-race</code> in category <code>race</code> first occurred at <strong>step 21</strong>; by step 50 <code>failLog</code> has 5 <code>fork-race</code> events; prediction temporarily displays <strong><code>mismatch</code></strong> because <code>firstByCategory.deadlock</code> is still unset while <code>firstFailure</code> is <code>race</code>@21) → click <strong>Apply live remedy</strong> (<code>{locksEnabled: true}</code> live at step 50) → click <strong>Step to next event</strong> once → advances straight to circular deadlock at <strong>step 80</strong> (<code>firstByCategory.deadlock = 80</code>, <code>failLog</code> grows from 5 to 6 solely by the <code>dead</code> event). Now <code>firstStepOfPred = 80 &gt; firstFailure.step = 21</code>, so <code>checkPrediction</code> returns <strong><code>partial</code></strong> with label <code>"~ Predicted failure occurred (another type came first)"</code> and detail ending <code>Note: "Race condition / mutual-exclusion violation" occurred earlier at step 21.</code> The <code>earlierOther</code> rule (<code>partial</code>) applies to untyped predictions once the predicted category HAS occurred later than <code>firstFailure</code>; while it has NOT yet occurred and <code>firstFailure</code> belongs to another category, status is <code>mismatch</code> (and <code>Run until verdict</code> stops immediately on <code>mismatch</code>, which is why you use <code>Run 10 steps</code> / <code>Step to next event</code> to watch <code>pending → mismatch → partial</code> transitions!). Alternatively, if you click <code>Apply live remedy</code> on <code>dp-race</code> <strong>at step 0</strong> before any fork is touched, no fork-race ever happens and naive circular deadlock occurs cleanly at <strong>step 25</strong> — <code>{category: 'deadlock'}</code> locked at step 0 then <strong>Run until verdict</strong> gives <strong><code>confirmed</code></strong> at step 25.</li>
+          <li>If the room is unlocked, a process can acquire the key and enter.</li>
+          <li>If the room is locked, another process must wait.</li>
+          <li>When the process finishes, it unlocks the room.</li>
           </ul>
-          </li>
-          </ul>
-          </li>
-          </ul>
-          </blockquote>
-          <blockquote>
+          <h2 id="42-mutex-operations">4.2 Mutex Operations</h2>
+          <h3 id="lock">Lock</h3>
+          <p>The lock operation attempts to acquire the mutex.</p>
+          <p>If the mutex is available, the process acquires it and enters the critical section.</p>
+          <p>If another process already owns it, the requesting process waits.</p>
+          <h3 id="unlock">Unlock</h3>
+          <p>The unlock operation releases the mutex so that another waiting process can acquire it.</p>
+          <p>Only the process that owns the mutex should unlock it.</p>
+          <h2 id="43-example">4.3 Example</h2>
+          <pre><code class="language-c">lock(mutex);
+          
+          // Critical Section
+          count = count + 1;
+          
+          unlock(mutex);
+          </code></pre>
+          <h3 id="execution">Execution</h3>
+          <ol>
+          <li>Process P1 acquires the mutex.</li>
+          <li>P1 enters the critical section.</li>
+          <li>P1 updates the shared variable.</li>
+          <li>P1 releases the mutex.</li>
+          <li>Process P2 can now acquire the mutex.</li>
+          </ol>
+          <p>This prevents P1 and P2 from modifying the shared variable simultaneously.</p>
+          <h2 id="44-what-happens-if-the-mutex-is-disabled">4.4 What Happens if the Mutex is Disabled?</h2>
+          <p>Without a mutex, multiple processes may enter the critical section simultaneously.</p>
+          <p>This can result in:</p>
           <ul>
-          <li>In <code>pc-s1-serial</code> (pattern <code>P0</code>×7, <code>C0</code>×6, <code>P0</code>×3, <code>C0</code>×3, 19 steps), P0's <code>count</code> RMW runs entirely at steps <strong>14–16</strong> (<code>count → 6</code>) and C0's RMW at steps <strong>17–19</strong> (<code>count → 5</code>), giving <strong><code>count = 5 = occupancy</code> with 0 lost updates and <code>count-match = ok</code></strong> — <strong>yet</strong> the log still records <strong>1 <code>mutex</code> event at step 9</strong> because <code>C0</code>'s <code>lock</code> at step 9 still overlaps P0's critical section while the mutex is disabled! Lesson: serializing only the <code>count</code> arithmetic by luck avoids losing an update on that trace, but <strong>does not establish mutual exclusion</strong> — C0 also read <code>out</code>/<code>buf</code> while P0 was mid-update. That is why Post-test Q10's answer is B ("A race may still occur under another interleaving").</li>
+          <li>Race conditions.</li>
+          <li>Lost updates.</li>
+          <li>Incorrect shared data.</li>
+          <li>Mutual exclusion violations.</li>
           </ul>
-          </blockquote>
-          <h3 id="3-critical-section">3. Critical section</h3>
-          <p>The part of the code that uses shared data is the critical section. A good solution gives three guarantees:</p>
+          <p><strong>Key Takeaway</strong>: A mutex provides exclusive access to a shared resource, but fairness and starvation freedom are not automatically guaranteed.</p>
+          <p><img src="images/fig-jain-bar.png" alt="Mutex vs Semaphore">
+          <em>Comparison of mutex and semaphore properties</em></p>
+          <hr>
+          <h1 id="5-semaphore">5. Semaphore</h1>
+          <h2 id="51-what-is-a-semaphore">5.1 What is a Semaphore?</h2>
+          <p>A Semaphore is a synchronization mechanism that uses an integer value to control access to shared resources or coordinate processes.</p>
+          <p>Imagine a parking lot with three parking spaces.</p>
           <ul>
-          <li><strong>Mutual exclusion:</strong> only one process is inside at a time.</li>
-          <li><strong>Progress:</strong> if nobody is inside and someone wants to enter, one of them gets in without pointless delay.</li>
-          <li><strong>Bounded waiting:</strong> a waiting process cannot be overtaken forever.</li>
+          <li>Each available space represents one semaphore token.</li>
+          <li>A car entering the parking lot takes one token.</li>
+          <li>A car leaving returns one token.</li>
+          <li>If no tokens are available, incoming cars must wait.</li>
           </ul>
-          <h3 id="4-mutex-one-key-for-one-room">4. Mutex: one key for one room</h3>
-          <p>A mutex (mutual exclusion lock) is like the single key to a room. You lock it before entering and unlock it when leaving. If another process already holds it, you are blocked: you sleep and use no turns until it is released. A mutex has an owner, and only the owner should unlock it.</p>
-          <p><code>text lock(mutex)     count = count + 1     // critical section unlock(mutex) </code></p>
-          <p>With this lock, the consumer cannot read <code>count</code> until the producer has finished writing it, so the race disappears.</p>
-          <blockquote>
-          <p><strong>Engine detail (ownership and non-owner unlock):</strong> when <code>mutex.on</code> is <code>true</code>, only a process in <code>mutex.holders</code> can release it as owner; <code>unlock</code> removes the caller from <code>holders</code>, wakes exactly one queued process if <code>mutex.queue</code> is non-empty (transferring ownership directly, <code>mutex.value</code> stays <code>0</code>), or sets <code>mutex.value = 1</code> if nobody is queued. A redundant <code>unlock</code> when free clamps <code>value</code> to <code>1</code> and flags a warning in the trace (<code>owner mismatch/redundant unlock</code>). Unlike a semaphore, one process cannot <code>wait</code> on a mutex and have an unrelated process release it without violating the ownership discipline.</p>
-          </blockquote>
-          <h3 id="5-semaphore-a-box-of-tokens">5. Semaphore: a box of tokens</h3>
-          <p>A semaphore is a number with two indivisible operations. Think of a box of tokens at a parking lot: take a token to enter, return it when you leave.</p>
+          <h2 id="52-semaphore-operations">5.2 Semaphore Operations</h2>
+          <p>A semaphore mainly uses two operations.</p>
+          <h3 id="waits">wait(S)</h3>
+          <p>The wait operation attempts to acquire a resource.</p>
           <ul>
-          <li><strong>wait(S), also called P:</strong> if <code>S &gt; 0</code>, subtract 1 and continue. Otherwise block.</li>
-          <li><strong>signal(S), also called V:</strong> if someone is blocked on S, wake one. Otherwise add 1.</li>
+          <li>If the semaphore has an available token, the value decreases by 1 and the process continues.</li>
+          <li>If no token is available, the process becomes blocked until a token becomes available.</li>
           </ul>
-          <p>“Indivisible” (atomic) means nothing can interrupt the operation halfway. In this handout the value never goes below 0 and blocked processes are listed separately. Some textbooks instead use negative values to count the waiters.</p>
-          <p>Example: <code>S = 3</code> and five cars arrive. Three enter (<code>S = 0</code>) and two are blocked. When one car leaves, one blocked car enters. <code>S</code> stays <code>0</code> and one car is still waiting.</p>
+          <h3 id="signals">signal(S)</h3>
+          <p>The signal operation releases a resource.</p>
+          <ul>
+          <li>If a process is waiting, one waiting process may be awakened.</li>
+          <li>Otherwise, the semaphore value increases by 1.</li>
+          </ul>
+          <p>These operations must be atomic.</p>
+          <h2 id="53-example-semaphore-value--3">5.3 Example: Semaphore Value = 3</h2>
+          <p>Suppose five processes attempt to acquire a semaphore initialized to 3.</p>
           <table>
           <thead>
           <tr>
-          <th>Question</th>
+          <th>Process</th>
+          <th>Operation</th>
+          <th align="right">Semaphore Value</th>
+          <th>Process State</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>P1</td>
+          <td>wait(S)</td>
+          <td align="right">2</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P2</td>
+          <td>wait(S)</td>
+          <td align="right">1</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P3</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P4</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Blocked</td>
+          </tr>
+          <tr>
+          <td>P5</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Blocked</td>
+          </tr>
+          <tr>
+          <td>P1</td>
+          <td>signal(S)</td>
+          <td align="right">0</td>
+          <td>P4 wakes up</td>
+          </tr>
+          </tbody></table>
+          <p>Three processes initially acquire the tokens. The remaining two wait.</p>
+          <p>When P1 releases a token, P4 receives access and becomes ready to execute.</p>
+          <h2 id="53-types-of-semaphores">5.3 Types of Semaphores</h2>
+          <ul>
+          <li><strong>Binary semaphore</strong>: restricted to values 0 and 1</li>
+          <li><strong>Counting semaphore</strong>: can take values 0, 1, 2, …</li>
+          </ul>
+          <h2 id="54-mutex-vs-semaphore">5.4 Mutex vs Semaphore</h2>
+          <table>
+          <thead>
+          <tr>
+          <th>Property</th>
           <th>Mutex</th>
           <th>Semaphore</th>
           </tr>
           </thead>
           <tbody><tr>
-          <td>Picture</td>
-          <td>One key</td>
-          <td>A box of tokens</td>
-          </tr>
-          <tr>
-          <td>Values</td>
-          <td>Locked or unlocked</td>
+          <td>Value domain</td>
+          <td>0 or 1</td>
           <td>0, 1, 2, …</td>
           </tr>
           <tr>
-          <td>Owner?</td>
-          <td>Yes</td>
-          <td>No: one process may wait and another signal</td>
+          <td>Ownership</td>
+          <td>Yes (<code>holders</code> names one owner)</td>
+          <td>No</td>
           </tr>
           <tr>
-          <td>Used for</td>
-          <td>Protecting a critical section</td>
-          <td>Counting resources, or signalling that something happened</td>
+          <td>Who may release</td>
+          <td>Only the owning process/thread</td>
+          <td>Any process/thread may <code>signal</code></td>
+          </tr>
+          <tr>
+          <td>Typical use</td>
+          <td>Protect a critical section</td>
+          <td>Event notification / handoff</td>
+          </tr>
+          <tr>
+          <td>Priority inheritance</td>
+          <td>Supported by real-time kernels</td>
+          <td>Not applicable</td>
+          </tr>
+          <tr>
+          <td>Simulator analogue</td>
+          <td><code>mutex</code>, <code>table</code>, each <code>fork</code></td>
+          <td><code>room</code> used as a binary gate when <code>n = 2</code></td>
           </tr>
           </tbody></table>
-          <p>A semaphore limited to 0 and 1 is a binary semaphore. It behaves much like a mutex but has no ownership.</p>
-          <blockquote>
-          <p><strong>Verified handoff demonstration (Post-test Q2) in this engine:</strong></p>
-          <ul>
-          <li>If <code>value = 3</code>, five processes call <code>wait(S)</code>: the first three decrement <code>3 → 2 → 1 → 0</code> and pass; the fourth and fifth find <code>value = 0</code>, enter <code>Q(S)</code> (<code>[P3, P4]</code>), and become <code>blocked</code> with <code>pc</code> unchanged at <code>wait</code>. <code>value = 0</code>, 2 blocked.</li>
-          <li>Then one process calls <code>signal(S)</code>: <code>Q(S)</code> is non-empty, so one waiter (<code>P3</code> under FIFO) is removed from <code>Q(S)</code>, set to <code>ready</code>, and its <code>pc</code> advances past <code>wait</code>; <strong><code>value</code> stays <code>0</code></strong> (the departing token goes straight to <code>P3</code> rather than becoming available to newcomers). End state: <strong><code>value = 0</code>, <code>|Q(S)| = 1</code> (<code>[P4]</code> still blocked)</strong> — exact option <strong>B</strong>.</li>
-          <li>You can reproduce this exact handoff on the real bounded-buffer program with <code>N = 3</code>, <code>P = 5</code>, <code>Q = 1</code>, all semaphores on, <code>pol = manual</code>: step each of the 5 producers through <code>produce</code> (<code>pl 0</code>) and <code>wait(empty)</code> (<code>pl 1</code>). Three pass (<code>empty = 0</code>), <code>P3</code> and <code>P4</code> block (<code>empty.queue = [3, 4]</code>). Let <code>P0, P1, P2</code> finish one cycle (<code>full</code> rises to 3), then step <code>C0</code> through <code>pl 0 … pl 10</code>: <code>C0</code> consumes one item and executes <code>signal(empty)</code> at step <strong>54</strong>; <code>empty</code> stays <strong>0</strong>, <code>P3</code> is woken (<code>state = ready</code>, <code>pc</code> advanced past <code>pl 1</code> to <code>pl 2</code>), and <strong><code>P4</code> is still <code>blocked(empty)</code></strong> — matching option B from actual engine state.</li>
-          </ul>
-          </blockquote>
-          <h3 id="6-bounded-buffer-producerconsumer">6. Bounded-buffer producer–consumer</h3>
+          <p>Because a semaphore has no owner, it can express producer-to-consumer signalling across process boundaries (<code>signal(full)</code> executed by a producer wakes a consumer) — precisely what Post-test Q3 option B gets wrong. Conversely, the order trap in <code>pc-dead</code> and <code>pc-order-full-trap</code> shows what happens when the owned lock is held across a blocking semaphore wait: all four Coffman conditions become true and the system deadlocks.</p>
+          <h3 id="6-bounded-buffer-producerconsumer">6. Bounded Buffer (Producer–Consumer)</h3>
           <p>A bakery has a shelf with room for only <code>N</code> loaves. The baker (producer) adds bread and customers (consumers) take it. The shelf is the bounded buffer. Real examples: a print queue, video buffering, and keyboard input waiting to be read.</p>
           <p>Three rules must hold: do not add to a full buffer, do not remove from an empty one, and do not let two processes change it at once. Each rule needs one tool:</p>
           <table>
@@ -810,7 +766,13 @@
           <td>Is anyone using the buffer right now?</td>
           </tr>
           </tbody></table>
-          <p><code>text PRODUCER                     CONSUMER wait(empty)                  wait(full) lock(mutex)                  lock(mutex)   put item in buffer           take item from buffer unlock(mutex)                unlock(mutex) signal(full)                 signal(empty) </code></p>
+          <pre><code class="language-text">PRODUCER                     CONSUMER
+          wait(empty)                  wait(full)
+          lock(mutex)                  lock(mutex)
+            put item in buffer           take item from buffer
+          unlock(mutex)                unlock(mutex)
+          signal(full)                 signal(empty)
+          </code></pre>
           <h4 id="worked-trace-n--2-consumer-arrives-first">Worked trace (<code>N = 2</code>, consumer arrives first)</h4>
           <table>
           <thead>
@@ -818,115 +780,114 @@
           <th>Step</th>
           <th>Action</th>
           <th>empty</th>
-          <th>full</th>
-          <th>mutex</th>
-          <th>Buffer / blocked</th>
+          <th align="right">full</th>
+          <th align="right">mutex</th>
+          <th align="right">Buffer / blocked</th>
           </tr>
           </thead>
           <tbody><tr>
           <td>0</td>
           <td>Start</td>
           <td>2</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[ ]</code></td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
           </tr>
           <tr>
           <td>1</td>
           <td>C: <code>wait(full)</code></td>
           <td>2</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[ ]</code> / C blocked</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
           </tr>
           <tr>
           <td>2</td>
           <td>P: <code>wait(empty)</code></td>
           <td>1</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[ ]</code> / C blocked</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
           </tr>
           <tr>
           <td>3</td>
           <td>P: <code>lock(mutex)</code></td>
           <td>1</td>
-          <td>0</td>
-          <td>0 (P)</td>
-          <td><code>[ ]</code> / C blocked</td>
+          <td align="right">0</td>
+          <td align="right">0 (P)</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
           </tr>
           <tr>
           <td>4</td>
           <td>P: put A</td>
           <td>1</td>
-          <td>0</td>
-          <td>0 (P)</td>
-          <td><code>[A]</code> / C blocked</td>
+          <td align="right">0</td>
+          <td align="right">0 (P)</td>
+          <td align="right"><code>[A]</code> / C blocked</td>
           </tr>
           <tr>
           <td>5</td>
           <td>P: <code>unlock(mutex)</code></td>
           <td>1</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[A]</code> / C blocked</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[A]</code> / C blocked</td>
           </tr>
           <tr>
           <td>6</td>
           <td>P: <code>signal(full)</code> wakes C</td>
           <td>1</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[A]</code> / none</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[A]</code> / none</td>
           </tr>
           <tr>
           <td>7</td>
           <td>C: <code>lock(mutex)</code></td>
           <td>1</td>
-          <td>0</td>
-          <td>0 (C)</td>
-          <td><code>[A]</code></td>
+          <td align="right">0</td>
+          <td align="right">0 (C)</td>
+          <td align="right"><code>[A]</code></td>
           </tr>
           <tr>
           <td>8</td>
           <td>C: take A</td>
           <td>1</td>
-          <td>0</td>
-          <td>0 (C)</td>
-          <td><code>[ ]</code></td>
+          <td align="right">0</td>
+          <td align="right">0 (C)</td>
+          <td align="right"><code>[ ]</code></td>
           </tr>
           <tr>
           <td>9</td>
           <td>C: <code>unlock(mutex)</code></td>
           <td>1</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[ ]</code></td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
           </tr>
           <tr>
           <td>10</td>
           <td>C: <code>signal(empty)</code></td>
           <td>2</td>
-          <td>0</td>
-          <td>1</td>
-          <td><code>[ ]</code></td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
           </tr>
           </tbody></table>
           <blockquote>
-          <p><strong>Exact simulator reproduction of the worked trace (verified state by state):</strong>
-          Configure <code>N = 2, P = 1, Q = 1, initialItems = 0</code>, all three locks/semaphores <strong>ON</strong>, <code>protocol = standard</code>, <code>pol = manual</code>, <code>work = 1</code>, <code>wakePolicy = fifo</code>. Notice that the handout's 10 macro-rows expand into <strong>21 engine micro-steps</strong> (22 including the producer's local <code>produce</code> work before <code>wait(empty)</code>) because rows 4 and 8 each contain 7 micro-ops (<code>ld</code>/<code>put</code>/<code>add</code>/<code>st</code>/<code>ld</code>/<code>add</code>/<code>st</code>) and <code>produce</code> happens before <code>wait(empty)</code>:</p>
+          <p><strong>Exact simulator reproduction of the worked trace (verified state by state):</strong></p>
           </blockquote>
-          <blockquote>
+          <p>Configure <code>N = 2, P = 1, Q = 1, initialItems = 0</code>, all three locks/semaphores <strong>ON</strong>, <code>protocol = standard</code>, <code>pol = manual</code>, <code>work = 1</code>, <code>wakePolicy = fifo</code>. Notice that the handout's 10 macro-rows expand into <strong>21 engine micro-steps</strong> (22 including the producer's local <code>produce</code> work before <code>wait(empty)</code>) because rows 4 and 8 each contain 7 micro-ops (<code>ld</code>/<code>put</code>/<code>add</code>/<code>st</code>/<code>ld</code>/<code>add</code>/<code>st</code>) and <code>produce</code> happens before <code>wait(empty)</code>:</p>
           <table>
           <thead>
           <tr>
           <th>Handout row</th>
           <th>Engine micro-step(s)</th>
           <th>Executed micro-op(s)</th>
-          <th><code>empty</code></th>
-          <th><code>full</code></th>
-          <th><code>mutex</code> (holder)</th>
-          <th>Buffer (occupancy, <code>count</code>)</th>
+          <th align="right"><code>empty</code></th>
+          <th align="right"><code>full</code></th>
+          <th align="right"><code>mutex</code> (holder)</th>
+          <th align="right">Buffer (occupancy, <code>count</code>)</th>
           <th>Process states after step</th>
           </tr>
           </thead>
@@ -934,95 +895,94 @@
           <td>0</td>
           <td>0</td>
           <td>Initial state</td>
-          <td>2</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (occ 0, count 0)</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (occ 0, count 0)</td>
           <td><code>P0: ready</code>, <code>C0: ready</code></td>
           </tr>
           <tr>
           <td>1</td>
           <td>1</td>
           <td><code>C0</code> <code>wait(full)</code> → <strong>BLOCKED</strong> (<code>full = 0</code>)</td>
-          <td>2</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (0, 0)</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
           <td><code>C0: blocked(full)</code> (<code>full.queue = [C0]</code>)</td>
           </tr>
           <tr>
           <td>prep</td>
           <td>2</td>
           <td><code>P0</code> <code>produce</code> → item <code>#1</code> prepared locally (outside CS)</td>
-          <td>2</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (0, 0)</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
           <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
           </tr>
           <tr>
           <td>2</td>
           <td>3</td>
           <td><code>P0</code> <code>wait(empty)</code> → passed</td>
-          <td>1</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[ ]</code> (0, 0)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
           <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
           </tr>
           <tr>
           <td>3</td>
           <td>4</td>
           <td><code>P0</code> <code>lock(mutex)</code> → passed</td>
-          <td>1</td>
-          <td>0</td>
-          <td>0 (<code>P0</code>)</td>
-          <td><code>[ ]</code> (0, 0)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>P0</code>)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
           <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
           </tr>
           <tr>
           <td>4</td>
           <td>5–11</td>
           <td><code>tmp_in = in</code> (5); <code>buf[tmp_in] = item #1</code> (6); <code>tmp_in + 1</code> (7); <code>in ← 1</code> (8); <code>tmp_count = count</code> (9); <code>tmp_count + 1</code> (10); <code>count ← 1</code> (11)</td>
-          <td>1</td>
-          <td>0</td>
-          <td>0 (<code>P0</code>)</td>
-          <td><code>[A, ]</code> (occ 1, count 1)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>P0</code>)</td>
+          <td align="right"><code>[A, ]</code> (occ 1, count 1)</td>
           <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
           </tr>
           <tr>
           <td>5</td>
           <td>12</td>
           <td><code>P0</code> <code>unlock(mutex)</code> → <code>mutex = 1</code></td>
-          <td>1</td>
-          <td>0</td>
-          <td>1 (—)</td>
-          <td><code>[A, ]</code> (1, 1)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
           <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
           </tr>
           <tr>
           <td>6</td>
           <td>13</td>
           <td><code>P0</code> <code>signal(full)</code> → <strong>wakes <code>C0</code> by direct handoff</strong> (<code>full</code> stays <strong>0</strong>, <code>C0.pc</code> advances past <code>pl 0</code> to <code>pl 1</code>)</td>
-          <td>1</td>
-          <td><strong>0</strong></td>
-          <td>1 (—)</td>
-          <td><code>[A, ]</code> (1, 1)</td>
+          <td align="right">1</td>
+          <td align="right"><strong>0</strong></td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
           <td><code>C0: ready</code> (no longer blocked!)</td>
           </tr>
           <tr>
           <td>7</td>
           <td>14</td>
           <td><code>C0</code> <code>lock(mutex)</code> → passed</td>
-          <td>1</td>
-          <td>0</td>
-          <td>0 (<code>C0</code>)</td>
-          <td><code>[A, ]</code> (1, 1)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>C0</code>)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
           <td><code>C0: running</code></td>
           </tr>
           </tbody></table>
-          </blockquote>
-          <h3 id="7-dining-philosophers">7. Dining philosophers</h3>
+          <h3 id="7-dining-philosophers">7. Dining Philosophers</h3>
           <p>Five philosophers <code>Ph0 … Ph4</code> sit at a circular table with a fork between each pair. Philosopher <code>Phᵢ</code> needs both fork <code>Lᵢ = fork i</code> (left) and fork <code>Rᵢ = fork (i+1) mod n</code> (right) to eat. Handout <code>P0 … P4</code> correspond to <code>Ph0 … Ph4</code> (0-based pids <code>0..n−1</code>).</p>
           <table>
           <thead>
@@ -1071,58 +1031,14 @@
           </tr>
           </tbody></table>
           <h3 id="8-part-b-handout-theory-verbatim-§1§11-and-summary">8. Part B: Handout theory (verbatim §1–§11 and Summary)</h3>
-          <p>The following sections reproduce the handout's Part B word for word, with every original table, pseudocode block, and "Key idea" preserved. Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
-          <h3 id="81-§1-the-big-picture-sharing-causes-trouble">8.1. §1. The big picture: sharing causes trouble</h3>
-          <p>[Same as section 8 above]</p>
-          <h3 id="82-§2-race-condition">8.2. §2. Race condition</h3>
-          <p>[Same as section 9 above]</p>
-          <h3 id="83-§3-critical-section">8.3. §3. Critical section</h3>
-          <p>[Same as section 11 above]</p>
-          <h3 id="84-§4-mutex-one-key-for-one-room">8.4. §4. Mutex: one key for one room</h3>
-          <p>[Same as section 12 above]</p>
-          <h3 id="85-§5-semaphore-a-box-of-tokens">8.5. §5. Semaphore: a box of tokens</h3>
-          <p>[Same as section 13 above]</p>
-          <h3 id="86-§6-bounded-buffer-producerconsumer">8.6. §6. Bounded-buffer producer–consumer</h3>
-          <p>[Same as section 14 above]</p>
-          <h3 id="87-§7-dining-philosophers">8.7. §7. Dining philosophers</h3>
-          <p>[Same as section 15 above]</p>
-          <h3 id="88-§8-synchronization-recipes">8.8. §8. Synchronization recipes</h3>
-          <h3 id="89-§9-parameter-selection-and-preset-structure">8.9. §9. Parameter selection and preset structure</h3>
-          <h3 id="810-§10-assessment-overview">8.10. §10. Assessment overview</h3>
-          <h3 id="811-summary">8.11. Summary</h3>
+          <p>Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
           <blockquote>
-          <p><strong>Handout Summary:</strong> Three rules for safe concurrent execution: (1) <strong>Mutual exclusion</strong> — only one process in the critical section at a time. (2) <strong>Progress</strong> — if the CS is empty and someone wants in, one gets in without pointless delay. (3) <strong>Bounded waiting</strong> — a waiting process cannot be overtaken forever. Three synchronization tools: <code>mutex</code> (one key, owned lock), <code>empty</code> (counts free slots, <code>init = N</code>), <code>full</code> (counts ready items, <code>init = 0</code>). Correct bounded buffer: <code>empty + full = N</code>, <code>count = occupancy</code>, <code>0 ≤ count ≤ N</code>, initial + produced = occupancy + removed + overwritten. Four Coffman conditions (<code>ME ∧ HW ∧ NP ∧ CW</code>) guarantee circular deadlock; breaking any one prevents it. Safety = "nothing bad ever happens"; Liveness = "something good eventually happens". A correct solution must be both safe and live. <code>Jain's index J = (Σxᵢ)² / (n · Σxᵢ²)</code>, <code>1/k ≤ J ≤ 1</code> (<code>J = 1</code> when <code>Σx = 0</code>). <code>J</code> is descriptive, not a liveness proof. Key distinctions: safety invariants hold in every reachable state; liveness properties are event patterns detected and logged but do not necessarily prevent continuation. System can be <code>isDeadlock = true</code> (no progress possible), <code>isDeadlock = false, systemStall.kind ≠ null</code> (expected blocking), or <code>isDeadlock = false, live = true</code> (livelock, some progress but no cycle completes). Deadlock kinds: <code>'circular'</code> (WFG cycle), <code>'no-progress-stall'</code> (maximal permanently-blocked set, no cycle). Livelock detected when runnable processes keep executing but no cycle completes for <code>liveWindow = max(100, 12 · n · (work + 1))</code> steps (<code>dp-live</code> n=5, work=1 → 120). Starvation threshold <code>= max(20, 4 · max(2, min(n,12)))</code>. <code>J</code> does NOT prove absence of deadlock or safety. <code>pc-safety-theorem</code> depends on historical counters (<code>overflows===0 &amp;&amp; underflows===0 &amp;&amp; overwrites===0</code>). <code>starveThreshold</code> uses total process count <code>procs.length</code>, not role count. Livelock <code>livelockInfo</code> overwritten on re-livelock. <code>remedyReset</code> presets lack both remedy buttons (all have at least one of <code>remedyPatch</code> or <code>remedyReset</code>). <code>updateLive</code> silently ignores structural fields. No <code>--clean</code> or <code>buildLab</code> on workspace root.</p>
+          <p><strong>Summary</strong>: Process synchronization coordinates concurrent access to shared resources using tools like mutexes, semaphores, and condition variables. The four Coffman conditions (mutual exclusion, hold and wait, no preemption, circular wait) determine deadlock potential. Correct solutions must balance safety (nothing bad happens) with liveness (something good eventually happens). Key invariants include buffer bounds, count matching, item ledger, and fork uniqueness. Fairness mechanisms (FIFO, aging) prevent starvation. Real-world analogues range from kernel pipes to distributed systems.</p>
           </blockquote>
+          <p><img src="images/fig-deadlock-example.png" alt="Deadlock Example">
+          <em>Dining philosophers deadlock: all philosophers holding left fork, blocking on right</em></p>
           <hr>
-          <h2 id="documented-assumptions-conventions-and-limitations-of-this-simulator">Documented assumptions, conventions, and limitations of this simulator</h2>
-          <ol>
-          <li><p><strong>Semaphore zero–one convention:</strong> Handout treats binary semaphores limited to 0 and 1 much like a mutex but with no ownership. Engine implements counting semaphores that can exceed 1; <code>value</code> may go negative (handout convention) or stay frozen when disabled.</p>
-          </li>
-          <li><p><strong><code>signal(empty)</code> / <code>wait(empty)</code> stale permits:</strong> In <code>pc-overflow</code> remedy, there are <strong>no consumers</strong> (<code>Q=0</code>), so <code>signal(empty)</code> is never called. Three subsequent <code>wait(empty)</code> calls by <code>P0</code> consume the 3 stale permits (<code>empty</code> 3→2 at step 132, 2→1 at 145, 1→0 at 158), while an extra in-flight overflow already past <code>wait(empty)</code> at step 120 occurs at step 122 → <strong>4 extra overflows at steps 122, 135, 148, 161</strong> (<code>fails</code> 6→10), then <code>P0</code> blocks on <code>wait(empty)</code> at <strong>step 171</strong> (<code>empty=0, full=13, count=13, occ=3, isDeadlock=false, systemStall=buffer-full-no-consumer</code>).</p>
-          </li>
-          <li><p><strong>Assumptions item 4 (<code>pc-race</code> mutex drain last bad at step 215 — consistent with summary):</strong> When re-enabling mutex live after it was disabled, the drain of accumulated holders follows the deferred handoff logic — <code>mutex.value</code> set to 0, holders kept, new owner only after last incumbent leaves.</p>
-          </li>
-          <li><p><strong><code>starveThreshold</code> formula:</strong> <code>Math.max(20, 4 * Math.max(2, Math.min(n,12)))</code> where <code>n = procs.length</code> (total processes, not role count). For <code>n=4</code> (e.g. <code>pc-lifo-starve</code>): <code>max(20, 4*4=16)</code> = <strong>20</strong>; for <code>n=6</code> (<code>pc-lifo-starve</code> with 6 processes): <code>max(20, 4*min(6,12)=24)</code> = <strong>24</strong>. Always ≥20, equals 20 for n ≤ 5.</p>
-          </li>
-          <li><p><strong>Livelock window:</strong> <code>liveWindow = Math.max(100, 12 * n * (work + 1)</code> (for <code>dp-live</code> n=5, work=1 → <strong>120</strong>).</p>
-          </li>
-          <li><p><strong><code>me</code> ignores <code>s.on</code>:</strong> <code>anyMultiHolder</code> checks <code>s.isMutex &amp;&amp; s.holders.length &gt; 1</code>, even if disabled. So disabled mutex with 2 holders gives <code>me = false</code>.</p>
-          </li>
-          <li><p><strong><code>hw</code> also ignores <code>s.on</code>:</strong> checks <code>s.isMutex &amp;&amp; s.holders.includes(p.id)</code> for blocked non-<code>cv:both</code> procs.</p>
-          </li>
-          <li><p><strong><code>np = !(problem==='dp' &amp;&amp; strategy==='try-lock')</code>:</strong> <code>try-lock</code> permits voluntary back-off release → <code>np = false</code>.</p>
-          </li>
-          <li><p><strong><code>cw = findCycle(wfg, id =&gt; byId(id).state === 'blocked') != null</code>:</strong> WFG cycle among currently blocked processes.</p>
-          </li>
-          <li><p><strong><code>pc-safety-theorem</code> only when <code>emptyEnabled &amp;&amp; fullEnabled &amp;&amp; mutexEnabled &amp;&amp; protocol === 'standard'</code>:</strong> historical cumulative counters (<code>overflows===0 &amp;&amp; underflows===0 &amp;&amp; overwrites===0</code>). Stays <code>bad</code> after live re-enabling if overflows/overwrites already happened.</p>
-          </li>
-          <li><p><strong><code>fork-unique</code> any <code>kind==='fork'</code> <code>holders.length &gt; 1</code>, regardless of <code>on</code>:</strong> DP fork sharing tracked even when fork locks disabled.</p>
-          </li>
-          <li><p><strong>Handout §11 mapping is exhaustive but not universally applicable.</strong> The 30-preset B/R catalogue covers all groups and presets, but some edge cases (e.g. custom <code>pol=pattern</code> with arbitrary patterns, <code>both-or-neither</code> with <code>fairness=aging</code>) are not individually modelled; the general invariants still apply.</p>
-          </li>
-          <li><p><strong>Limitations:</strong> <code>J</code> does NOT prove absence of deadlock or safety; <code>pc-safety-theorem</code> depends on historical counters; <code>starveThreshold</code> uses total process count; livelock <code>livelockInfo</code> overwritten on re-livelock; <code>remedyReset</code> presets lack both remedy buttons; <code>updateLive</code> silently ignores structural fields; no <code>--clean</code> or <code>buildLab</code> on workspace root.</p>
-          </li>
-          </ol>
+          <p>Now let me verify the files are correct and make the remaining changes.</p>
           
           </div>
           <div class="bug-report-mobile">
