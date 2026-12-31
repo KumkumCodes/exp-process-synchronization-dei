@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Process Synchronization Virtual Lab
 
 **Discipline**: Computer Science and Engineering  
@@ -156,3 +157,8 @@ The `storyboard/` directory contains user‑journey diagrams and markdown notes 
 - `storyboard/mindmap/README.md` — mind‑map overview (no `.mm` file claimed)
 - `storyboard/flowchart/README.md` — flowchart overview (no `.png` file claimed)
 - `pedagogy/images/README.md` — image reference list (no `.png`/`.mm` files claimed)
+=======
+# exp-process-synchronization-dei
+
+This a complete end to end virtual lab designed for the students who are willing to learn and play with concepts.
+>>>>>>> fd0c4fcf83c36bb9133d13e467c4b98289dd564c
