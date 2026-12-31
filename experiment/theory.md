@@ -381,7 +381,6 @@ Five philosophers `Ph0 … Ph4` sit at a circular table with a fork between each
 | `asym` | **0-based index parity**: odd `i` (`Ph1, Ph3, …`) takes `Lᵢ` first then `Rᵢ`; even `i` (`Ph0, Ph2, …`) takes `Rᵢ` first then `Lᵢ` | **Circular wait** (every hold-and-wait edge between forks goes from an odd-numbered fork to an even-numbered fork — see the exact DAG proof in note 1 below; no directed cycle of fork holds-and-waits can close, for even or odd `n`) | Stress-verified deadlock-free for `n = 3…8` (1,080 seeded runs, 0 deadlocks); starvation still possible under an adversarial CPU scheduler |
 | `try-lock` | `lock(Lᵢ)` → `trylock(Rᵢ)` (non-blocking `try`): on success `eat`, release both; on failure `unlock(Lᵢ)` (releases held fork!) → `backoff` (work ticks) → retry from `think`/`tlock` | **No preemption / hold-and-wait** (a philosopher never sleeps holding a fork, and voluntarily releases `L` on failed `try` → `coffman.np = false`) | **Livelock** under lockstep round-robin (`dp-live`: `live` at step **120**, 0 meals, everyone runnable and executing); cured by **random scheduler** (`pol: 'random'`) which breaks deterministic lockstep |
 
-### 8. Part B: Handout theory (verbatim §1–§11 and Summary)
 
 Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.
 

@@ -23,31 +23,16 @@
       "content-type": "assesment"
     },
     {
+      "target": "posttest.html",
+      "label": "Posttest",
+      "source": "posttest.json",
+      "unit-type": "task",
+      "content-type": "assesment"
+    },
+    {
       "target": "procedure.html",
       "source": "procedure.md",
       "label": "Procedure",
-      "unit-type": "task",
-      "content-type": "text"
-    },
-    {
-      "target": "simulation.html",
-      "source": "simulation/index.html",
-      "label": "Simulation",
-      "unit-type": "task",
-      "content-type": "simulation",
-      "additional-sources": []
-    },
-    {
-      "target": "analysis.html",
-      "source": "analysis.md",
-      "label": "Analysis",
-      "unit-type": "task",
-      "content-type": "text"
-    },
-    {
-      "target": "applications.html",
-      "source": "applications.md",
-      "label": "Applications",
       "unit-type": "task",
       "content-type": "text"
     },
@@ -57,13 +42,6 @@
       "label": "Exercises",
       "unit-type": "task",
       "content-type": "text"
-    },
-    {
-      "target": "posttest.html",
-      "source": "posttest.json",
-      "label": "Assessment",
-      "unit-type": "task",
-      "content-type": "assesment"
     },
     {
       "target": "references.html",

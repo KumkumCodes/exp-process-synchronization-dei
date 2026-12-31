@@ -160,6 +160,18 @@
                               </div>
                               <div>
                                   <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Posttest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
                                       <a href="procedure.html" class="p-2 ">
                                       Procedure
                                       </a>
@@ -172,56 +184,8 @@
                               </div>
                               <div>
                                   <div class="d-flex nav-menu-body">
-                                      <a href="simulation.html" class="p-2 ">
-                                      Simulation
-                                      </a>
-                                      
-                                  </div>
-                                  <div id="t-" class="collapse">
-                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                                      </div>
-                                  </div>
-                              </div>
-                              <div>
-                                  <div class="d-flex nav-menu-body">
-                                      <a href="analysis.html" class="p-2 ">
-                                      Analysis
-                                      </a>
-                                      
-                                  </div>
-                                  <div id="t-" class="collapse">
-                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                                      </div>
-                                  </div>
-                              </div>
-                              <div>
-                                  <div class="d-flex nav-menu-body">
-                                      <a href="applications.html" class="p-2 ">
-                                      Applications
-                                      </a>
-                                      
-                                  </div>
-                                  <div id="t-" class="collapse">
-                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                                      </div>
-                                  </div>
-                              </div>
-                              <div>
-                                  <div class="d-flex nav-menu-body">
                                       <a href="exercises.html" class="p-2 ">
                                       Exercises
-                                      </a>
-                                      
-                                  </div>
-                                  <div id="t-" class="collapse">
-                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                                      </div>
-                                  </div>
-                              </div>
-                              <div>
-                                  <div class="d-flex nav-menu-body">
-                                      <a href="posttest.html" class="p-2 ">
-                                      Assessment
                                       </a>
                                       
                                   </div>
@@ -309,6 +273,18 @@
                 </div>
                 <div>
                     <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Posttest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
                         <a href="procedure.html" class="p-2 ">
                         Procedure
                         </a>
@@ -321,56 +297,8 @@
                 </div>
                 <div>
                     <div class="d-flex nav-menu-body">
-                        <a href="simulation.html" class="p-2 ">
-                        Simulation
-                        </a>
-                        
-                    </div>
-                    <div id="t-" class="collapse">
-                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="d-flex nav-menu-body">
-                        <a href="analysis.html" class="p-2 ">
-                        Analysis
-                        </a>
-                        
-                    </div>
-                    <div id="t-" class="collapse">
-                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="d-flex nav-menu-body">
-                        <a href="applications.html" class="p-2 ">
-                        Applications
-                        </a>
-                        
-                    </div>
-                    <div id="t-" class="collapse">
-                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="d-flex nav-menu-body">
                         <a href="exercises.html" class="p-2 ">
                         Exercises
-                        </a>
-                        
-                    </div>
-                    <div id="t-" class="collapse">
-                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="d-flex nav-menu-body">
-                        <a href="posttest.html" class="p-2 ">
-                        Assessment
                         </a>
                         
                     </div>
@@ -1030,7 +958,6 @@
           <td><strong>Livelock</strong> under lockstep round-robin (<code>dp-live</code>: <code>live</code> at step <strong>120</strong>, 0 meals, everyone runnable and executing); cured by <strong>random scheduler</strong> (<code>pol: 'random'</code>) which breaks deterministic lockstep</td>
           </tr>
           </tbody></table>
-          <h3 id="8-part-b-handout-theory-verbatim-§1§11-and-summary">8. Part B: Handout theory (verbatim §1–§11 and Summary)</h3>
           <p>Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
           <blockquote>
           <p><strong>Summary</strong>: Process synchronization coordinates concurrent access to shared resources using tools like mutexes, semaphores, and condition variables. The four Coffman conditions (mutual exclusion, hold and wait, no preemption, circular wait) determine deadlock potential. Correct solutions must balance safety (nothing bad happens) with liveness (something good eventually happens). Key invariants include buffer bounds, count matching, item ledger, and fork uniqueness. Fairness mechanisms (FIFO, aging) prevent starvation. Real-world analogues range from kernel pipes to distributed systems.</p>

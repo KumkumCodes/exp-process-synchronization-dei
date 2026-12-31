@@ -166,7 +166,7 @@
 | LO4 | Simulation |
 | LO5 | Analysis |
 | LO6 | Analysis + Applications |
-| LO7 | Assessment |
+| LO7 | Posttest |
 | LO8 | Handout-11 group |
 
 ---

@@ -6,7 +6,7 @@ const Sc = require('../js/scenarios.js');
 const fs = require('fs');
 
 const TEST_DIR = __dirname;
-const N2_VERIFIED = JSON.parse(fs.readFileSync('../..//tmp/opencode/n2-verified.json', 'utf8') || '[]');
+const N2_VERIFIED = JSON.parse(fs.readFileSync('/tmp/opencode/n2-verified.json', 'utf8') || '[]');
 
 describe('Process Synchronization Virtual Lab - Run Tests', function() {
   this.timeout(10000);

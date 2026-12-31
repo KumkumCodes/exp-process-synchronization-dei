@@ -361,6 +361,27 @@
             <input type="search" id="trace-text-filter" placeholder="Filter by op, semaphore, 'BLOCKED', 'overflow'...">
           </label>
           <label class="chk-row"><input type="checkbox" id="trace-fails-only"> Failures / blocks only</label>
+          <div class="trace-export-btns">
+            <button type="button" id="btn-trace-csv">Export trace CSV</button>
+            <button type="button" id="btn-state-json">Export state JSON</button>
+            <button type="button" id="btn-log-json">Export log JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap trace-wrap" id="trace-wrap">
+          <table id="trace-table" class="data-table trace-table">
+            <thead id="trace-thead"></thead>
+            <tbody id="trace-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="notebook-card">
+        <h2>Observation notebook</h2>
+        <div class="obs-controls">
+          <input type="text" id="obs-note" class="grow" placeholder="Your observation, e.g. 'At step 15 all 5 hold left fork; Ph2 waits for fork 3 held by Ph3 (cycle Ph0→…→Ph4)'">
+          <button type="button" id="btn-obs-add" class="btn-primary">Record observation</button>
+          <button type="button" id="btn-obs-csv">Export notebook CSV</button>
+          <button type="button" id="btn-obs-clear">Clear notebook</button>
         </div>
         <div class="table-wrap">
           <table id="obs-table" class="data-table">
@@ -375,7 +396,13 @@
     </main>
   </div>
 
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 id="export-title">Export</h3>
+        <button type="button" id="btn-export-close">Close</button>
+      </div>
       <p class="hint">Data is ready below (and downloaded if your browser supports automatic download). You can also copy it from this box.</p>
+      <textarea id="export-text" rows="14" readonly></textarea>
     </div>
   </div>
 
@@ -384,7 +411,5 @@
   <script src="js/content.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
-<script src="../assets/js/iframeResize.js"></script>
-        
-        </body>
+</body>
 </html>
