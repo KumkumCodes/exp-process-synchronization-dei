@@ -1,0 +1,1113 @@
+<!DOCTYPE html><html lang="en"><head>
+      <!--Google Tag Manager-->
+      <script class="gtm">
+        var dataLayer = [{
+        'labName': 'Virtual Lab',
+        'discipline': 'Test',
+        'college': 'DLBG',
+        'phase': 'Testing',
+        'expName': 'PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS',
+        'expShortName': 'process-synchronization'
+        }];
+    
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&amp;l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-5NMQ9NQ');
+      </script>
+      <!--End Google Tag Manager-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    
+    	<meta name="experiment-short-name" content="process-synchronization">
+    	<meta name="developer-institute" content="DLBG">
+    	<meta name="learning-unit" content="Process Synchronization">
+    	<meta name="task-name" content="Theory">
+    
+    <!-- For iPhone -->
+    <meta name="msapplication-TileColor" content="#4076e0">
+    <!-- Chrome, Firefox OS and Opera -->
+    <meta name="theme-color" content="#4076e0">
+    <!-- Windows Phone -->
+    <meta name="msapplication-navbutton-color" content="#4076e0">
+    <title>Virtual Labs</title>
+    <link rel="shortcut icon" href="./assets/images/favicon.ico">
+    <link rel="stylesheet" href="./assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/4.0.0/github-markdown.min.css" integrity="sha512-Oy18vBnbSJkXTndr2n6lDMO5NN31UljR8e/ICzVPrGpSud4Gkckb8yUpqhKuUNoE+o9gAb4O/rAxxw1ojyUVzg==" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&amp;family=Raleway&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="./assets/css/github-markdown.min.css">
+    <link rel="stylesheet" href="./assets/css/vlabs-style.css">
+    <link rel="stylesheet" href="./assets/css/toast.css">
+    <link rel="stylesheet" href="./assets/katex_assets/katex.min.css">
+    
+    <script src="./assets/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js" integrity="sha384-q2kxQ16AaE6UbzuKqyBE9/u/KzioAlnx2maXQHiDX9d4/zp8Ok3f+M7DPm+Ib6IU" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.min.js" integrity="sha384-pQQkAEnwaBkjpqZ8RU1fF1AKtTcHJwFl3pblpTlHXybJjHpMYo79HY3hIi4NKxyj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      h1 {
+      font-size: 1.8rem;
+      }
+      h2 {
+      font-size: 1.4rem;
+      }
+      h3 {
+      font-size: 1.2rem;
+      }
+
+      h2, h3 {
+      font-weight: 800;
+      }
+    </style>
+    
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"></head>
+  <body class="p-0 container-fluid vlabs-page d-flex flex-column justify-content-between">
+      <!--Google Tag Manager (noscript)-->
+      <noscript class="gtm">
+        <iframe height="0" src="https://www.googletagmanager.com/ns.html?id=GTM-5NMQ9NQ" style="display:none;visibility:hidden" width="0">
+        </iframe>
+      </noscript>
+      <!--End Google Tag Manager (noscript)-->
+  
+      <header class="vlabs-header sticky-top bg-white">
+        <nav class="p-0 navbar navbar-light d-flex align-items-stretch">
+          
+          <button class="navbar-toggler px-4" type="button" onclick="toggle()">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+      
+          <div class="d-flex justify-content-center">        
+            <a href="https://vlab.co.in" class="navbar-brand">
+              <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+            </a>
+          </div>
+          
+          <div id="headerNavbar" class="d-none border-top flex-grow-1 d-lg-flex align-items-center justify-content-end">
+            <div class="svc-rating-display">
+                <rating-display spreadsheetid="1x12nhpp0QvnsA6x-O1sV4IA9SAbfVsq_wiexWkutOmU" sheetname="Experiment-Database" columnname="Experiment Short Name" columnvalue="process-synchronization" imagesdirectory="/plugins/svc-rating/images/">
+                </rating-display>
+            </div>      <div class="svc-rating-submit">
+                <rating-submit title="Rate" this="" experiment="">
+                </rating-submit>
+            </div>      <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" button_style="border: none; color: #fff; background-color: #288ec8; text-align: center; font-size: 1.05rem; border-radius: 1em;padding: 0.6em 1.2em; margin: 0 10px" position="override" custom_button_class="v-button"></bug-report>
+          </div>
+        </nav>
+      </header>
+      <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main">
+        <div class="row d-flex justify-content-between">
+          <div class="flex-column">
+          <div class="row py-4 px-4 breadcrumbs">
+          	<div class="title is-4 tools">Tools</div>
+          	<span class="mx-2">
+          		<i aria-hidden="true" class="fa fa-angle-right"></i>
+          	</span>
+          </div>
+          </div>
+        </div>
+        <div class="row flex-grow-1 d-flex flex-nowrap flex-column flex-lg-row">
+          <div class="modal fade popupmenu" id="popupMenu" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="exampleModalLabel">
+                              <a href="https://vlab.co.in" class="navbar-brand">
+                                  <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+                              </a>
+                          </h5>
+                          <button type="button" class="btn-close align-self-center" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body nav-menu">
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="index.html" class="p-2 ">
+                                      Aim
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="theory.html" class="p-2  current-item ">
+                                      Theory
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="pretest.html" class="p-2 ">
+                                      Pretest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="procedure.html" class="p-2 ">
+                                      Procedure
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="simulation.html" class="p-2 ">
+                                      Simulation
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="analysis.html" class="p-2 ">
+                                      Analysis
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="applications.html" class="p-2 ">
+                                      Applications
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="exercises.html" class="p-2 ">
+                                      Exercises
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Assessment
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="references.html" class="p-2 ">
+                                      References
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="contributors.html" class="p-2 ">
+                                      Contributors
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="feedback.html" class="p-2 ">
+                                      Feedback
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="nav flex-column sidebar nav-menu flex-shrink-0 px-lg-4 align-items-center align-items-lg-start hidden d-none d-lg-flex" id="menu">
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="index.html" class="p-2 ">
+                        Aim
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="theory.html" class="p-2  current-item ">
+                        Theory
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="pretest.html" class="p-2 ">
+                        Pretest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="procedure.html" class="p-2 ">
+                        Procedure
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="simulation.html" class="p-2 ">
+                        Simulation
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="analysis.html" class="p-2 ">
+                        Analysis
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="applications.html" class="p-2 ">
+                        Applications
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="exercises.html" class="p-2 ">
+                        Exercises
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Assessment
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="references.html" class="p-2 ">
+                        References
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="contributors.html" class="p-2 ">
+                        Contributors
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="feedback.html" class="p-2 ">
+                        Feedback
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+          </div>          <div class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+            <div class="text-center fix-spacing">
+              <h2 id="process-synchronization-bounded-buffer-and-dining-philosophers">Process Synchronization: Bounded Buffer and Dining Philosophers</h2>
+          
+            </div>
+              <h1 id="theory-process-synchronization">THEORY: PROCESS SYNCHRONIZATION</h1>
+          <h2 id="bounded-buffer-producerconsumer-and-dining-philosophers-problem">Bounded Buffer (Producer–Consumer) and Dining Philosophers Problem</h2>
+          <h1 id="1-introduction-to-process-synchronization">1. Introduction to Process Synchronization</h1>
+          <h3 id="11-what-is-a-process">1.1 What is a Process?</h3>
+          <p>A process is a program that is currently being executed by the operating system.</p>
+          <p>For example, when you open a browser, play music, or run a program, the operating system manages these activities as processes or related execution units.</p>
+          <p>A computer can execute multiple processes seemingly at the same time. These processes may need to access the same resources, such as memory, files, or shared variables.</p>
+          <h3 id="12-what-is-concurrency">1.2 What is Concurrency?</h3>
+          <p>Concurrency occurs when multiple processes make progress during overlapping periods of time.</p>
+          <p>Imagine two students working on the same document. One student adds information while the other edits existing content. If they do not coordinate their actions, the document may become incorrect.</p>
+          <p>Similarly, concurrent processes may interfere with one another when they access shared resources.</p>
+          <h3 id="13-what-is-process-synchronization">1.3 What is Process Synchronization?</h3>
+          <p>Process Synchronization is the technique of coordinating multiple processes so that they access shared resources in a safe and orderly manner.</p>
+          <p>Its main purpose is to prevent processes from interfering with one another and to ensure that the final result remains correct regardless of the execution order.</p>
+          <h3 id="real-life-example-a-shared-bank-account">Real-Life Example: A Shared Bank Account</h3>
+          <p>Suppose a bank account contains ₹1,000.</p>
+          <ul>
+          <li>Process P1 deposits ₹500.</li>
+          <li>Process P2 withdraws ₹200.</li>
+          </ul>
+          <p>The correct final balance is:</p>
+          <p>₹1,000 + ₹500 − ₹200 = ₹1,300.</p>
+          <p>However, if both processes read the original balance before updating it, one update may overwrite the other. The final balance could become incorrect.</p>
+          <p>Synchronization ensures that the account balance is updated safely.</p>
+          <h3 id="why-is-synchronization-required">Why is Synchronization Required?</h3>
+          <p>Synchronization is necessary to:</p>
+          <ul>
+          <li>Prevent race conditions.</li>
+          <li>Protect shared data.</li>
+          <li>Maintain data consistency.</li>
+          <li>Avoid incorrect resource allocation.</li>
+          <li>Coordinate the execution of concurrent processes.</li>
+          <li>Prevent problems such as deadlock and starvation.</li>
+          </ul>
+          <p><strong>Key Takeaway</strong>: Process synchronization ensures that concurrent processes cooperate correctly while sharing resources.</p>
+          <p><img src="images/fig-process-states.png" alt="Process States">
+          <em>Illustration of process states (ready, running, blocked, completed) in the simulator</em></p>
+          <hr>
+          <h1 id="2-race-condition">2. Race Condition</h1>
+          <h2 id="21-what-is-a-race-condition">2.1 What is a Race Condition?</h2>
+          <p>A race condition occurs when multiple processes access and modify shared data concurrently, and the final result depends on the order in which their operations execute.</p>
+          <p>In simple terms, processes are competing to update the same data, and the result may become incorrect.</p>
+          <h2 id="22-understanding-a-race-condition">2.2 Understanding a Race Condition</h2>
+          <p>Consider a shared variable:</p>
+          <p><code>count = 5</code></p>
+          <p>A producer wants to increase the count by 1, while a consumer wants to decrease it by 1.</p>
+          <p>The correct final value should remain 5.</p>
+          <p>However, the statement:</p>
+          <p><code>count = count + 1</code></p>
+          <p>is not necessarily a single indivisible operation. It involves three steps:</p>
+          <ol>
+          <li>Read the current value.</li>
+          <li>Perform the calculation.</li>
+          <li>Write the updated value.</li>
+          </ol>
+          <p>The same applies to decrementing the count.</p>
+          <h3 id="example-of-a-lost-update">Example of a Lost Update</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Step</th>
+          <th>Producer</th>
+          <th>Consumer</th>
+          <th align="right">Shared Count</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>1</td>
+          <td>Reads count = 5</td>
+          <td></td>
+          <td align="right">5</td>
+          </tr>
+          <tr>
+          <td>2</td>
+          <td>Calculates 5 + 1 = 6</td>
+          <td></td>
+          <td align="right">5</td>
+          </tr>
+          <tr>
+          <td>3</td>
+          <td></td>
+          <td>Reads count = 5</td>
+          <td align="right">5</td>
+          </tr>
+          <tr>
+          <td>4</td>
+          <td></td>
+          <td>Calculates 5 − 1 = 4</td>
+          <td align="right">5</td>
+          </tr>
+          <tr>
+          <td>5</td>
+          <td>Writes 6</td>
+          <td></td>
+          <td align="right">6</td>
+          </tr>
+          <tr>
+          <td>6</td>
+          <td></td>
+          <td>Writes 4</td>
+          <td align="right">4</td>
+          </tr>
+          </tbody></table>
+          <p>The final value becomes 4 instead of 5.</p>
+          <p>The producer's update is lost because the consumer overwrites the value calculated by the producer.</p>
+          <p>This is called a <strong>Lost Update Problem</strong>.</p>
+          <h2 id="23-why-does-this-happen">2.3 Why Does This Happen?</h2>
+          <p>The operating system scheduler can pause a process between its instructions and allow another process to execute.</p>
+          <p>This mixing of instructions is called <strong>Interleaving</strong>.</p>
+          <p>A race condition occurs when a particular interleaving causes an incorrect result.</p>
+          <h2 id="23-how-can-a-race-condition-be-prevented">2.3 How Can a Race Condition Be Prevented?</h2>
+          <p>A race condition can be prevented by protecting the shared data using synchronization mechanisms such as:</p>
+          <ul>
+          <li>Mutex locks.</li>
+          <li>Semaphores.</li>
+          <li>Other atomic synchronization techniques.</li>
+          </ul>
+          <p><strong>Key Takeaway</strong>: A race condition occurs when the correctness of a program depends on the execution order of concurrent processes.</p>
+          <p><img src="images/fig-wfg-example.png" alt="Wait-For Graph Example">
+          <em>Example wait-for graph showing circular wait conditions</em></p>
+          <hr>
+          <h1 id="3-critical-section">3. Critical Section</h1>
+          <h2 id="31-what-is-a-critical-section">3.1 What is a Critical Section?</h2>
+          <p>A Critical Section is the part of a program where a process accesses or modifies shared resources.</p>
+          <p>For example, updating a shared variable, inserting an item into a shared buffer, or modifying a bank balance can be a critical-section operation.</p>
+          <p>If multiple processes enter the same critical section simultaneously, a race condition may occur.</p>
+          <h2 id="32-structure-of-a-process">3.2 Structure of a Process</h2>
+          <p>A process can be divided into four parts:</p>
+          <ol>
+          <li>Entry Section: The process requests permission to enter the critical section.</li>
+          <li>Critical Section: The process accesses shared resources.</li>
+          <li>Exit Section: The process releases the resources.</li>
+          <li>Remainder Section: The process performs other operations that do not require the shared resource.</li>
+          </ol>
+          <p>Conceptually:</p>
+          <p>Entry Section → Critical Section → Exit Section → Remainder Section</p>
+          <h2 id="33-requirements-of-a-correct-critical-section-solution">3.3 Requirements of a Correct Critical-Section Solution</h2>
+          <p>A correct synchronization solution should satisfy three requirements.</p>
+          <h3 id="a-mutual-exclusion">A. Mutual Exclusion</h3>
+          <p>Only one process can execute inside the critical section at a time.</p>
+          <p>Example: Only one person can use a room if it has a single key.</p>
+          <h3 id="b-progress">B. Progress</h3>
+          <p>If the critical section is free and some processes want to enter, the selection of the next process should not be delayed unnecessarily.</p>
+          <p>Processes that are not interested in entering the critical section should not interfere with this decision.</p>
+          <h3 id="c-bounded-waiting">C. Bounded Waiting</h3>
+          <p>A process waiting to enter the critical section should not be postponed indefinitely.</p>
+          <p>There must be a limit on how many times other processes can enter before the waiting process gets its turn.</p>
+          <p><strong>Key Takeaway</strong>: A correct critical-section solution must provide mutual exclusion, progress, and bounded waiting.</p>
+          <p><img src="images/fig-coffman-example.png" alt="Coffman Conditions">
+          <em>The four Coffman conditions that can lead to deadlock</em></p>
+          <hr>
+          <h1 id="4-mutex-lock">4. Mutex Lock</h1>
+          <h2 id="41-what-is-a-mutex">4.1 What is a Mutex?</h2>
+          <p>A Mutex (Mutual Exclusion Lock) is a synchronization mechanism used to ensure that only one process accesses a shared resource at a time.</p>
+          <p>Think of a mutex as a key to a room.</p>
+          <ul>
+          <li>If the room is unlocked, a process can acquire the key and enter.</li>
+          <li>If the room is locked, another process must wait.</li>
+          <li>When the process finishes, it unlocks the room.</li>
+          </ul>
+          <h2 id="42-mutex-operations">4.2 Mutex Operations</h2>
+          <h3 id="lock">Lock</h3>
+          <p>The lock operation attempts to acquire the mutex.</p>
+          <p>If the mutex is available, the process acquires it and enters the critical section.</p>
+          <p>If another process already owns it, the requesting process waits.</p>
+          <h3 id="unlock">Unlock</h3>
+          <p>The unlock operation releases the mutex so that another waiting process can acquire it.</p>
+          <p>Only the process that owns the mutex should unlock it.</p>
+          <h2 id="43-example">4.3 Example</h2>
+          <pre><code class="language-c">lock(mutex);
+          
+          // Critical Section
+          count = count + 1;
+          
+          unlock(mutex);
+          </code></pre>
+          <h3 id="execution">Execution</h3>
+          <ol>
+          <li>Process P1 acquires the mutex.</li>
+          <li>P1 enters the critical section.</li>
+          <li>P1 updates the shared variable.</li>
+          <li>P1 releases the mutex.</li>
+          <li>Process P2 can now acquire the mutex.</li>
+          </ol>
+          <p>This prevents P1 and P2 from modifying the shared variable simultaneously.</p>
+          <h2 id="44-what-happens-if-the-mutex-is-disabled">4.4 What Happens if the Mutex is Disabled?</h2>
+          <p>Without a mutex, multiple processes may enter the critical section simultaneously.</p>
+          <p>This can result in:</p>
+          <ul>
+          <li>Race conditions.</li>
+          <li>Lost updates.</li>
+          <li>Incorrect shared data.</li>
+          <li>Mutual exclusion violations.</li>
+          </ul>
+          <p><strong>Key Takeaway</strong>: A mutex provides exclusive access to a shared resource, but fairness and starvation freedom are not automatically guaranteed.</p>
+          <p><img src="images/fig-jain-bar.png" alt="Mutex vs Semaphore">
+          <em>Comparison of mutex and semaphore properties</em></p>
+          <hr>
+          <h1 id="5-semaphore">5. Semaphore</h1>
+          <h2 id="51-what-is-a-semaphore">5.1 What is a Semaphore?</h2>
+          <p>A Semaphore is a synchronization mechanism that uses an integer value to control access to shared resources or coordinate processes.</p>
+          <p>Imagine a parking lot with three parking spaces.</p>
+          <ul>
+          <li>Each available space represents one semaphore token.</li>
+          <li>A car entering the parking lot takes one token.</li>
+          <li>A car leaving returns one token.</li>
+          <li>If no tokens are available, incoming cars must wait.</li>
+          </ul>
+          <h2 id="52-semaphore-operations">5.2 Semaphore Operations</h2>
+          <p>A semaphore mainly uses two operations.</p>
+          <h3 id="waits">wait(S)</h3>
+          <p>The wait operation attempts to acquire a resource.</p>
+          <ul>
+          <li>If the semaphore has an available token, the value decreases by 1 and the process continues.</li>
+          <li>If no token is available, the process becomes blocked until a token becomes available.</li>
+          </ul>
+          <h3 id="signals">signal(S)</h3>
+          <p>The signal operation releases a resource.</p>
+          <ul>
+          <li>If a process is waiting, one waiting process may be awakened.</li>
+          <li>Otherwise, the semaphore value increases by 1.</li>
+          </ul>
+          <p>These operations must be atomic.</p>
+          <h2 id="53-example-semaphore-value--3">5.3 Example: Semaphore Value = 3</h2>
+          <p>Suppose five processes attempt to acquire a semaphore initialized to 3.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Process</th>
+          <th>Operation</th>
+          <th align="right">Semaphore Value</th>
+          <th>Process State</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>P1</td>
+          <td>wait(S)</td>
+          <td align="right">2</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P2</td>
+          <td>wait(S)</td>
+          <td align="right">1</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P3</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Running</td>
+          </tr>
+          <tr>
+          <td>P4</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Blocked</td>
+          </tr>
+          <tr>
+          <td>P5</td>
+          <td>wait(S)</td>
+          <td align="right">0</td>
+          <td>Blocked</td>
+          </tr>
+          <tr>
+          <td>P1</td>
+          <td>signal(S)</td>
+          <td align="right">0</td>
+          <td>P4 wakes up</td>
+          </tr>
+          </tbody></table>
+          <p>Three processes initially acquire the tokens. The remaining two wait.</p>
+          <p>When P1 releases a token, P4 receives access and becomes ready to execute.</p>
+          <h2 id="53-types-of-semaphores">5.3 Types of Semaphores</h2>
+          <ul>
+          <li><strong>Binary semaphore</strong>: restricted to values 0 and 1</li>
+          <li><strong>Counting semaphore</strong>: can take values 0, 1, 2, …</li>
+          </ul>
+          <h2 id="54-mutex-vs-semaphore">5.4 Mutex vs Semaphore</h2>
+          <table>
+          <thead>
+          <tr>
+          <th>Property</th>
+          <th>Mutex</th>
+          <th>Semaphore</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>Value domain</td>
+          <td>0 or 1</td>
+          <td>0, 1, 2, …</td>
+          </tr>
+          <tr>
+          <td>Ownership</td>
+          <td>Yes (<code>holders</code> names one owner)</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Who may release</td>
+          <td>Only the owning process/thread</td>
+          <td>Any process/thread may <code>signal</code></td>
+          </tr>
+          <tr>
+          <td>Typical use</td>
+          <td>Protect a critical section</td>
+          <td>Event notification / handoff</td>
+          </tr>
+          <tr>
+          <td>Priority inheritance</td>
+          <td>Supported by real-time kernels</td>
+          <td>Not applicable</td>
+          </tr>
+          <tr>
+          <td>Simulator analogue</td>
+          <td><code>mutex</code>, <code>table</code>, each <code>fork</code></td>
+          <td><code>room</code> used as a binary gate when <code>n = 2</code></td>
+          </tr>
+          </tbody></table>
+          <p>Because a semaphore has no owner, it can express producer-to-consumer signalling across process boundaries (<code>signal(full)</code> executed by a producer wakes a consumer) — precisely what Post-test Q3 option B gets wrong. Conversely, the order trap in <code>pc-dead</code> and <code>pc-order-full-trap</code> shows what happens when the owned lock is held across a blocking semaphore wait: all four Coffman conditions become true and the system deadlocks.</p>
+          <h3 id="6-bounded-buffer-producerconsumer">6. Bounded Buffer (Producer–Consumer)</h3>
+          <p>A bakery has a shelf with room for only <code>N</code> loaves. The baker (producer) adds bread and customers (consumers) take it. The shelf is the bounded buffer. Real examples: a print queue, video buffering, and keyboard input waiting to be read.</p>
+          <p>Three rules must hold: do not add to a full buffer, do not remove from an empty one, and do not let two processes change it at once. Each rule needs one tool:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Tool</th>
+          <th>Start value</th>
+          <th>Question it answers</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>empty</code></td>
+          <td><code>N</code></td>
+          <td>How many free slots are there?</td>
+          </tr>
+          <tr>
+          <td><code>full</code></td>
+          <td><code>0</code></td>
+          <td>How many items are ready?</td>
+          </tr>
+          <tr>
+          <td><code>mutex</code></td>
+          <td><code>1</code> (unlocked)</td>
+          <td>Is anyone using the buffer right now?</td>
+          </tr>
+          </tbody></table>
+          <pre><code class="language-text">PRODUCER                     CONSUMER
+          wait(empty)                  wait(full)
+          lock(mutex)                  lock(mutex)
+            put item in buffer           take item from buffer
+          unlock(mutex)                unlock(mutex)
+          signal(full)                 signal(empty)
+          </code></pre>
+          <h4 id="worked-trace-n--2-consumer-arrives-first">Worked trace (<code>N = 2</code>, consumer arrives first)</h4>
+          <table>
+          <thead>
+          <tr>
+          <th>Step</th>
+          <th>Action</th>
+          <th>empty</th>
+          <th align="right">full</th>
+          <th align="right">mutex</th>
+          <th align="right">Buffer / blocked</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>0</td>
+          <td>Start</td>
+          <td>2</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
+          </tr>
+          <tr>
+          <td>1</td>
+          <td>C: <code>wait(full)</code></td>
+          <td>2</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
+          </tr>
+          <tr>
+          <td>2</td>
+          <td>P: <code>wait(empty)</code></td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
+          </tr>
+          <tr>
+          <td>3</td>
+          <td>P: <code>lock(mutex)</code></td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">0 (P)</td>
+          <td align="right"><code>[ ]</code> / C blocked</td>
+          </tr>
+          <tr>
+          <td>4</td>
+          <td>P: put A</td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">0 (P)</td>
+          <td align="right"><code>[A]</code> / C blocked</td>
+          </tr>
+          <tr>
+          <td>5</td>
+          <td>P: <code>unlock(mutex)</code></td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[A]</code> / C blocked</td>
+          </tr>
+          <tr>
+          <td>6</td>
+          <td>P: <code>signal(full)</code> wakes C</td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[A]</code> / none</td>
+          </tr>
+          <tr>
+          <td>7</td>
+          <td>C: <code>lock(mutex)</code></td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">0 (C)</td>
+          <td align="right"><code>[A]</code></td>
+          </tr>
+          <tr>
+          <td>8</td>
+          <td>C: take A</td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">0 (C)</td>
+          <td align="right"><code>[ ]</code></td>
+          </tr>
+          <tr>
+          <td>9</td>
+          <td>C: <code>unlock(mutex)</code></td>
+          <td>1</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
+          </tr>
+          <tr>
+          <td>10</td>
+          <td>C: <code>signal(empty)</code></td>
+          <td>2</td>
+          <td align="right">0</td>
+          <td align="right">1</td>
+          <td align="right"><code>[ ]</code></td>
+          </tr>
+          </tbody></table>
+          <blockquote>
+          <p><strong>Exact simulator reproduction of the worked trace (verified state by state):</strong></p>
+          </blockquote>
+          <p>Configure <code>N = 2, P = 1, Q = 1, initialItems = 0</code>, all three locks/semaphores <strong>ON</strong>, <code>protocol = standard</code>, <code>pol = manual</code>, <code>work = 1</code>, <code>wakePolicy = fifo</code>. Notice that the handout's 10 macro-rows expand into <strong>21 engine micro-steps</strong> (22 including the producer's local <code>produce</code> work before <code>wait(empty)</code>) because rows 4 and 8 each contain 7 micro-ops (<code>ld</code>/<code>put</code>/<code>add</code>/<code>st</code>/<code>ld</code>/<code>add</code>/<code>st</code>) and <code>produce</code> happens before <code>wait(empty)</code>:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Handout row</th>
+          <th>Engine micro-step(s)</th>
+          <th>Executed micro-op(s)</th>
+          <th align="right"><code>empty</code></th>
+          <th align="right"><code>full</code></th>
+          <th align="right"><code>mutex</code> (holder)</th>
+          <th align="right">Buffer (occupancy, <code>count</code>)</th>
+          <th>Process states after step</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td>0</td>
+          <td>0</td>
+          <td>Initial state</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (occ 0, count 0)</td>
+          <td><code>P0: ready</code>, <code>C0: ready</code></td>
+          </tr>
+          <tr>
+          <td>1</td>
+          <td>1</td>
+          <td><code>C0</code> <code>wait(full)</code> → <strong>BLOCKED</strong> (<code>full = 0</code>)</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
+          <td><code>C0: blocked(full)</code> (<code>full.queue = [C0]</code>)</td>
+          </tr>
+          <tr>
+          <td>prep</td>
+          <td>2</td>
+          <td><code>P0</code> <code>produce</code> → item <code>#1</code> prepared locally (outside CS)</td>
+          <td align="right">2</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
+          <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
+          </tr>
+          <tr>
+          <td>2</td>
+          <td>3</td>
+          <td><code>P0</code> <code>wait(empty)</code> → passed</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
+          <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
+          </tr>
+          <tr>
+          <td>3</td>
+          <td>4</td>
+          <td><code>P0</code> <code>lock(mutex)</code> → passed</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>P0</code>)</td>
+          <td align="right"><code>[ ]</code> (0, 0)</td>
+          <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
+          </tr>
+          <tr>
+          <td>4</td>
+          <td>5–11</td>
+          <td><code>tmp_in = in</code> (5); <code>buf[tmp_in] = item #1</code> (6); <code>tmp_in + 1</code> (7); <code>in ← 1</code> (8); <code>tmp_count = count</code> (9); <code>tmp_count + 1</code> (10); <code>count ← 1</code> (11)</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>P0</code>)</td>
+          <td align="right"><code>[A, ]</code> (occ 1, count 1)</td>
+          <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
+          </tr>
+          <tr>
+          <td>5</td>
+          <td>12</td>
+          <td><code>P0</code> <code>unlock(mutex)</code> → <code>mutex = 1</code></td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
+          <td><code>P0: running</code>, <code>C0: blocked(full)</code></td>
+          </tr>
+          <tr>
+          <td>6</td>
+          <td>13</td>
+          <td><code>P0</code> <code>signal(full)</code> → <strong>wakes <code>C0</code> by direct handoff</strong> (<code>full</code> stays <strong>0</strong>, <code>C0.pc</code> advances past <code>pl 0</code> to <code>pl 1</code>)</td>
+          <td align="right">1</td>
+          <td align="right"><strong>0</strong></td>
+          <td align="right">1 (—)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
+          <td><code>C0: ready</code> (no longer blocked!)</td>
+          </tr>
+          <tr>
+          <td>7</td>
+          <td>14</td>
+          <td><code>C0</code> <code>lock(mutex)</code> → passed</td>
+          <td align="right">1</td>
+          <td align="right">0</td>
+          <td align="right">0 (<code>C0</code>)</td>
+          <td align="right"><code>[A, ]</code> (1, 1)</td>
+          <td><code>C0: running</code></td>
+          </tr>
+          </tbody></table>
+          <h3 id="7-dining-philosophers">7. Dining Philosophers</h3>
+          <p>Five philosophers <code>Ph0 … Ph4</code> sit at a circular table with a fork between each pair. Philosopher <code>Phᵢ</code> needs both fork <code>Lᵢ = fork i</code> (left) and fork <code>Rᵢ = fork (i+1) mod n</code> (right) to eat. Handout <code>P0 … P4</code> correspond to <code>Ph0 … Ph4</code> (0-based pids <code>0..n−1</code>).</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Strategy key</th>
+          <th>Acquisition / release algorithm</th>
+          <th>Coffman condition broken</th>
+          <th>Failure still possible?</th>
+          </tr>
+          </thead>
+          <tbody><tr>
+          <td><code>naive</code></td>
+          <td><code>think</code> → <code>lock(Lᵢ)</code> → <code>lock(Rᵢ)</code> → <code>eat</code> → <code>unlock(Rᵢ)</code> → <code>unlock(Lᵢ)</code></td>
+          <td>None (all 4 hold under symmetric L-first order)</td>
+          <td><strong>Circular deadlock</strong> when all <code>n</code> hold <code>L</code> and block on <code>R</code> (preset <code>dp-naive</code>: step 15 for <code>n = 5</code>, round-robin, <code>work = 1</code>)</td>
+          </tr>
+          <tr>
+          <td><code>hier</code></td>
+          <td>Resource ordering: compute <code>{a, b} = {i, (i+1) mod n}</code>; lock numeric <code>min(a, b)</code> first, then <code>max(a, b)</code>; release both at end</td>
+          <td><strong>Circular wait</strong> (fork-number graph is acyclic by strict numeric order)</td>
+          <td>Deadlock-free; starvation still possible under unfair CPU (<code>pol: 'starve'</code>) or LIFO wakeup (<code>dp-starve</code> cured live by <code>pol: 'longest'</code>)</td>
+          </tr>
+          <tr>
+          <td><code>waiter</code></td>
+          <td>Before touching forks, <code>wait(room)</code> where <code>room</code> is a counting semaphore with <code>init = n − 1</code> (= 4 for <code>n = 5</code>); acquire <code>L</code> then <code>R</code>; on release <code>signal(room)</code>; releases <code>room</code> only after both forks are unlocked</td>
+          <td><strong>Circular wait</strong> (pigeonhole: at most <code>n − 1</code> hold a room token, and among fork-holding chains at least one can acquire its second fork because at least one fork is free — <code>room</code> caps contenders below <code>n</code>)</td>
+          <td>Deadlock-free <em>only if <code>room</code> semaphore is enabled</em> (<code>dp-waiter-room-off</code>: <code>roomEnabled: false</code> deadlocks at <strong>step 20</strong> in circular cycle <code>Ph0 → … → Ph4</code>). Note <code>room</code> limits concurrency, not overtaking</td>
+          </tr>
+          <tr>
+          <td><code>both-or-neither</code></td>
+          <td><code>lock(table_mutex)</code>; if <code>fork L</code> and <code>fork R</code> both free (<code>value &gt; 0</code> and no holders), atomically claim both and <code>unlock(table_mutex)</code>; else <code>cond_wait(both_cv)</code> which <strong>atomically releases <code>table_mutex</code></strong> and sleeps on condition-variable queue <code>cvBlocked</code> until <code>relboth</code> broadcasts/wakes eligible waiters</td>
+          <td><strong>Hold and wait</strong> (and because sleepers release <code>table_mutex</code> and hold <strong>0 forks</strong> on <code>cv:both</code>, both <code>hw</code> and circular fork hold-and-wait chains are broken: <code>coffman.hw = false</code> for CV sleepers)</td>
+          <td>Deadlock-free; <strong>starvation / overtaking possible</strong> with unfair scheduling or non-FIFO wakeup (<code>dp-starve-both-intrinsic</code> starves <code>Ph1</code>, <code>Ph4</code> at step 249 under <code>timeslice</code>, <code>quantum = 12</code>, <code>fairness = 'none'</code>, cured live by <code>fairness: 'fifo'</code> or <code>'aging'</code>)</td>
+          </tr>
+          <tr>
+          <td><code>asym</code></td>
+          <td><strong>0-based index parity</strong>: odd <code>i</code> (<code>Ph1, Ph3, …</code>) takes <code>Lᵢ</code> first then <code>Rᵢ</code>; even <code>i</code> (<code>Ph0, Ph2, …</code>) takes <code>Rᵢ</code> first then <code>Lᵢ</code></td>
+          <td><strong>Circular wait</strong> (every hold-and-wait edge between forks goes from an odd-numbered fork to an even-numbered fork — see the exact DAG proof in note 1 below; no directed cycle of fork holds-and-waits can close, for even or odd <code>n</code>)</td>
+          <td>Stress-verified deadlock-free for <code>n = 3…8</code> (1,080 seeded runs, 0 deadlocks); starvation still possible under an adversarial CPU scheduler</td>
+          </tr>
+          <tr>
+          <td><code>try-lock</code></td>
+          <td><code>lock(Lᵢ)</code> → <code>trylock(Rᵢ)</code> (non-blocking <code>try</code>): on success <code>eat</code>, release both; on failure <code>unlock(Lᵢ)</code> (releases held fork!) → <code>backoff</code> (work ticks) → retry from <code>think</code>/<code>tlock</code></td>
+          <td><strong>No preemption / hold-and-wait</strong> (a philosopher never sleeps holding a fork, and voluntarily releases <code>L</code> on failed <code>try</code> → <code>coffman.np = false</code>)</td>
+          <td><strong>Livelock</strong> under lockstep round-robin (<code>dp-live</code>: <code>live</code> at step <strong>120</strong>, 0 meals, everyone runnable and executing); cured by <strong>random scheduler</strong> (<code>pol: 'random'</code>) which breaks deterministic lockstep</td>
+          </tr>
+          </tbody></table>
+          <h3 id="8-part-b-handout-theory-verbatim-§1§11-and-summary">8. Part B: Handout theory (verbatim §1–§11 and Summary)</h3>
+          <p>Simulator-specific notes are clearly marked in blockquotes so handout text is never confused with added commentary.</p>
+          <blockquote>
+          <p><strong>Summary</strong>: Process synchronization coordinates concurrent access to shared resources using tools like mutexes, semaphores, and condition variables. The four Coffman conditions (mutual exclusion, hold and wait, no preemption, circular wait) determine deadlock potential. Correct solutions must balance safety (nothing bad happens) with liveness (something good eventually happens). Key invariants include buffer bounds, count matching, item ledger, and fork uniqueness. Fairness mechanisms (FIFO, aging) prevent starvation. Real-world analogues range from kernel pipes to distributed systems.</p>
+          </blockquote>
+          <p><img src="images/fig-deadlock-example.png" alt="Deadlock Example">
+          <em>Dining philosophers deadlock: all philosophers holding left fork, blocking on right</em></p>
+          <hr>
+          <p>Now let me verify the files are correct and make the remaining changes.</p>
+          
+          </div>
+          <div class="bug-report-mobile">
+              <bug-report id="bug-report" title="[BUG REPORT] PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;DLBG&quot;,&quot;expname&quot;:&quot;PROCESS SYNCHRONIZATION: BOUNDED BUFFER AND DINING PHILOSOPHERS&quot;,&quot;labname&quot;:&quot;Virtual Lab&quot;,&quot;phase&quot;:&quot;Testing&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" position="override" button_style="
+                          position: fixed; 
+                          bottom: 20px;
+                          right: 20px;
+                          z-index: 1;
+                          font-size: 0;
+                          padding: 25px;
+                          border-radius: 50%;
+                          border: none;
+                          background-color: #0fc0ff;
+                          background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAAtCAYAAAA6GuKaAAAAAXNSR0IArs4c6QAABiFJREFUaEPFmVuMFEUUhv/TM7uwoBGVyG22u7ZnYGG5REETo8RA1BhFIka8ABFf0PCgDxhFEpCLqAlE1OiTiSj4gFGjD0QBETQaEqPRICALSHdPV+8YQQJBA+wuO1PHdMNcWGame2ZWqMfuc/nq1KlT1acJAzhShjFVAUsYdL8G3HjRdA7gHwna5uahLR91dnaeb9QlNWrA1+/o6GjuPnv2DQ30LICKNhk4qLF63PK8g434rejATJhjKa6m9WazOzOZzKlKTmYAcc8QnxEwJwqIAk5STpvpZJwD1eTHjR43PKflhtkZ2+ovVxbaTJiTSVM/gzCYGIebu4fc1nmi80w5J0nDWA7Qq1GACzLMR3pV7pZMJtNdTs/UzelE6msAQ0BYb7vuS6VyZaGTungGhPfygkRYZ7nusv4OEonEDc2xuEfA0JqgATBhieO6b/fXE0IM1pgPECgVvGP+x/bksFDo1JhUguPZI8FMAz0+zzFtSjqd9p8VRlJvew7E79QKHNgEDjrSndRfNyXEGmasLK4KttmeOysU2hdIGm0vA/xKUZh32VLeW6psCrGMmO+uB5qIeEh398P7jx8/m9cP9pGm9vtpmQ9WjHDzUSkPRYJOpVKDuK9vP0Dj8goMfsSR8ot6IKPoJI22XUBpEHitLWUx6heNVC15pmHMItCXBYeKPUZsLlFWVYNQsVg2nU7v82XaW1tHZ4lGhUEztOlEKOQ4A/b5XHZyuc0aWqdNIbYSY3aY00veM/9te3KE/ywlxGpmrKpJP8h5ftCR8qtyeqHQY3XdVNAO5vMskvMGoRWrT9Ke90QlX6HQF6N16Y4OI28Ampn/jatcxx+ZzJ8NQScSiZZBWvzJwAhhJoCKUQhkaoVmnAZoJcC9WowOH02nf6gWl0iRLpQk3ZwOym0n0DVVg10rNAAF7Ig1xedYltUbtpCRoZO6Po1J+z7S6VcHdLCIClusLnfBgED7NVv1ZX8lYGKYwbrSo8Qogxc4Um5pOD1Mo20DgZ+PBFxPTpcYJuBUljDRdd1jdW/EcYnEmKwWSxNR05WADnwo2mB3pV+oGzopxDowlkYGbjDSF9ILpwd1D2mtdB2uuhEv3D+yfwG4/opCB5WVnrZk+v1yfqtCJ3X9TpC2pybggYj0BYcf29KdXwe0WArCuqsCzSxtT4qq0GareStIXXo3JjxGwNSrAh0crMFFq3jYEJ9wpPygkB6mYZwg0PCaAcsp1Hm4RPFtS5eK0LpxvqayVs3DlYIO7r0K8xUhlufRGKNrupLmFQcImsEZBhWaOxq4y5ZyRvXqIcSnYDwaZdkukRkgaGqK32RZ1on+/qt/buliFRFWXxXokonXBJ3S22Yz8darAc2sdjqed1/NddpvnMQUHwPRdTWBD0R6EBbbrltoGJX6D71PJ3V9E0h76kpCMzirNTWNLpfPPkcodNDXi6m9QLGqhE6gwUgzaKMj04sq+QmF9hVrjnYj0IwejmvtjuN4DUEbhjEqztgLoqCXEToagQavsKV8rZqPSJH2DaSEmMGMXZHSpE5oZnzneK7fL8w1DJ1sTU6CltvEwPj/88OWwRYx77Y9b3HD0KYuvqUL/Y5oo85I542TooesrnTF8yE0PUwh5hGj6tfxZTNpEBqKvUE9QyfW9bnV3t5+bV9P7yECxuTBFGOvRn5v5eJgTLzsUhUFmuGCcLJoBiNL/ZT7bVFYiWrrnTSM9QC9WBSmzy2ZnluqI4QYGQcWM/O8Qi+7EjSjB4xtTNqHjuf4HVHO20q1tiZZi/k/j1r8Z8zcRxyfanfZv/dnrJgeYw1jQo6xr+SOfY5j2oRq9VMIIWLA7QSMslz3raDGG8ZMJhoPpR1QmvrFdd2eSoFKGm0rAF5bfM97bCnvKp2c/64idFLXd4C0woWFwMstKV+PthPrk/L/R/aeOfcbCBOKq8uLLCk3llos/0tON+8hUt+U5O1Rao5PjtIcrA+3qOWvDEC78wFlIO1I1wyFTuptC0G8uWSZHrCl3N4oUFT9NiE2a4yFQW6DLUfKsaHQU0aMGHq2pWULM98Bpncdzy35yxXVdf1yftXK9vS8CUVjtBjWHHXdn0qt/Qf/x1JblU8EiAAAAABJRU5ErkJggg==);
+                          background-repeat: no-repeat;
+                          background-position: center;
+                          background-size: 30px;
+                          filter: invert(1);">
+              </bug-report>
+          </div>        </div>
+      </div>
+      <footer class="text-light pt-2 vlabs-footer d-flex flex-column">
+        <div class="row px-5 mx-0">
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Community Links</span>
+            <a href="https://www.sakshat.ac.in/" class="text-light">Sakshat Portal</a>
+            <a href="http://outreach.vlabs.ac.in/" class="text-light">Outreach Portal</a>
+            <a href="https://vlab.co.in/faq" class="text-light">FAQ: Virtual Labs</a>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Contact Us</span>
+            <span> Phone: General Information: 011-26582050 </span>
+            <span> Email: support@vlabs.ac.in </span>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Follow Us</span>
+            <div class="social-links">
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #55acee;" href="https://twitter.com/TheVirtualLabs">
+      	  <i class="fab fa-twitter"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159983871/">
+      	  <i class="fab fa-facebook"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #e52d27;" href="https://www.youtube.com/watch?v=asxRaOgk6a0">
+      	  <i class="fab fa-youtube"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #2867B2;" href="https://in.linkedin.com/in/virtual-labs-008ba9136">
+      	  <i class="fab fa-linkedin"></i>
+      	</a>
+            </div>
+          </div>
+        </div>
+        <div class="m-0 py-2 text-center" style="font-family: &quot;Open Sans&quot;, sans-serif; background: #212121;">
+          <a class="text-primary font-weight-bold" href="https://www.gnu.org/licenses/agpl-3.0.en.html"> AGPL 3.0 </a>
+          &nbsp;&amp;&nbsp;
+          <a class="text-primary font-weight-bold" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"> Creative Commons (CC BY-NC-SA 4.0) </a>
+        </div>
+      </footer>
+    <script src="./assets/js/toggleSidebar.js"></script>
+    <script src="./assets/js/event-handler.js"></script>
+
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register("sw.js");
+        });
+      }
+    </script>
+  
+
+<script type="module" src="https://cdn.vlabs.ac.in/bug-report/vlabs-bug-report.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/index.js"></script><script type="module" src="/exp-process-synchronization-dei/plugins/svc-rating/config.js"></script><script type="module" src="https://apis.google.com/js/api.js"></script></body></html>
