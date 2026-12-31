@@ -49,20 +49,6 @@
       "label": "References",
       "unit-type": "task",
       "content-type": "text"
-    },
-    {
-      "target": "contributors.html",
-      "label": "Contributors",
-      "unit-type": "task",
-      "content-type": "text",
-      "source": "contributors.md"
-    },
-    {
-      "target": "feedback.html",
-      "label": "Feedback",
-      "unit-type": "task",
-      "content-type": "text",
-      "source": "theory.md"
     }
   ]
 }
