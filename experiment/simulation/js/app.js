@@ -80,11 +80,7 @@
   /* ───────────────────────── Exports ───────────────────────── */
 
   function showExport(title, content, filename) {
-    api.lastExport = { title, content, filename };
-    $('export-title').textContent = title;
-    $('export-text').value = content;
-    $('export-modal').hidden = false;
-
+    // Direct file download using Blob (no modal).
     // Automatic file download when browser supports Blob URLs (not in jsdom / restricted file://).
     try {
       if (typeof Blob !== 'undefined' && window.URL && typeof window.URL.createObjectURL === 'function') {
@@ -100,7 +96,8 @@
         setTimeout(() => { try { window.URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 1000);
       }
     } catch (err) {
-      // Text modal fallback always works.
+      // Fallback: if Blob is not available, content is logged for debugging.
+      console.log('Export:', title, 'content length:', content?.length);
     }
   }
 
@@ -1496,8 +1493,8 @@
       const payload = JSON.stringify({ exportedAtStep: eng.state.step, config: eng.cfg, entries: eng.state.log }, null, 2);
       showExport(`Full engine log buffer JSON (${eng.state.log.length} entries)`, payload, `sync-full-log-step-${eng.state.step}.json`);
     });
-    $('btn-export-close').addEventListener('click', () => { $('export-modal').hidden = true; });
-    $('export-modal').addEventListener('click', (e) => { if (e.target === $('export-modal')) $('export-modal').hidden = true; });
+
+
 
     // Notebook
     $('btn-obs-add').addEventListener('click', () => { addObservation($('obs-note').value); $('obs-note').value = ''; });

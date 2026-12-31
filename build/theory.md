@@ -315,7 +315,7 @@ When P1 releases a token, P4 receives access and becomes ready to execute.
 
 Because a semaphore has no owner, it can express producer-to-consumer signalling across process boundaries (`signal(full)` executed by a producer wakes a consumer) — precisely what Post-test Q3 option B gets wrong. Conversely, the order trap in `pc-dead` and `pc-order-full-trap` shows what happens when the owned lock is held across a blocking semaphore wait: all four Coffman conditions become true and the system deadlocks.
 
-### 6. Bounded Buffer (Producer–Consumer)
+## 6. Bounded Buffer (Producer–Consumer)
 
 A bakery has a shelf with room for only `N` loaves. The baker (producer) adds bread and customers (consumers) take it. The shelf is the bounded buffer. Real examples: a print queue, video buffering, and keyboard input waiting to be read.
 
@@ -368,7 +368,7 @@ Configure `N = 2, P = 1, Q = 1, initialItems = 0`, all three locks/semaphores **
 | 6 | 13 | `P0` `signal(full)` → **wakes `C0` by direct handoff** (`full` stays **0**, `C0.pc` advances past `pl 0` to `pl 1`) | 1 | **0** | 1 (—) | `[A, ]` (1, 1) | `C0: ready` (no longer blocked!) |
 | 7 | 14 | `C0` `lock(mutex)` → passed | 1 | 0 | 0 (`C0`) | `[A, ]` (1, 1) | `C0: running` |
 
-### 7. Dining Philosophers
+## 7. Dining Philosophers
 
 Five philosophers `Ph0 … Ph4` sit at a circular table with a fork between each pair. Philosopher `Phᵢ` needs both fork `Lᵢ = fork i` (left) and fork `Rᵢ = fork (i+1) mod n` (right) to eat. Handout `P0 … P4` correspond to `Ph0 … Ph4` (0-based pids `0..n−1`).
 

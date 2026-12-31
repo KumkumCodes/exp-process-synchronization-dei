@@ -715,7 +715,7 @@
           </tr>
           </tbody></table>
           <p>Because a semaphore has no owner, it can express producer-to-consumer signalling across process boundaries (<code>signal(full)</code> executed by a producer wakes a consumer) — precisely what Post-test Q3 option B gets wrong. Conversely, the order trap in <code>pc-dead</code> and <code>pc-order-full-trap</code> shows what happens when the owned lock is held across a blocking semaphore wait: all four Coffman conditions become true and the system deadlocks.</p>
-          <h3 id="6-bounded-buffer-producerconsumer">6. Bounded Buffer (Producer–Consumer)</h3>
+          <h2 id="6-bounded-buffer-producerconsumer">6. Bounded Buffer (Producer–Consumer)</h2>
           <p>A bakery has a shelf with room for only <code>N</code> loaves. The baker (producer) adds bread and customers (consumers) take it. The shelf is the bounded buffer. Real examples: a print queue, video buffering, and keyboard input waiting to be read.</p>
           <p>Three rules must hold: do not add to a full buffer, do not remove from an empty one, and do not let two processes change it at once. Each rule needs one tool:</p>
           <table>
@@ -958,7 +958,7 @@
           <td><code>C0: running</code></td>
           </tr>
           </tbody></table>
-          <h3 id="7-dining-philosophers">7. Dining Philosophers</h3>
+          <h2 id="7-dining-philosophers">7. Dining Philosophers</h2>
           <p>Five philosophers <code>Ph0 … Ph4</code> sit at a circular table with a fork between each pair. Philosopher <code>Phᵢ</code> needs both fork <code>Lᵢ = fork i</code> (left) and fork <code>Rᵢ = fork (i+1) mod n</code> (right) to eat. Handout <code>P0 … P4</code> correspond to <code>Ph0 … Ph4</code> (0-based pids <code>0..n−1</code>).</p>
           <table>
           <thead>
