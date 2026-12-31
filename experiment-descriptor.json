@@ -23,13 +23,6 @@
       "content-type": "assesment"
     },
     {
-      "target": "posttest.html",
-      "label": "Posttest",
-      "source": "posttest.json",
-      "unit-type": "task",
-      "content-type": "assesment"
-    },
-    {
       "target": "procedure.html",
       "source": "procedure.md",
       "label": "Procedure",
@@ -37,11 +30,18 @@
       "content-type": "text"
     },
     {
-      "target": "exercises.html",
-      "source": "exercises.md",
-      "label": "Exercises",
+      "target": "simulation.html",
+      "label": "Simulation",
       "unit-type": "task",
-      "content-type": "text"
+      "content-type": "simulation",
+      "source": "theory.md"
+    },
+    {
+      "target": "posttest.html",
+      "source": "posttest.json",
+      "label": "Posttest",
+      "unit-type": "task",
+      "content-type": "assesment"
     },
     {
       "target": "references.html",
@@ -49,6 +49,20 @@
       "label": "References",
       "unit-type": "task",
       "content-type": "text"
+    },
+    {
+      "target": "contributors.html",
+      "label": "Contributors",
+      "unit-type": "task",
+      "content-type": "text",
+      "source": "contributors.md"
+    },
+    {
+      "target": "feedback.html",
+      "label": "Feedback",
+      "unit-type": "task",
+      "content-type": "text",
+      "source": "theory.md"
     }
   ]
 }
