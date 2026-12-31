@@ -34,7 +34,8 @@
       "label": "Simulation",
       "unit-type": "task",
       "content-type": "simulation",
-      "source": "theory.md"
+      "source": "simulation/index.html",
+      "additional-sources": []
     },
     {
       "target": "posttest.html",

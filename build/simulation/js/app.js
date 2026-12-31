@@ -83,7 +83,6 @@
     api.lastExport = { title, content, filename };
     $('export-title').textContent = title;
     $('export-text').value = content;
-    $('export-modal').hidden = false;
 
     // Automatic file download when browser supports Blob URLs (not in jsdom / restricted file://).
     try {
@@ -1496,9 +1495,6 @@
       const payload = JSON.stringify({ exportedAtStep: eng.state.step, config: eng.cfg, entries: eng.state.log }, null, 2);
       showExport(`Full engine log buffer JSON (${eng.state.log.length} entries)`, payload, `sync-full-log-step-${eng.state.step}.json`);
     });
-    $('btn-export-close').addEventListener('click', () => { $('export-modal').hidden = true; });
-    $('export-modal').addEventListener('click', (e) => { if (e.target === $('export-modal')) $('export-modal').hidden = true; });
-
     // Notebook
     $('btn-obs-add').addEventListener('click', () => { addObservation($('obs-note').value); $('obs-note').value = ''; });
     $('btn-obs-csv').addEventListener('click', () => {
